@@ -55,3 +55,9 @@
 - open: does the truncation marker count toward FETCH_MAX_CHARS? Tavily auth via header vs body is unspecified
 - interview q: why check every redirect hop and every resolved address, and what does DNS rebinding still allow?
 - interview q: why does a Claim citing a fetched page still need the Critic after the guard passes?
+
+## 05 fan-out-isolation
+- decision: branch wrapper streams the subgraph (stream_mode="values") and keeps the last state | why: invoke() loses everything on raise; a raise in a parallel superstep drops all siblings' updates | rejected: error_handler (ticket forbids), try/except in every node
+- decision: "every Seed failed" = every Seed has a Failure; no-Release Seeds aren't failures | rejected: counting branches that ran
+- gotcha: 02a bb test asserted no Failed footer, but its NoLLM now makes o/a fail → assert the Failed line instead
+- interview q: why must a parallel LangGraph branch catch its own exceptions, and what does a transactional superstep mean for partial results?

@@ -1,10 +1,10 @@
-# watch-v1: status (updated 23:07)
+# watch-v1: status (updated 23:40)
 01  skeleton+llm-client    ✅ green     13 bb tests
 02a watch-releases-ports   ✅ green     33 bb tests
 02b thin-e2e-run           ✅ green     31 bb + smoke (guard_rejected=0 of 8), 1 fix round
 03  revise-loop-drops      ✅ green     9 bb tests, 0 fix rounds
 04  fetch-and-search       ✅ green     38 bb tests, 0 fix rounds (2 stale tests fixed)
-05  fan-out-isolation      ⏳ queued
+05  fan-out-isolation      ✅ green     16 bb tests, 0 fix rounds (1 stale 02a test fixed)
 06  budget-stop            ⏳ queued
 07  store-idempotent       ⏳ queued
 08  highlights-summary     ⏳ queued
@@ -17,8 +17,8 @@
 ## breaking now
 - none
 ## needs you
-- reports/ gitignore? (02a flag)
-- 02b sign-off: Critic JSON delimiter; guard spec-literal (″ → two primes); ≤8 Claims per Seed cap
+- 05 spec-gap: all Seeds failed → run_watch raises NoReport or returns report_md=None? (asking)
+- 05 sign-off: failed-branch Seed renders like no-Claims Seed; failed-branch Releases count as Uncovered
 - 03 spec-gap: what rejected_by/last_reason hold on a withdrawn Claim (untested)
 - 03 sign-off: revisions cannot add new Claims (null/unknown id ignored, shortcut)
 - 04 spec-gap: does the "[... truncated ...]" marker count toward FETCH_MAX_CHARS? (now: no, 100→119)
