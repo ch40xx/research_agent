@@ -1,7 +1,10 @@
 import argparse
+import logging
 import sys
 from datetime import date
 from pathlib import Path
+
+from langgraph.errors import GraphRecursionError
 
 from research_agent.ports import LLMPort, WebError
 from research_agent.run import run_watch
@@ -16,6 +19,8 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("watch_file", type=Path)
     run.add_argument("--end-date", type=date.fromisoformat, metavar="YYYY-MM-DD")
     args = parser.parse_args(argv)
+    # the guard_rejected lines and llm call records are only visible at INFO
+    logging.basicConfig(level=logging.INFO, format="%(name)s %(message)s")
 
     try:
         watch = load_watch(args.watch_file)
@@ -26,7 +31,7 @@ def main(argv: list[str] | None = None) -> int:
             reports_dir=Path("reports"),
             end_date=args.end_date,
         )
-    except (WatchFileError, WebError) as exc:
+    except (WatchFileError, WebError, GraphRecursionError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     print(result.report_path)

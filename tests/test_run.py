@@ -26,7 +26,7 @@ def web():
     )
 
 
-def test_report_lists_every_seed_tags_and_uncovered(tmp_path):
+def test_report_lists_every_seed_tags_and_uncovered_when_the_branch_fails(tmp_path):
     llm = FakeLLM({})
     r = run_watch(WATCH, llm=llm, web=web(), reports_dir=tmp_path, end_date=END)
     assert r.report_path == tmp_path / "demo" / "2026-01-08.md"
@@ -41,7 +41,9 @@ def test_report_lists_every_seed_tags_and_uncovered(tmp_path):
         "### Cost\n- no model calls\n"
     )
     assert r.uncovered == [("a/one", "v1.1"), ("a/one", "v1.0")]
-    assert llm.calls == []
+    # the scripted fake has no Researcher reply, so the branch fails; the layout holds regardless
+    assert [c["key"] for c in llm.calls] == [("a/one", "researcher", 1)]
+    assert [(f.branch, f.kind) for f in r.failures] == [("a/one", "KeyError")]
 
 
 def test_no_releases_anywhere_omits_uncovered_heading(tmp_path):

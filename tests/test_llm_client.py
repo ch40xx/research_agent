@@ -124,6 +124,20 @@ def test_tool_call_round_trip_parses_arguments():
     assert r.text == ""
 
 
+@pytest.mark.parametrize("raw", ['{"url": "http://a', "", "[1]", "null"])
+def test_malformed_tool_call_arguments_read_as_no_tool_call(raw, caplog):
+    c, _ = llm(make_response(content="hm", tool_calls=[("c1", "fetch", raw)]))
+    r = c.chat(MSGS, tools=[])
+    assert r.tool_calls == [] and r.text == "hm"
+    assert any("llm_tool_call_malformed" in m for m in caplog.messages)
+
+
+def test_one_malformed_call_does_not_drop_the_good_one():
+    calls = [("c1", "fetch", "{oops"), ("c2", "fetch", '{"url": "http://b"}')]
+    r = llm(make_response(content=None, tool_calls=calls))[0].chat(MSGS, tools=[])
+    assert [t.id for t in r.tool_calls] == ["c2"]
+
+
 def test_tools_omitted_when_none():
     c, comp = llm()
     c.chat(MSGS)

@@ -54,6 +54,27 @@ def estimate_cost(model: str, input_tokens: int, output_tokens: int) -> float | 
     return (input_tokens * price_in + output_tokens * price_out) / 1_000_000
 
 
+def _parse_tool_calls(raw_calls: Any, model: str) -> list[ToolCall]:
+    """A call whose arguments aren't a json object is dropped, so it reads as a reply with no
+    tool call (a 9B model does emit broken json) instead of raising out of the port."""
+    calls = []
+    for tc in raw_calls or []:
+        # the sdk hands arguments over as a raw json string
+        try:
+            args = json.loads(tc.function.arguments)
+        except (ValueError, TypeError):
+            args = None
+        if not isinstance(args, dict):
+            logger.warning(
+                json.dumps(
+                    {"event": "llm_tool_call_malformed", "model": model, "tool": tc.function.name}
+                )
+            )
+            continue
+        calls.append(ToolCall(tc.id, tc.function.name, args))
+    return calls
+
+
 class LLMClient:
     def __init__(self, cfg: ModelConfig, sdk: Any = None):
         self.cfg = cfg
@@ -135,11 +156,7 @@ class LLMClient:
             input_tokens=input_tokens,
             output_tokens=output_tokens,
             est_cost_usd=estimate_cost(model, input_tokens, output_tokens),
-            # the sdk hands arguments over as a raw json string
-            tool_calls=[
-                ToolCall(tc.id, tc.function.name, json.loads(tc.function.arguments))
-                for tc in message.tool_calls or []
-            ],
+            tool_calls=_parse_tool_calls(message.tool_calls, model),
         )
         if schema is not None:
             try:

@@ -1,4 +1,4 @@
-.PHONY: install lint fmt test run
+.PHONY: install lint fmt test smoke run
 
 # load .env only if it exists; uv errors on a missing --env-file
 ENV_FILE := $(if $(wildcard .env),--env-file .env,)
@@ -16,6 +16,10 @@ fmt:
 
 test:
 	uv run pytest -q
+
+# needs ollama running locally with the default model pulled, and network for GitHub
+smoke:
+	uv run $(ENV_FILE) pytest -q -m ollama
 
 run:
 	uv run $(ENV_FILE) research-agent

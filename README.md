@@ -11,3 +11,16 @@ uv run --env-file .env research-agent run watches/agent-frameworks.toml [--end-d
 ```
 
 Writes `reports/<watch name>/<end date>.md`. The end date defaults to yesterday (UTC). Watch file format: `.scratch/watch-v1/spec.md` > Interfaces > Watch file.
+
+For each Seed with Releases in the window, a Researcher drafts Claims from the Release notes, code checks each Claim's Evidence against those notes, and a Critic rules on the Claims that pass. The Report lists only the Claims the Critic ruled supported, under their Release tags. The run logs one `guard_rejected=<k> of <n>` line per Seed to stderr.
+
+### Local Ollama
+
+Both roles default to `qwen3.5:9b` on `http://localhost:11434/v1` (see `.env.example`).
+
+**Required:** set `OLLAMA_CONTEXT_LENGTH` on the Ollama server and `RESEARCHER_CONTEXT_LENGTH` and `CRITIC_CONTEXT_LENGTH` in `.env` to the same value, large enough for several fetched pages. The client warns (`llm_context_full`) when a prompt reaches `<ROLE>_CONTEXT_LENGTH`, so that value must match the server's.
+
+```sh
+OLLAMA_CONTEXT_LENGTH=16384 ollama serve
+make smoke   # runs one real Seed through the CLI; needs Ollama and network
+```

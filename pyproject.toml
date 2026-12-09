@@ -44,3 +44,5 @@ select = ["E", "F", "I", "UP", "B"]
 testpaths = ["tests"]
 # tests/fakes.py is shared by unit and blackbox tests
 pythonpath = ["tests"]
+addopts = "-m 'not ollama'"
+markers = ["ollama: needs a running local Ollama server and GitHub"]
