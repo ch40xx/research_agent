@@ -83,3 +83,10 @@
 - gotcha: bb tests can't drive a successful CLI run offline until 10 (replay) → deferred CLI cases added to ticket 10
 - for later: 11 search filters status='supported' (skips superseded); 12 first-version export reads version=1
 - interview q: why does the re-run replace file and rows in one transaction, and what crash window is left? (os.replace done, commit not; a re-run of the same key repairs it)
+
+## 08 highlights-summary
+- decision: reused `judge()` with a synthetic ClaimRecord for the summary check | why: Critic call, verdict parsing, error-as-unsupported already exist | rejected: separate summary-check prompt/call
+- decision: select by id, code copies text (ADR-0010) | why: LLM never retypes a Claim, no verbatim check needed | rejected: LLM quotes, code verifies
+- decision: sentence count via `re.split(r"(?<=[.!?])\s+")` so "v1.2" doesn't split | rejected: counting punctuation
+- interview q: why drop a failed summary but keep the three Claims? (Claims are code-copied checked text; only the summary is new model text)
+- interview q: why selection+summary are plain code after the graph, not a node? (deterministic merge, no loop/parallelism, fixed 3 calls)
