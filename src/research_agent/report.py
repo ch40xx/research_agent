@@ -32,16 +32,28 @@ def render_report(
     failures: list[Failure],
     budget_hits: list[BudgetHit],
     unfetched: set[str],
+    highlights: list[ClaimRecord],
+    summary: str | None,
 ) -> str:
     """`releases` maps each Seed, in Watch-file order, to its Releases in the window.
 
     `unfetched` holds the Seeds whose Releases could not be fetched. A Seed whose branch failed
     renders like any other with no supported Claims: its tags, then the footer names the failure.
 
+    `highlights` are the three Claims copied by code; `summary` is None unless it passed.
+
     Only supported Claims render, each under the tag of the Release it names.
     """
     supported = [c for c in claims if c.status == "supported"]
     lines = [f"# {name}: week ending {end_date.isoformat()}", ""]
+    if highlights:
+        lines += [
+            "## Highlights",
+            *(f"- {c.text} ([source]({c.source_url}))" for c in highlights),
+            "",
+        ]
+        if summary:
+            lines += [summary, ""]
     for seed, rels in releases.items():
         lines.append(f"## {seed}")
         if seed in unfetched:

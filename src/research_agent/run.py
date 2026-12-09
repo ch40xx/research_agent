@@ -8,6 +8,7 @@ from pathlib import Path
 
 from research_agent.claims import BudgetHit, ClaimRecord, Failure, UsageRecord
 from research_agent.graph import RUN_RECURSION_LIMIT, build_graph
+from research_agent.highlights import make_highlights
 from research_agent.ports import LLM, Release, Web
 from research_agent.report import render_report
 from research_agent.store import connect, replace_run
@@ -66,6 +67,7 @@ def run_watch(
     # every Seed failed: no Report is written and any earlier one stays
     if {f.branch for f in failures} >= set(watch.seeds):
         return RunResult(None, None, uncovered, claims, failures, hits, usage)
+    highlights, summary = make_highlights(llm, claims, usage)
     report_md = render_report(
         watch.name,
         end_date,
@@ -76,6 +78,8 @@ def run_watch(
         failures,
         hits,
         {f.branch for f in fetch_failures},
+        highlights,
+        summary,
     )
     path = reports_dir / watch.name / f"{end_date.isoformat()}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
