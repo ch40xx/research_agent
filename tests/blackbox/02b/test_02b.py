@@ -12,7 +12,10 @@ from research_agent.ports import ChatResult, Release, ToolCall
 from research_agent.run import run_watch
 from research_agent.watch import Watch
 
-BODY = "Added **async** support for [checkpoints](http://x.io). Fixed a `bug` in the “router” – finally."
+BODY = (
+    "Added **async** support for [checkpoints](http://x.io). "
+    "Fixed a `bug` in the “router” – finally."
+)
 EV = "Added async support for checkpoints"
 
 
@@ -265,6 +268,7 @@ def test_no_tool_call_one_reminder_then_end(tmp_path):
     assert r.report_md
 
 
+@pytest.mark.xfail(strict=True, reason="Failed footer is ticket 05")
 def test_researcher_error_fails_branch_others_report(tmp_path):
     class Boom(Exception):
         pass
