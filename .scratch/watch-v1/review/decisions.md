@@ -58,5 +58,6 @@ All findings were accepted through the interactive breakdown, except Issue 8 (no
 - D8: in the eval, a parse failure counts as wrong in both rates.
 - D9: the Watcher records the replay fixtures live.
 - D10: the hosted eval model is the Watcher's choice.
+  - Picked 2026-12-10: `openrouter:meta/muse-ember-1.1:free`. Rejected: paid OpenAI/Mistral (user wants free), Gemini/Gemma (same family as gemma4), free models without strict structured outputs.
 
 The spec gained an `## Interfaces` section.

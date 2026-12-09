@@ -155,7 +155,7 @@ There is no run tool and no write tool.
 - *Critic eval:* run on labelled (Claim, Evidence) pairs.
   - The headline is the false-accept rate: the share of Claims labelled not supported that the Critic ruled supported. The false-reject rate comes second.
   - Every rate is shown with its counts (k of n).
-  - It's reported for each model: `qwen3.5:9b`, `gemma4:12b` and one hosted non-Claude model.
+  - It's reported for each model: `qwen3.5:9b`, `gemma4:12b` and one hosted non-Claude model (D10: `openrouter:meta/muse-ember-1.1:free`).
 - *Recall:* release coverage. Each run computes it for its footer and stores it, and the recall eval collects it from stored runs.
 - *Labelled set:* one JSONL file, with one row per Claim. The row fields and the steps that fill them are in Interfaces > Labelled set.
   - The export command samples first-version Researcher drafts from the store.
