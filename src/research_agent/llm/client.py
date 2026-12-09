@@ -148,6 +148,7 @@ class LLMClient:
             raise
 
         message = resp.choices[0].message
+        finish_reason = resp.choices[0].finish_reason
         input_tokens = resp.usage.prompt_tokens if resp.usage else 0
         output_tokens = resp.usage.completion_tokens if resp.usage else 0
         result = ChatResult(
@@ -175,10 +176,16 @@ class LLMClient:
                     "input_tokens": input_tokens,
                     "output_tokens": output_tokens,
                     "latency_ms": round(latency_ms, 1),
+                    "finish_reason": finish_reason,
                     "est_cost_usd": result.est_cost_usd,
                 }
             )
         )
+        if finish_reason == "length":
+            # ollama drops a tool call cut off mid-way, so this otherwise looks like "no tool call"
+            logger.warning(
+                json.dumps({"event": "llm_truncated", "model": model, "max_tokens": max_tokens})
+            )
         ctx = self.cfg.context_length
         if ctx is not None and input_tokens >= ctx:
             logger.warning(

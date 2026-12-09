@@ -180,6 +180,14 @@ def test_context_length_warning(caplog):
     ] == ["llm_context_full"]
 
 
+def test_cut_off_reply_is_logged_as_truncated(caplog):
+    caplog.set_level(logging.INFO, logger="research_agent.llm")
+    llm(make_response(content="", finish_reason="length"))[0].chat(MSGS, max_tokens=7)
+    events = [json.loads(m) for m in caplog.messages]
+    assert [e["event"] for e in events] == ["llm_call", "llm_truncated"]
+    assert events[0]["finish_reason"] == "length" and events[1]["max_tokens"] == 7
+
+
 def test_no_context_warning_when_length_unknown(caplog):
     cfg = ModelConfig("m", "http://x", "k", 120.0, None)
     llm(make_response(prompt_tokens=10**6), cfg=cfg)[0].chat(MSGS)
