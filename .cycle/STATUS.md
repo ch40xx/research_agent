@@ -1,4 +1,4 @@
-# watch-v1: status (updated 23:55)
+# watch-v1: status (updated 00:13)
 01  skeleton+llm-client    ✅ green     13 bb tests
 02a watch-releases-ports   ✅ green     33 bb tests
 02b thin-e2e-run           ✅ green     31 bb + smoke (guard_rejected=0 of 8), 1 fix round
@@ -17,7 +17,4 @@
 ## breaking now
 - none
 ## needs you
-- 06 sign-off: Budget hit = a refused fetch/search, not share used up; over token cap + submit only = no hit
-- 03 spec-gap: what rejected_by/last_reason hold on a withdrawn Claim (untested)
-- 03 sign-off: revisions cannot add new Claims (null/unknown id ignored, shortcut)
-- 04 spec-gap: does the "[... truncated ...]" marker count toward FETCH_MAX_CHARS? (now: no, 100→119)
+- none (D10 eval model still due before 13)

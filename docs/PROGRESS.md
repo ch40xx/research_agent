@@ -19,9 +19,10 @@ Watch v1 — `/cycle` on branch `cycle/watch-v1`. Live status: `.cycle/STATUS.md
 - ~~reports/ gitignore~~: done 2026-12-09 (`9868ff1`).
 - ~~02b choices~~: signed off by the user 2026-12-09.
 - Watcher step (02b), done 2026-12-09: the first smoke run gave 0 Claims (Researcher reply cut off at max_tokens; Ollama drops a truncated tool call). Fixed in `338ca9d`. Re-run: `guard_rejected=0 of 8`; the context warning did not fire (~3.8k input on an 8192 server). `.env` RESEARCHER_/CRITIC_CONTEXT_LENGTH now 8192 (done 2026-12-09).
-- ≤8 Claims per Seed cap: signed off 2026-12-09 with 02b; revisit in ticket 06.
+- ~~≤8 Claims per Seed cap~~: revisited after 06 on 2026-12-10, kept (output-length cap, unrelated to budget).
 - Watch v1 handoff (2026-12-09): 05 green (248 unit; 16 bb tests). Commits `dc5abf3` (build), `9868ff1` (stale 02a fix + gitignore), `cc61f96`/`674f632` (bb). Next: 06 (budget and stop conditions) after the user's OK; explain anything new first. NoReport resolved: all-failed returns report_md=None (user, `57f5310`). 05 sign-off done 2026-12-09: failed-branch Seed renders like a no-Claims Seed; its Releases count as Uncovered (user).
 - Watch v1 handoff (2026-12-09): 06 green (294 unit; 19 bb tests), 1 fix round (any hit now blocks both fetch and search). Commits `2e108a0` (build), `1dcc118` (bb), `e172608` (fix). Next: 07 (store and idempotent rerun) after the user's OK; explain anything new first. Open from 06: sign off "Budget hit = refused attempt, not share used up". Ticket 09 must handle `discovery` in run.py hit/failure sorting.
+- ~~Open sign-offs from 03/04/06~~: closed by the user 2026-12-10, all as built and now in spec.md: Budget hit = refused fetch/search; revisions cannot add Claims; withdrawn Claim keeps last_reason/rejected_by of the check that sent it back (pin test pending); truncation marker appended after FETCH_MAX_CHARS.
 - Open before 13: the user picks the hosted eval model (D10).
 
 ## Comfortable with
