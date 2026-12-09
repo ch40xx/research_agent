@@ -11,10 +11,6 @@ from research_agent.report import render_report
 from research_agent.watch import Watch, default_end_date, in_window, window
 
 
-class NoReport(Exception):
-    """Every Seed failed, so there is nothing to report and any earlier Report stays."""
-
-
 @dataclass
 class RunResult:
     report_md: str | None
@@ -57,11 +53,10 @@ def run_watch(
     ]
     # same Watch-file order for failures, since branches finish in any order
     failures = sorted([*fetch_failures, *final.get("failures", [])], key=lambda f: order[f.branch])
-    if {f.branch for f in failures} >= set(watch.seeds):
-        raise NoReport(
-            "every Seed failed: " + ", ".join(f"{f.branch} ({f.kind})" for f in failures)
-        )
     usage = final.get("usage", [])
+    # every Seed failed: no Report is written and any earlier one stays
+    if {f.branch for f in failures} >= set(watch.seeds):
+        return RunResult(None, None, uncovered, claims, failures, usage=usage)
     report_md = render_report(
         watch.name,
         end_date,

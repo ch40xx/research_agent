@@ -301,6 +301,8 @@ def run_watch(watch: Watch, *, llm: LLM, web: Web, reports_dir: Path,
 - the top-level graph hits its step limit;
 - the store write fails.
 
+When every Seed and Discovery failed, `run_watch` returns a `RunResult` with `report_md=None` and `report_path=None` (no exception); the CLI checks for that and exits non-zero.
+
 Otherwise a Report is written and the exit code is 0.
 
 **Report layout.**

@@ -1,11 +1,11 @@
 from datetime import date
 
-import pytest
 from fakes import FakeLLM, FakeWeb, release
 
+from research_agent.claims import Failure
 from research_agent.cli import main
 from research_agent.ports import WebError
-from research_agent.run import NoReport, run_watch
+from research_agent.run import RunResult, run_watch
 from research_agent.watch import Watch
 
 WATCH = Watch(name="demo", topic="t", seeds=["a/one", "b/two", "c/three"])
@@ -66,25 +66,25 @@ def test_one_seed_whose_releases_fetch_fails_is_named_and_the_rest_report(tmp_pa
     assert [f.branch for f in r.failures] == ["a/one", "b/two"]
 
 
-def test_every_seed_failing_writes_no_report_and_keeps_the_old_one(tmp_path):
+def test_every_seed_failing_returns_no_report_and_keeps_the_old_one(tmp_path):
     old = tmp_path / "demo" / "2026-01-08.md"
     old.parent.mkdir()
     old.write_text("old")
     w = FakeWeb({s: WebError("Timeout", "slow") for s in WATCH.seeds})
-    with pytest.raises(NoReport):
-        run_watch(WATCH, llm=FakeLLM({}), web=w, reports_dir=tmp_path, end_date=END)
+    r = run_watch(WATCH, llm=FakeLLM({}), web=w, reports_dir=tmp_path, end_date=END)
+    assert (r.report_md, r.report_path) == (None, None)
+    assert [f.branch for f in r.failures] == list(WATCH.seeds)
     assert old.read_text() == "old"
+    assert [p.name for p in old.parent.iterdir()] == ["2026-01-08.md"]
 
 
 def test_cli_exits_nonzero_when_every_seed_failed(tmp_path, monkeypatch, capsys):
-    def boom(*a, **k):
-        raise NoReport("every Seed failed: o/a (KeyError)")
-
-    monkeypatch.setattr("research_agent.cli.run_watch", boom)
+    failed = RunResult(None, None, [], failures=[Failure("o/a", "KeyError", "x")])
+    monkeypatch.setattr("research_agent.cli.run_watch", lambda *a, **k: failed)
     p = tmp_path / "w.toml"
     p.write_text('name = "w"\ntopic = "t"\nseeds = ["o/a"]\n')
     assert main(["run", str(p)]) == 1
-    assert "every Seed failed" in capsys.readouterr().err
+    assert "every Seed failed: o/a (KeyError)" in capsys.readouterr().err
 
 
 def test_cli_invalid_watch_exits_nonzero_naming_field(tmp_path, capsys):

@@ -9,7 +9,7 @@ import research_agent.graph as graph
 from research_agent.claims import Verdict
 from research_agent.graph import BRANCH_STEPS, RUN_STEPS, build_branch_graph, build_graph
 from research_agent.ports import Page, ToolCall
-from research_agent.run import NoReport, run_watch
+from research_agent.run import run_watch
 from research_agent.watch import Watch
 
 END = date(2026, 1, 8)
@@ -280,8 +280,9 @@ def test_researcher_model_error_fails_only_its_branch(tmp_path):
 def test_a_branch_that_hits_its_step_limit_fails_as_a_branch(tmp_path, monkeypatch):
     monkeypatch.setattr(graph, "BRANCH_RECURSION_LIMIT", 1)
     script = {("a/one", "researcher", 1): submit(claim("c", "Fixed a crash."))}
-    with pytest.raises(NoReport, match=r"a/one \(GraphRecursionError\)"):
-        run(tmp_path, script, {"a/one": [ONE]})
+    res, _ = run(tmp_path, script, {"a/one": [ONE]})
+    assert res.report_md is None
+    assert [f.kind for f in res.failures] == ["GraphRecursionError"]
     assert not list(tmp_path.iterdir())
 
 
