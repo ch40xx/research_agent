@@ -1,5 +1,7 @@
 """Run entry point: fetch Releases, run the branch graph, write the Report."""
 
+import os
+from contextlib import closing
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -8,6 +10,7 @@ from research_agent.claims import BudgetHit, ClaimRecord, Failure, UsageRecord
 from research_agent.graph import RUN_RECURSION_LIMIT, build_graph
 from research_agent.ports import LLM, Release, Web
 from research_agent.report import render_report
+from research_agent.store import connect, replace_run
 from research_agent.watch import Watch, default_end_date, in_window, window
 
 
@@ -23,7 +26,13 @@ class RunResult:
 
 
 def run_watch(
-    watch: Watch, *, llm: LLM, web: Web, reports_dir: Path, end_date: date | None = None
+    watch: Watch,
+    *,
+    llm: LLM,
+    web: Web,
+    reports_dir: Path,
+    db_path: Path | None = None,
+    end_date: date | None = None,
 ) -> RunResult:
     end_date = end_date or default_end_date()
     start, end = window(end_date, watch.window_days)
@@ -70,5 +79,29 @@ def run_watch(
     )
     path = reports_dir / watch.name / f"{end_date.isoformat()}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(report_md)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(report_md)
+    try:
+        if db_path is None:
+            os.replace(tmp, path)
+        else:
+            total = sum(len(rels) for rels in releases.values())
+            # `with conn` rolls back on any error and commits on exit, after os.replace
+            # shortcut: a crash between os.replace and the commit leaves the new file with the
+            # old rows; re-running the same key repairs it
+            with closing(connect(db_path)) as conn, conn:
+                replace_run(
+                    conn,
+                    watch.name,
+                    end_date,
+                    report_md,
+                    claims,
+                    usage,
+                    total - len(uncovered),
+                    total,
+                )
+                os.replace(tmp, path)
+    except Exception:
+        tmp.unlink(missing_ok=True)
+        raise
     return RunResult(report_md, path, uncovered, claims, failures, hits, usage)

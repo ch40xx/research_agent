@@ -15,7 +15,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
 
 from research_agent.agents import ask_researcher, judge, opening_messages, revision_turn
-from research_agent.claims import BudgetHit, Check, ClaimRecord, Failure, UsageRecord
+from research_agent.claims import BudgetHit, Check, ClaimRecord, Draft, Failure, UsageRecord
 from research_agent.guard import guard_reason
 from research_agent.ports import LLM, Release, Web
 from research_agent.watch import Budget, Share, split_budget
@@ -151,6 +151,10 @@ def build_branch_graph(llm: LLM, web: Web, revisions: int = MAX_REVISIONS):
                 revised.append(
                     replace(
                         r,
+                        earlier=[
+                            *r.earlier,
+                            Draft(r.version, r.text, r.source_url, r.evidence, r.release_tag),
+                        ],
                         version=r.version + 1,
                         text=d.text,
                         source_url=d.source_url,

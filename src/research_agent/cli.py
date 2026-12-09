@@ -1,5 +1,7 @@
 import argparse
 import logging
+import os
+import sqlite3
 import sys
 from datetime import date
 from pathlib import Path
@@ -29,9 +31,10 @@ def main(argv: list[str] | None = None) -> int:
             llm=LLMPort(),
             web=GitHubWeb(),
             reports_dir=Path("reports"),
+            db_path=Path(os.environ.get("RESEARCH_AGENT_DB", "data/research_agent.sqlite")),
             end_date=args.end_date,
         )
-    except (WatchFileError, GraphRecursionError) as exc:
+    except (WatchFileError, GraphRecursionError, sqlite3.Error, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     if result.report_md is None:

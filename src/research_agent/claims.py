@@ -37,6 +37,15 @@ class Check:
 
 
 @dataclass
+class Draft:
+    version: int
+    text: str
+    source_url: str
+    evidence: str
+    release_tag: str | None
+
+
+@dataclass
 class ClaimRecord:
     id: str
     branch: str
@@ -50,6 +59,9 @@ class ClaimRecord:
     last_reason: str | None = None
     rejected_by: Literal["guard", "critic"] | None = None
     checks: list[Check] = field(default_factory=list)
+    # superseded drafts, oldest first; the record itself holds the latest, so the store and the
+    # labelling export can reach the first version
+    earlier: list[Draft] = field(default_factory=list)
 
 
 @dataclass
