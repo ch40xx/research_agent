@@ -289,7 +289,8 @@ def run_watch(watch: Watch, *, llm: LLM, web: Web, reports_dir: Path,
 #   failures: list[Failure(branch, kind, message)], budget_hits: list[BudgetHit(branch, limit)],
 #   uncovered: list[(seed, tag)], usage: list[UsageRecord(branch, role, model, input_tokens, output_tokens, est_cost_usd)]
 # ClaimRecord: id, branch, version, text, source_url, evidence, release_tag, status,
-#   last_reason, rejected_by ("guard" | "critic" | None), checks: list[Check(version, by, result, reason)]
+#   last_reason, rejected_by ("guard" | "critic" | None), checks: list[Check(version, by, result, reason)],
+#   earlier: list[Draft(version, text, source_url, evidence, release_tag)]  # superseded drafts, oldest first (ticket 07)
 ```
 - `run_watch` writes the Report file, and from ticket 07 the store.
 - An error kind is the exception's class name.
