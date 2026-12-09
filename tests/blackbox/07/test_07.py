@@ -138,7 +138,7 @@ def test_all_seeds_fail_keeps_old_report_and_rows(tmp_path):
     r1 = go(tmp_path, good(), web())
     old = r1.report_path.read_text()
     before = [rows(tmp_path, t) for t in ("runs", "claims", "checks")]
-    r2 = go(tmp_path, good(), Boom({}))
+    r2 = go(tmp_path, LLM([submit(claim("v1"))], discovery_down=True), Boom({}))
     assert r2.report_md is None and r2.report_path is None
     assert r1.report_path.read_text() == old
     assert before == [rows(tmp_path, t) for t in ("runs", "claims", "checks")]

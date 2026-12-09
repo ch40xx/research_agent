@@ -18,6 +18,8 @@ A Seed whose Releases can't be fetched gets no branch, and a branch whose Resear
 
 The Watch's `[budget]` is split across branches before they start (ADR-0013). A branch that asks for a fetch or search past its share gets "budget reached: submit your Claims now" and stops gathering. Its drafted Claims still get Critic checks and revisions, and the footer names the branch and the limit under `### Budget hit`. A Claim dropped after its last revision is not a budget hit.
 
+A Discovery branch runs beside the Seed branches: it searches the Topic at large, is told which Seeds to skip, and code filters out any Claim whose Source URL is inside a Seed's repo (`filtered=<k>` in the log, not listed under Dropped). Its supported Claims go under "Found this week". It doesn't check when a page was published. If it fails, the footer says `discovery: <error kind>`; if every Seed and Discovery failed, no Report is written.
+
 Branches run in parallel in the graph, but model calls queue in the client behind one semaphore (`LLM_MAX_CONCURRENCY`, default 1). Ollama itself defaults `OLLAMA_NUM_PARALLEL` to 1 (Ollama docs, checked 2026-12-09), so raising the client limit only helps once the server's is raised too.
 
 ### Local Ollama

@@ -2,7 +2,7 @@ import sqlite3
 from datetime import date
 
 import pytest
-from fakes import FakeLLM, FakeWeb, release
+from fakes import DISCOVERY_DOWN, FakeLLM, FakeWeb, release
 from test_graph import ONE, claim, ruling, submit
 
 from research_agent.cli import main
@@ -61,7 +61,7 @@ def test_another_end_date_is_another_run(tmp_path):
 
 def test_when_every_seed_fails_the_old_report_and_rows_stay(tmp_path):
     first = go(tmp_path)
-    r = go(tmp_path, web=FakeWeb({"a/one": WebError("Timeout", "slow")}))
+    r = go(tmp_path, DISCOVERY_DOWN, FakeWeb({"a/one": WebError("Timeout", "slow")}))
     assert r.report_md is None
     assert first.report_path.read_text() == first.report_md
     assert rows(tmp_path, "SELECT report_md FROM runs") == [(first.report_md,)]

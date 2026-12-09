@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-from research_agent.claims import BudgetHit, ClaimRecord, Failure, UsageRecord
+from research_agent.claims import DISCOVERY, BudgetHit, ClaimRecord, Failure, UsageRecord
 from research_agent.graph import RUN_RECURSION_LIMIT, build_graph
 from research_agent.highlights import make_highlights
 from research_agent.ports import LLM, Release, Web
@@ -48,10 +48,11 @@ def run_watch(
             fetch_failures.append(Failure(seed, type(exc).__name__, str(exc)))
     # a step limit raises GraphRecursionError here, before any Report is written
     final = build_graph(llm, web, watch.budget).invoke(
-        {"releases": releases}, {"recursion_limit": RUN_RECURSION_LIMIT}
+        {"releases": releases, "topic": watch.topic, "seeds": watch.seeds},
+        {"recursion_limit": RUN_RECURSION_LIMIT},
     )
     # branches finish in any order; Watch-file order keeps the result stable
-    order = {seed: i for i, seed in enumerate(watch.seeds)}
+    order = {seed: i for i, seed in enumerate([*watch.seeds, DISCOVERY])}
     claims = sorted(final.get("claims", []), key=lambda c: order[c.branch])
     covered = {(c.branch, c.release_tag) for c in claims if c.status == "supported"}
     uncovered = [
@@ -64,8 +65,8 @@ def run_watch(
     failures = sorted([*fetch_failures, *final.get("failures", [])], key=lambda f: order[f.branch])
     usage = final.get("usage", [])
     hits = sorted(final.get("budget_hits", []), key=lambda h: order[h.branch])
-    # every Seed failed: no Report is written and any earlier one stays
-    if {f.branch for f in failures} >= set(watch.seeds):
+    # every Seed and Discovery failed: no Report is written and any earlier one stays
+    if {f.branch for f in failures} >= set(order):
         return RunResult(None, None, uncovered, claims, failures, hits, usage)
     highlights, summary = make_highlights(llm, claims, usage)
     report_md = render_report(

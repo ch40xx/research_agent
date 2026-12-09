@@ -85,12 +85,18 @@ def submit(*cs):
 class LLM:
     """script: list of researcher replies (last repeats), or callable(n) -> reply."""
 
-    def __init__(self, script, critic=None, cost=None):
+    def __init__(self, script, critic=None, cost=None, discovery_down=False):
+        self.discovery_down = discovery_down
         self.script, self.n, self.seen, self.calls = script, 0, [], []
         self.critic, self.cost = critic or (lambda k: "supported"), cost
         self.k = 0
 
     def chat(self, *, branch, role, messages, tools=None, schema=None):
+        if branch == "discovery" and role == "researcher":
+            if self.discovery_down:
+                raise ConnectionError("down")
+            # slice 09 added the branch; these older tests are about Seeds, so it finds nothing
+            return res(calls=[ToolCall(id="d", name="submit_claims", arguments={"claims": []})])
         self.calls.append((branch, role))
         if role == "critic":
             self.k += 1
@@ -272,13 +278,14 @@ def test_usage_records_and_cost_lines(tmp_path):
     r = go(tmp_path, llm, web, searches=5, **B)
     ru = [u for u in r.usage if u.role == "researcher"]
     cu = [u for u in r.usage if u.role == "critic"]
-    assert sum(u.input_tokens for u in ru) == 20 and sum(u.output_tokens for u in ru) == 10
+    # o/a's two Researcher calls plus Discovery's one empty submit, 10 in / 5 out each
+    assert sum(u.input_tokens for u in ru) == 30 and sum(u.output_tokens for u in ru) == 15
     assert cu and all(u.branch for u in r.usage)
     assert all(u.model == "m" and u.est_cost_usd is None for u in r.usage)
     ci, co = sum(u.input_tokens for u in cu), sum(u.output_tokens for u in cu)
     md = r.report_md
     assert "### Cost" in md
-    assert "- researcher: m, 20 in / 10 out, n/a" in md
+    assert "- researcher: m, 30 in / 15 out, n/a" in md
     assert f"- critic: m, {ci} in / {co} out, n/a" in md
 
 

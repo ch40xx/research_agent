@@ -1,6 +1,6 @@
-"""The Watch graph (ADR-0009): one parallel branch per Seed.
+"""The Watch graph (ADR-0009): one parallel branch per Seed, plus one Discovery branch.
 
-top:    START --Send per Seed with Releases--> branch --> END
+top:    START --Send per Seed with Releases, and one for Discovery--> branch --> END
 branch: researcher -> guard -> critic, then back to researcher while a Claim is rejected and
         revisions remain (a compiled subgraph that the top-level `branch` node runs)
 """
@@ -14,9 +14,23 @@ from typing import Annotated, TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
 
-from research_agent.agents import ask_researcher, judge, opening_messages, revision_turn
-from research_agent.claims import BudgetHit, Check, ClaimRecord, Draft, Failure, UsageRecord
-from research_agent.guard import guard_reason
+from research_agent.agents import (
+    ask_researcher,
+    discovery_messages,
+    judge,
+    opening_messages,
+    revision_turn,
+)
+from research_agent.claims import (
+    DISCOVERY,
+    BudgetHit,
+    Check,
+    ClaimRecord,
+    Draft,
+    Failure,
+    UsageRecord,
+)
+from research_agent.guard import guard_reason, in_seed_repo
 from research_agent.ports import LLM, Release, Web
 from research_agent.watch import Budget, Share, split_budget
 
@@ -50,6 +64,8 @@ RUN_RECURSION_LIMIT = recursion_limit_for(RUN_STEPS)
 
 class RunState(TypedDict, total=False):
     releases: dict[str, list[Release]]
+    topic: str
+    seeds: list[str]
     # branches write these in parallel: a plain key would raise InvalidUpdateError
     claims: Annotated[list[ClaimRecord], operator.add]
     failures: Annotated[list[Failure], operator.add]
@@ -57,10 +73,17 @@ class RunState(TypedDict, total=False):
     budget_hits: Annotated[list[BudgetHit], operator.add]
 
 
+BRANCH_INPUT = ("branch", "releases", "share", "topic", "seeds")
+
+
 class BranchState(TypedDict, total=False):
     branch: str
+    # empty for Discovery
     releases: list[Release]
     share: Share
+    # Discovery only: what it searches, and the tracked repos it must leave out
+    topic: str
+    seeds: list[str]
     # searches, fetches and Researcher tokens used so far
     spent: Counter
     # the Researcher's own conversation; one turn is added per revision round
@@ -90,7 +113,12 @@ def _reject(r: ClaimRecord, by: str, reason: str, result: str) -> ClaimRecord:
 
 def build_branch_graph(llm: LLM, web: Web, revisions: int = MAX_REVISIONS):
     def researcher(state: BranchState) -> dict:
-        messages = list(state.get("messages") or opening_messages(state["releases"]))
+        opening = (
+            discovery_messages(state["topic"], state["seeds"])
+            if state["branch"] == DISCOVERY
+            else opening_messages(state["releases"])
+        )
+        messages = list(state.get("messages") or opening)
         records = state.get("records", [])
         revising = "records" in state
         usage: list[UsageRecord] = []
@@ -167,14 +195,25 @@ def build_branch_graph(llm: LLM, web: Web, revisions: int = MAX_REVISIONS):
 
     def guard(state: BranchState) -> dict:
         records = []
-        checked = rejected = 0
+        checked = rejected = filtered = 0
+        discovery = state["branch"] == DISCOVERY
         for r in state["records"]:
             if r.status != "pending":
                 records.append(r)
                 continue
+            # a Seed's repo is already covered by its own branch; no check, no Critic call
+            if discovery and in_seed_repo(r.source_url, state["seeds"]):
+                filtered += 1
+                records.append(replace(r, status="filtered"))
+                continue
             checked += 1
             reason = guard_reason(
-                r.source_url, r.evidence, r.release_tag, state["releases"], state.get("pages")
+                r.source_url,
+                r.evidence,
+                r.release_tag,
+                state["releases"],
+                state.get("pages"),
+                discovery,
             )
             if reason is None:
                 records.append(r)
@@ -185,6 +224,8 @@ def build_branch_graph(llm: LLM, web: Web, revisions: int = MAX_REVISIONS):
         logging.getLogger(f"{logger.name}.{state['branch']}").info(
             "guard_rejected=%d of %d", rejected, checked
         )
+        if filtered:
+            logging.getLogger(f"{logger.name}.{state['branch']}").info("filtered=%d", filtered)
         return {"records": records}
 
     def critic(state: BranchState) -> dict:
@@ -233,20 +274,35 @@ def build_graph(llm: LLM, web: Web, budget: Budget):
     def fan_out(state: RunState) -> list[Send]:
         with_releases = [seed for seed, rels in state["releases"].items() if rels]
         shares = split_budget(budget, with_releases)
-        return [
+        seed_sends = [
             Send(
                 "branch",
                 {"branch": seed, "releases": state["releases"][seed], "share": shares[seed]},
             )
             for seed in with_releases
         ]
+        discovery = Send(
+            "branch",
+            {
+                "branch": DISCOVERY,
+                "releases": [],
+                "share": shares[DISCOVERY],
+                "topic": state["topic"],
+                "seeds": state["seeds"],
+            },
+        )
+        return [*seed_sends, discovery]
 
     def branch(state: BranchState) -> dict:
         # stream, not invoke: when the branch raises, the last state still holds its Claims
         last: dict = {}
         try:
             for step in branch_graph.stream(
-                {k: state[k] for k in ("branch", "releases", "share")},
+                {
+                    k: state[k]
+                    for k in ("branch", "releases", "share", "topic", "seeds")
+                    if k in state
+                },
                 {"recursion_limit": branch_recursion_limit(budget.revisions)},
                 stream_mode="values",
             ):

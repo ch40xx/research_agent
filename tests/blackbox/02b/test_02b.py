@@ -78,6 +78,9 @@ class LLM:
         self.turns = {}
 
     def chat(self, *, branch, role, messages, tools=None, schema=None):
+        if branch == "discovery" and role == "researcher":
+            # slice 09 added the branch; these older tests are about Seeds, so it finds nothing
+            return res(calls=[ToolCall(id="d", name="submit_claims", arguments={"claims": []})])
         self.calls.append((branch, role, messages, tools, schema))
         if role == "critic":
             v = self.critic(messages)

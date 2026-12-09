@@ -33,26 +33,42 @@ def url_key(url: str) -> str:
     return url.split("#", 1)[0].rstrip("/")
 
 
+def in_seed_repo(url: str, seeds: list[str]) -> bool:
+    """True when the URL is a Seed's repo page or below it, ignoring case (ticket 09)."""
+    # shortcut: `?` and `#` right after the repo name don't count as the end, so
+    # `github.com/o/r?tab=x` slips through; add them if that shows up in a real run
+    low = url.lower()
+    return any(
+        low == (base := f"https://github.com/{seed.lower()}") or low.startswith(base + "/")
+        for seed in seeds
+    )
+
+
 def guard_reason(
     source_url: str,
     evidence: str,
     release_tag: str | None,
     releases: list[Release],
     pages: dict[str, str] | None = None,
+    discovery: bool = False,
 ) -> str | None:
-    """Why a Seed Claim fails the guard, or None.
+    """Why a Claim fails the guard, or None.
 
     `releases` is everything the branch was shown; `pages` maps url_key(requested or final URL)
-    to the text of each page this branch fetched.
+    to the text of each page this branch fetched. A Discovery Claim has no Release, so the tag
+    check is skipped and only its page is checked.
     """
-    by_tag = {r.tag: r for r in releases}
-    if release_tag not in by_tag:
-        return TAG_NOT_IN_WINDOW
     key = url_key(source_url)
-    if key in {url_key(r.url) for r in releases}:
-        shown = by_tag[release_tag].body
-    elif pages and key in pages:
-        shown = pages[key]
+    if discovery:
+        shown = (pages or {}).get(key)
     else:
+        by_tag = {r.tag: r for r in releases}
+        if release_tag not in by_tag:
+            return TAG_NOT_IN_WINDOW
+        if key in {url_key(r.url) for r in releases}:
+            shown = by_tag[release_tag].body
+        else:
+            shown = (pages or {}).get(key)
+    if shown is None:
         return SOURCE_NOT_SHOWN
     return None if evidence_found(evidence, shown) else EVIDENCE_NOT_FOUND

@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from research_agent.claims import BudgetHit, ClaimRecord, Failure, UsageRecord
+from research_agent.claims import DISCOVERY, BudgetHit, ClaimRecord, Failure, UsageRecord
 from research_agent.ports import Release
 
 
@@ -68,7 +68,10 @@ def render_report(
                 if c.branch == seed and c.release_tag == r.tag
             ]
             lines.append("")
-    lines += ["## Found this week", "Nothing found.", "", "---"]
+    found = [c for c in supported if c.branch == DISCOVERY]
+    lines += ["## Found this week"]
+    lines += [f"- {c.text} ([source]({c.source_url}))" for c in found] or ["Nothing found."]
+    lines += ["", "---"]
     gone = [c for c in claims if c.status in ("dropped", "withdrawn")]
     if gone:
         lines.append("### Dropped")

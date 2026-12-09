@@ -22,6 +22,12 @@ def reply(
     )
 
 
+# a script that fails Discovery, for runs where "every Seed and Discovery failed" must hold
+DISCOVERY_DOWN: dict[tuple[str, str, int], ChatResult | Exception] = {
+    ("discovery", "researcher", 1): ConnectionError("down")
+}
+
+
 class FakeLLM:
     """`script` maps (branch, role, turn) to a reply or an exception to raise.
 
@@ -34,6 +40,11 @@ class FakeLLM:
         self.calls: list[dict] = []
 
     def chat(self, *, branch, role, messages, tools=None, schema=None) -> ChatResult:
+        if (branch, role) == ("discovery", "researcher") and not any(
+            k[:2] == (branch, role) for k in self.script
+        ):
+            # Seed tests needn't script Discovery: it finds nothing and stays out of `calls`
+            return reply(tool_calls=[ToolCall("t0", "submit_claims", {"claims": []})])
         self.turns[branch, role] += 1
         key = (branch, role, self.turns[branch, role])
         self.calls.append({"key": key, "messages": messages, "tools": tools, "schema": schema})

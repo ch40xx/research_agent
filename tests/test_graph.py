@@ -64,7 +64,7 @@ def test_supported_claim_renders_under_its_release_tag(tmp_path):
     assert res.uncovered == [] and "Uncovered" not in res.report_md
     assert "- researcher: fake, 0 in / 0 out, $0.0000" in res.report_md
     assert "- critic: fake, 0 in / 0 out, $0.0000" in res.report_md
-    assert len(res.usage) == 3
+    assert len([u for u in res.usage if u.branch == "a/one"]) == 3
 
 
 def test_guard_rejection_never_reaches_the_critic(tmp_path, caplog):
@@ -256,7 +256,7 @@ def test_two_seeds_both_report(tmp_path):
     assert "## a/one\n### v1\n- A change." in md and "## b/two\n### v7\n- B change." in md
     assert "## c/none\nNo Releases this week." in md
     assert [c.branch for c in res.claims] == ["a/one", "b/two"]
-    assert {u.branch for u in res.usage} == {"a/one", "b/two"}
+    assert {u.branch for u in res.usage} == {"a/one", "b/two", "discovery"}
 
 
 def test_reply_without_a_tool_call_gets_one_reminder(tmp_path):
@@ -303,7 +303,11 @@ def test_a_branch_that_hits_its_step_limit_fails_as_a_branch(tmp_path, monkeypat
     script = {("a/one", "researcher", 1): submit(claim("c", "Fixed a crash."))}
     res, _ = run(tmp_path, script, {"a/one": [ONE]})
     assert res.report_md is None
-    assert [f.kind for f in res.failures] == ["GraphRecursionError"]
+    # Discovery shares the patched limit and fails the same way
+    assert [(f.branch, f.kind) for f in res.failures] == [
+        ("a/one", "GraphRecursionError"),
+        ("discovery", "GraphRecursionError"),
+    ]
     assert not list(tmp_path.iterdir())
 
 
@@ -313,13 +317,13 @@ def test_a_raising_branch_node_keeps_its_supported_claims_and_the_other_branches
     two = release("v2", "2026-01-05T00:00:00", body="Faster startup.")
     real, calls = graph.guard_reason, []
 
-    def flaky_guard(source_url, evidence, tag, releases, pages=None):
+    def flaky_guard(source_url, evidence, tag, releases, pages=None, discovery=False):
         calls.append(tag)
         # a/one is the only branch on tag v1; its third check is the revision round, after one
         # Claim is already supported
         if calls.count("v1") == 3 and tag == "v1":
             raise RuntimeError("bug")
-        return real(source_url, evidence, tag, releases, pages)
+        return real(source_url, evidence, tag, releases, pages, discovery)
 
     monkeypatch.setattr(graph, "guard_reason", flaky_guard)
     script = {
@@ -397,7 +401,7 @@ def test_longest_path_fits_and_the_step_constants_are_tight():
     with pytest.raises(GraphRecursionError):
         build_branch_graph(llm, FakeWeb()).invoke(branch_in, {"recursion_limit": BRANCH_STEPS - 1})
     llm.turns.clear()
-    run_in = {"releases": {"a/one": [ONE]}}
+    run_in = {"releases": {"a/one": [ONE]}, "topic": "t", "seeds": ["a/one"]}
     build_graph(llm, FakeWeb(), Budget()).invoke(run_in, {"recursion_limit": RUN_STEPS})
     llm.turns.clear()
     with pytest.raises(GraphRecursionError):

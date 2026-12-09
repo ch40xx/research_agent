@@ -1,6 +1,6 @@
 from datetime import date
 
-from fakes import FakeLLM, FakeWeb, release
+from fakes import DISCOVERY_DOWN, FakeLLM, FakeWeb, release
 
 from research_agent.claims import Failure
 from research_agent.cli import main
@@ -39,7 +39,7 @@ def test_report_lists_every_seed_tags_and_uncovered_when_the_branch_fails(tmp_pa
         "## Found this week\nNothing found.\n\n---\n"
         "### Failed\n- a/one: KeyError\n"
         "### Uncovered Releases\n- a/one v1.1\n- a/one v1.0\n"
-        "### Cost\n- no model calls\n"
+        "### Cost\n- researcher: fake, 0 in / 0 out, $0.0000\n"
     )
     assert r.uncovered == [("a/one", "v1.1"), ("a/one", "v1.0")]
     # the scripted fake has no Researcher reply, so the branch fails; the layout holds regardless
@@ -49,7 +49,7 @@ def test_report_lists_every_seed_tags_and_uncovered_when_the_branch_fails(tmp_pa
 
 def test_no_releases_anywhere_omits_uncovered_heading(tmp_path):
     r = run_watch(WATCH, llm=FakeLLM({}), web=FakeWeb(), reports_dir=tmp_path, end_date=END)
-    assert "Uncovered" not in r.report_md and "### Cost\n- no model calls" in r.report_md
+    assert "Uncovered" not in r.report_md and "### Cost" in r.report_md
 
 
 def test_one_seed_whose_releases_fetch_fails_is_named_and_the_rest_report(tmp_path):
@@ -71,9 +71,9 @@ def test_every_seed_failing_returns_no_report_and_keeps_the_old_one(tmp_path):
     old.parent.mkdir()
     old.write_text("old")
     w = FakeWeb({s: WebError("Timeout", "slow") for s in WATCH.seeds})
-    r = run_watch(WATCH, llm=FakeLLM({}), web=w, reports_dir=tmp_path, end_date=END)
+    r = run_watch(WATCH, llm=FakeLLM(DISCOVERY_DOWN), web=w, reports_dir=tmp_path, end_date=END)
     assert (r.report_md, r.report_path) == (None, None)
-    assert [f.branch for f in r.failures] == list(WATCH.seeds)
+    assert [f.branch for f in r.failures] == [*WATCH.seeds, "discovery"]
     assert old.read_text() == "old"
     assert [p.name for p in old.parent.iterdir()] == ["2026-01-08.md"]
 

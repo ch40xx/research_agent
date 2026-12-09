@@ -68,10 +68,16 @@ def submit(*cs):
 
 
 class LLM:
-    def __init__(self, researcher):
+    def __init__(self, researcher, discovery_down=False):
         self.researcher, self.turns, self.calls = researcher, {}, []
+        self.discovery_down = discovery_down
 
     def chat(self, *, branch, role, messages, tools=None, schema=None):
+        if branch == "discovery" and role == "researcher":
+            if self.discovery_down:
+                raise ConnectionError("down")
+            # slice 09 added the branch; these older tests are about Seeds, so it finds nothing
+            return res(calls=[ToolCall(id="d", name="submit_claims", arguments={"claims": []})])
         self.calls.append((branch, role))
         if role == "critic":
             r = res()
@@ -201,7 +207,7 @@ def test_error_kind_is_class_name(tmp_path):
 
 def test_all_seeds_failed_no_report(tmp_path):
     rels = {"o/a": WebError("x", "y"), "o/b": WebError("x", "y")}
-    go_none(tmp_path, LLM(good), rels, AB)
+    go_none(tmp_path, LLM(good, discovery_down=True), rels, AB)
     assert not (tmp_path / "reports" / "w1" / "2026-12-06.md").exists()
 
 
@@ -210,14 +216,14 @@ def test_all_branches_fail_no_report(tmp_path):
         raise Boom("x")
 
     rels = {"o/a": [rel("o/a")], "o/b": [rel("o/b")]}
-    go_none(tmp_path, LLM(researcher), rels, AB)
+    go_none(tmp_path, LLM(researcher, discovery_down=True), rels, AB)
 
 
 def test_all_failed_keeps_earlier_report(tmp_path):
     go(tmp_path, LLM(good), {"o/a": [rel("o/a")]}, ("o/a",))
     p = tmp_path / "reports" / "w1" / "2026-12-06.md"
     before = p.read_text()
-    go_none(tmp_path, LLM(good), {"o/a": WebError("x", "y")}, ("o/a",))
+    go_none(tmp_path, LLM(good, discovery_down=True), {"o/a": WebError("x", "y")}, ("o/a",))
     assert p.read_text() == before
 
 

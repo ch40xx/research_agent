@@ -5,6 +5,9 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+# the branch name of the Discovery branch; Seed branches are named owner/repo
+DISCOVERY = "discovery"
+
 Result = Literal["supported", "partly_supported", "unsupported"]
 
 
