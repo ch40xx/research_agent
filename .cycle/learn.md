@@ -8,3 +8,13 @@
 - open: malformed tool-call JSON raises json.JSONDecodeError out of chat() → decide in 02b
 - interview q: why a semaphore in your own process instead of the server queue + SDK timeout?
 - interview q: how do you tell a slow-server timeout from queueing behind your own calls?
+
+## 02a watch-releases-and-ports
+- decision: LLMClient.chat takes `schema` and sets `parsed`; chat_structured is a one-line wrapper | why: one parse path for port and client | rejected: parsing in the port (duplicates log + validation)
+- decision: fakes in tests/fakes.py keyed (branch, role, turn) like replay keys | why: fake and future replayer share one key shape | rejected: mock with call-order scripting
+- decision: GitHubWeb refuses a `next` link off api.github.com | why: token is a default client header, a foreign link would leak it | rejected: relying on httpx not following redirects
+- shortcut: paging stops at first Release with published_at <= since, but GitHub sorts by created_at → a late-published Release from an old commit can be missed (web.py)
+- gotcha: tester had to guess module paths → pinned in the 02a Contract; future tickets' Contracts should name modules
+- open: reports/ not gitignored → user decides
+- interview q: why stop paging on published_at when GitHub sorts releases by created_at, and what is the failure mode?
+- interview q: why does `in_window` live in the core and not in the GitHub adapter?

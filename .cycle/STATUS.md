@@ -1,6 +1,6 @@
-# watch-v1: status (updated 22:40)
+# watch-v1: status (updated 22:11)
 01  skeleton+llm-client    ✅ green     13 bb tests
-02a watch-releases-ports   ⏳ queued
+02a watch-releases-ports   ✅ green     33 bb tests
 02b thin-e2e-run           ⏳ queued
 03  revise-loop-drops      ⏳ queued
 04  fetch-and-search       ⏳ queued
@@ -18,3 +18,4 @@
 - none
 ## needs you
 - 02b: malformed tool-call JSON raises out of chat() → decide handling before 02b
+- reports/ gitignore? (02a flag)
