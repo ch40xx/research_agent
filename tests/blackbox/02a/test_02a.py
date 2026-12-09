@@ -189,7 +189,9 @@ def test_seam1_two_seeds(tmp_path):
     assert md.find("## o/a") < md.find("## o/b")
     assert "## Found this week" in md and "Nothing found." in md
     assert md.find("## Found this week") < md.find("---")
-    for h in ("### Dropped", "### Failed", "### Budget hit"):
+    # 02a predates the Researcher: o/a now reaches NoLLM and fails (ticket 05)
+    assert "### Failed\n- o/a: AssertionError" in md
+    for h in ("### Dropped", "### Budget hit"):
         assert h not in md
 
 
