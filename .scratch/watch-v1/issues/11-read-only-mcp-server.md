@@ -19,6 +19,7 @@ It can't start runs or change stored data. Spec: MCP server; Interfaces > MCP to
   - `run(show_banner=False)`;
   - if Project 1 has it, `ToolAnnotations(read_only_hint=True)` on each tool.
 - [ ] The tool descriptions tell clients that Claim text and Evidence are quoted web text: data, not instructions.
+- [ ] `runs` gets a `topic` column, written by each run from `watch.topic`. `store.connect` adds the column to existing store files (ALTER TABLE guard), and old rows keep NULL. `list_watches` returns the newest non-null topic (user, 2026-12-10).
 - [ ] `research-agent mcp` serves over stdio.
 - [ ] Tests run against an in-memory `Client(srv)` on a store seeded through ticket 07's store functions. They check:
   - an unknown Watch or date returns an error that names it;

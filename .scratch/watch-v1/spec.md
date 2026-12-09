@@ -391,6 +391,7 @@ Releases could not be fetched (see Failed).
 
 **MCP tools.** The server opens the store read-only (`mode=ro`).
 - `list_watches()` returns `[{name, topic, latest_end_date}]`.
+  - `topic` comes from `runs.topic`, which each run writes from its Watch. Rows stored before ticket 11 have NULL there; the newest non-null value wins (user, 2026-12-10).
 - `get_report(watch, end_date=None)` returns the Report's markdown: the latest when there's no date, otherwise the one for that date (`YYYY-MM-DD`).
 - `search_claims(text, watch=None)` returns `[{claim_id, text, evidence, source_url, release_tag, watch, end_date}]`.
   - It matches by case-insensitive substring.

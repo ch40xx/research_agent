@@ -8,7 +8,7 @@
 
 - [ ] SQLite (stdlib) at `db_path`. The CLI uses `RESEARCH_AGENT_DB`, or `data/research_agent.sqlite` by default. Reuse Project 1's `connect()` (`/home/ch40xx/Projects/triage_agent/src/triage_agent/data/store.py`), which creates the folder and the schema.
 - [ ] Tables:
-  - `runs(watch, end_date, models, usage, cost, coverage, report_md)`, unique on `(watch, end_date)`;
+  - `runs(watch, topic, end_date, models, usage, cost, coverage, report_md)`, unique on `(watch, end_date)`; `topic` added by ticket 11 (user, 2026-12-10): written from the Watch, NULL on rows stored before it;
   - `claims(run, claim_id, branch, version, text, source_url, evidence, release_tag NULL, status)`, one row per draft;
   - `checks(claim row, by, result, reason)`.
 - [ ] `run_watch` gains `db_path` and writes in this order:
