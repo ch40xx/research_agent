@@ -53,31 +53,54 @@ def _submitted(result: ChatResult) -> list[ClaimDraft] | None:
 
     Arguments that don't fit the schema count as no call, like malformed json.
     """
-    drafts: list[ClaimDraft] = []
+    drafts: list[ClaimDraft] | None = None
     for tc in result.tool_calls:
         if tc.name == "submit_claims":
             try:
-                drafts += SubmitClaims.model_validate(tc.arguments).claims
+                drafts = (drafts or []) + SubmitClaims.model_validate(tc.arguments).claims
             except ValueError:
                 continue
-    return drafts or None
+    # an empty list is a real answer: in a revision round it withdraws every rejected Claim
+    return drafts
 
 
-def draft_claims(
-    llm: LLM,
-    branch: str,
-    releases: list[Release],
-    records: list[ClaimRecord],
-    usage: list[UsageRecord],
-) -> None:
-    """Appends to `records` and `usage` in place, so a model error keeps what was gathered.
-
-    One reminder after a reply with no tool call; a second such reply ends drafting.
-    """
-    messages = [
+def opening_messages(releases: list[Release]) -> list[dict]:
+    return [
         {"role": "system", "content": RESEARCHER_SYSTEM},
         {"role": "user", "content": _release_notes(releases)},
     ]
+
+
+def revision_turn(rejected: list[ClaimRecord]) -> dict:
+    """The user turn of a revision round: each rejected Claim by id, who rejected it, and why."""
+    items = [
+        {
+            "id": r.id,
+            "text": r.text,
+            "source_url": r.source_url,
+            "evidence": r.evidence,
+            "release_tag": r.release_tag,
+            "rejected_by": r.rejected_by,
+            "reason": r.last_reason,
+        }
+        for r in rejected
+    ]
+    return {
+        "role": "user",
+        "content": "These Claims were rejected. Call submit_claims with each one you can fix, "
+        "revised, keeping its id. Leave out any you cannot fix: it is withdrawn.\n"
+        + json.dumps(items),
+    }
+
+
+def ask_researcher(
+    llm: LLM, branch: str, messages: list[dict], usage: list[UsageRecord]
+) -> list[ClaimDraft] | None:
+    """One Researcher turn, appended to `messages` in place so the branch keeps one conversation.
+
+    Returns the submitted drafts. One reminder after a reply with no tool call; a second such
+    reply returns None, which ends drafting.
+    """
     for _ in range(2):
         result = llm.chat(
             branch=branch,
@@ -88,23 +111,15 @@ def draft_claims(
         usage.append(_usage(branch, "researcher", result))
         drafts = _submitted(result)
         if drafts is not None:
-            for d in drafts:
-                records.append(
-                    ClaimRecord(
-                        id=f"{branch}-{len(records) + 1}",
-                        branch=branch,
-                        version=1,
-                        text=d.text,
-                        source_url=d.source_url,
-                        evidence=d.evidence,
-                        release_tag=d.release_tag,
-                    )
-                )
-            return
+            # the tool call itself isn't replayed (it would need a tool reply), so show its content
+            shown = json.dumps([d.model_dump() for d in drafts])
+            messages.append({"role": "assistant", "content": f"submit_claims: {shown}"})
+            return drafts
         messages += [
             {"role": "assistant", "content": result.text},
             {"role": "user", "content": REMINDER},
         ]
+    return None
 
 
 def judge(llm: LLM, record: ClaimRecord) -> tuple[Verdict, UsageRecord | None]:

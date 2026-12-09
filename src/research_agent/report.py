@@ -49,6 +49,12 @@ def render_report(
             ]
             lines.append("")
     lines += ["## Found this week", "Nothing found.", "", "---"]
+    gone = [c for c in claims if c.status in ("dropped", "withdrawn")]
+    if gone:
+        lines.append("### Dropped")
+        for c in gone:
+            who = c.rejected_by if c.status == "dropped" else "withdrawn"
+            lines.append(f"- {c.text}: {c.last_reason} ({who})")
     if uncovered:
         lines += ["### Uncovered Releases", *(f"- {seed} {tag}" for seed, tag in uncovered)]
     lines += ["### Cost", *_cost_lines(usage), ""]

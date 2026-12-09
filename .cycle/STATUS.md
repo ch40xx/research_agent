@@ -1,8 +1,8 @@
-# watch-v1: status (updated 22:55)
+# watch-v1: status (updated 22:56)
 01  skeleton+llm-client    ✅ green     13 bb tests
 02a watch-releases-ports   ✅ green     33 bb tests
 02b thin-e2e-run           ✅ green     31 bb + smoke (guard_rejected=0 of 8), 1 fix round
-03  revise-loop-drops      ⏳ queued
+03  revise-loop-drops      🔨 building
 04  fetch-and-search       ⏳ queued
 05  fan-out-isolation      ⏳ queued
 06  budget-stop            ⏳ queued

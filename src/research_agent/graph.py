@@ -1,7 +1,8 @@
 """The Watch graph (ADR-0009): one parallel branch per Seed.
 
 top:    START --Send per Seed with Releases--> branch --> END
-branch: researcher -> guard -> critic   (a compiled subgraph that the top-level `branch` node runs)
+branch: researcher -> guard -> critic, then back to researcher while a Claim is rejected and
+        revisions remain (a compiled subgraph that the top-level `branch` node runs)
 """
 
 import logging
@@ -12,16 +13,19 @@ from typing import Annotated, TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
 
-from research_agent.agents import draft_claims, judge
+from research_agent.agents import ask_researcher, judge, opening_messages, revision_turn
 from research_agent.claims import Check, ClaimRecord, Failure, UsageRecord
 from research_agent.guard import guard_reason
 from research_agent.ports import LLM, Release
 
 logger = logging.getLogger("research_agent.guard")
 
+# each Claim gets at most this many revisions, so at most 3 checks (spec: Revise loop)
+MAX_REVISIONS = 2
+
 # longest legal path of each graph in langgraph steps (every node, plus the input step langgraph
 # counts itself); tests pin these against the real graphs
-BRANCH_STEPS = 4
+BRANCH_STEPS = 3 * (1 + MAX_REVISIONS) + 1
 RUN_STEPS = 2
 
 
@@ -45,41 +49,100 @@ class RunState(TypedDict, total=False):
 class BranchState(TypedDict, total=False):
     branch: str
     releases: list[Release]
+    # the Researcher's own conversation; one turn is added per revision round
+    messages: list[dict]
     records: list[ClaimRecord]
+    # revisions already asked for; the first draft is round 0
+    round: int
+    # drafting ended (model error or no usable reply), so no more rounds
+    ended: bool
     failures: Annotated[list[Failure], operator.add]
     usage: Annotated[list[UsageRecord], operator.add]
 
 
+def _reject(r: ClaimRecord, by: str, reason: str, result: str) -> ClaimRecord:
+    # "dropped" here is provisional: a revision round can still turn it back into "pending"
+    return replace(
+        r,
+        status="dropped",
+        last_reason=reason,
+        rejected_by=by,
+        checks=[*r.checks, Check(r.version, by, result, reason)],
+    )
+
+
 def build_branch_graph(llm: LLM):
     def researcher(state: BranchState) -> dict:
-        records: list[ClaimRecord] = []
+        messages = list(state.get("messages") or opening_messages(state["releases"]))
+        records = state.get("records", [])
+        revising = "records" in state
         usage: list[UsageRecord] = []
-        failures: list[Failure] = []
+        if revising:
+            messages.append(revision_turn([r for r in records if r.status == "dropped"]))
         try:
-            draft_claims(llm, state["branch"], state["releases"], records, usage)
+            drafts = ask_researcher(llm, state["branch"], messages, usage)
         except Exception as exc:
             # the branch ends here but keeps what it already holds
-            failures.append(Failure(state["branch"], type(exc).__name__, str(exc)))
-        return {"records": records, "usage": usage, "failures": failures}
+            failure = Failure(state["branch"], type(exc).__name__, str(exc))
+            return {"records": records, "usage": usage, "failures": [failure], "ended": True}
+        out = {"messages": messages, "usage": usage, "round": state.get("round", -1) + 1}
+        if drafts is None:
+            return out | {"records": records, "ended": True}
+        if not revising:
+            new = [
+                ClaimRecord(
+                    id=f"{state['branch']}-{i}",
+                    branch=state["branch"],
+                    version=1,
+                    text=d.text,
+                    source_url=d.source_url,
+                    evidence=d.evidence,
+                    release_tag=d.release_tag,
+                )
+                for i, d in enumerate(drafts, 1)
+            ]
+            return out | {"records": new}
+        # shortcut: a draft with an unknown or null id in a revision round is ignored; revisit
+        # when ticket 04 lets the Researcher find new Claims while revising
+        by_id = {d.id: d for d in drafts if d.id}
+        revised = []
+        for r in records:
+            d = by_id.get(r.id)
+            if r.status != "dropped":
+                revised.append(r)
+            elif d is None:
+                revised.append(replace(r, status="withdrawn"))
+            else:
+                revised.append(
+                    replace(
+                        r,
+                        version=r.version + 1,
+                        text=d.text,
+                        source_url=d.source_url,
+                        evidence=d.evidence,
+                        release_tag=d.release_tag,
+                        status="pending",
+                    )
+                )
+        return out | {"records": revised}
 
     def guard(state: BranchState) -> dict:
         records = []
-        rejected = 0
+        checked = rejected = 0
         for r in state["records"]:
+            if r.status != "pending":
+                records.append(r)
+                continue
+            checked += 1
             reason = guard_reason(r.source_url, r.evidence, r.release_tag, state["releases"])
             if reason is None:
                 records.append(r)
-                continue
-            rejected += 1
-            check = Check(r.version, "guard", "unsupported", reason)
-            records.append(
-                replace(
-                    r, status="dropped", last_reason=reason, rejected_by="guard", checks=[check]
-                )
-            )
+            else:
+                rejected += 1
+                records.append(_reject(r, "guard", reason, "unsupported"))
         # one logger per branch, so the line reads `research_agent.guard.<branch> guard_rejected=..`
         logging.getLogger(f"{logger.name}.{state['branch']}").info(
-            "guard_rejected=%d of %d", rejected, len(records)
+            "guard_rejected=%d of %d", rejected, checked
         )
         return {"records": records}
 
@@ -92,20 +155,25 @@ def build_branch_graph(llm: LLM):
             verdict, used = judge(llm, r)
             if used:
                 usage.append(used)
-            check = Check(r.version, "critic", verdict.verdict, verdict.reason)
             if verdict.verdict == "supported":
-                records.append(replace(r, status="supported", checks=[check]))
-            else:
+                check = Check(r.version, "critic", "supported", verdict.reason)
                 records.append(
                     replace(
                         r,
-                        status="dropped",
-                        last_reason=verdict.reason,
-                        rejected_by="critic",
-                        checks=[check],
+                        status="supported",
+                        last_reason=None,
+                        rejected_by=None,
+                        checks=[*r.checks, check],
                     )
                 )
+            else:
+                records.append(_reject(r, "critic", verdict.reason, verdict.verdict))
         return {"records": records, "usage": usage}
+
+    def revise_or_end(state: BranchState) -> str:
+        if state.get("ended") or state["round"] >= MAX_REVISIONS:
+            return END
+        return "researcher" if any(r.status == "dropped" for r in state["records"]) else END
 
     g = StateGraph(BranchState)
     g.add_node("researcher", researcher)
@@ -114,7 +182,7 @@ def build_branch_graph(llm: LLM):
     g.add_edge(START, "researcher")
     g.add_edge("researcher", "guard")
     g.add_edge("guard", "critic")
-    g.add_edge("critic", END)
+    g.add_conditional_edges("critic", revise_or_end, ["researcher", END])
     return g.compile()
 
 

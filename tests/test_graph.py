@@ -73,20 +73,106 @@ def test_guard_rejection_never_reaches_the_critic(tmp_path, caplog):
             claim("Invented.", "Added telepathy."),
             claim("Real.", "Fixed a crash."),
         ),
+        ("a/one", "researcher", 2): submit(),
         ("a/one", "critic", 1): ruling(),
     }
     res, llm = run(tmp_path, script, {"a/one": [ONE]})
     assert [c["key"] for c in llm.calls if c["key"][1] == "critic"] == [("a/one", "critic", 1)]
     bad, good = res.claims
     assert (bad.status, bad.rejected_by, bad.last_reason) == (
-        "dropped",
+        "withdrawn",
         "guard",
         "evidence not found in source",
     )
     assert [(c.by, c.result) for c in bad.checks] == [("guard", "unsupported")]
     assert good.status == "supported"
-    assert "Invented." not in res.report_md and "Real." in res.report_md
+    assert "Invented." not in res.report_md.split("---")[0] and "Real." in res.report_md
     assert "guard_rejected=1 of 2" in caplog.messages
+
+
+def test_a_guard_rejection_goes_back_for_revision_instead_of_dropping(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): submit(claim("Invented.", "Added telepathy.")),
+        ("a/one", "researcher", 2): submit(claim("Fixed.", "Fixed a crash.", id="a/one-1")),
+        ("a/one", "critic", 1): ruling(),
+    }
+    res, llm = run(tmp_path, script, {"a/one": [ONE]})
+    (c,) = res.claims
+    assert (c.id, c.version, c.status, c.text) == ("a/one-1", 2, "supported", "Fixed.")
+    assert (c.last_reason, c.rejected_by) == (None, None)
+    assert [(k.version, k.by, k.result) for k in c.checks] == [
+        (1, "guard", "unsupported"),
+        (2, "critic", "supported"),
+    ]
+    # the revision is one more turn of the same conversation, naming the Claim and its reason
+    first, second = (c["messages"] for c in llm.calls if c["key"][1] == "researcher")
+    assert second[: len(first)] == first
+    turn = second[-1]
+    assert turn["role"] == "user"
+    assert "a/one-1" in turn["content"] and "evidence not found in source" in turn["content"]
+    assert "Fixed." in res.report_md and "### Dropped" not in res.report_md
+
+
+def test_a_claim_rejected_three_times_is_dropped_with_its_reason(tmp_path):
+    again = lambda: submit(claim("Same.", "Fixed a crash.", id="a/one-1"))  # noqa: E731
+    script = {
+        ("a/one", "researcher", 1): submit(claim("Same.", "Fixed a crash.")),
+        ("a/one", "researcher", 2): again(),
+        ("a/one", "researcher", 3): again(),
+        ("a/one", "critic", 1): ruling("unsupported", "no 1"),
+        ("a/one", "critic", 2): ruling("partly_supported", "half 2"),
+        ("a/one", "critic", 3): ruling("unsupported", "no 3"),
+    }
+    res, llm = run(tmp_path, script, {"a/one": [ONE]})
+    (c,) = res.claims
+    assert (c.status, c.version, c.last_reason, c.rejected_by) == ("dropped", 3, "no 3", "critic")
+    assert [k.result for k in c.checks] == ["unsupported", "partly_supported", "unsupported"]
+    assert [k["key"][2] for k in llm.calls if k["key"][1] == "researcher"] == [1, 2, 3]
+    assert "### Dropped\n- Same.: no 3 (critic)\n" in res.report_md
+    assert res.uncovered == [("a/one", "v1")]
+
+
+def test_a_dropped_claim_keeps_its_last_text_and_guard_as_rejector(tmp_path):
+    bad = lambda text, **kw: submit(claim(text, "Added telepathy.", **kw))  # noqa: E731
+    script = {
+        ("a/one", "researcher", 1): bad("First."),
+        ("a/one", "researcher", 2): bad("Second.", id="a/one-1"),
+        ("a/one", "researcher", 3): bad("Third.", id="a/one-1"),
+    }
+    res, llm = run(tmp_path, script, {"a/one": [ONE]})
+    assert "- Third.: evidence not found in source (guard)\n" in res.report_md
+    assert not [c for c in llm.calls if c["key"][1] == "critic"]
+
+
+def test_an_id_left_out_of_a_revision_is_withdrawn(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): submit(
+            claim("Keep.", "Fixed a crash."), claim("Lose.", "Added streaming support.")
+        ),
+        ("a/one", "researcher", 2): submit(
+            claim("Kept, narrower.", "Fixed a crash.", id="a/one-1")
+        ),
+        ("a/one", "critic", 1): ruling("unsupported", "too broad"),
+        ("a/one", "critic", 2): ruling("unsupported", "too broad"),
+        ("a/one", "critic", 3): ruling(),
+    }
+    res, _ = run(tmp_path, script, {"a/one": [ONE]})
+    kept, lost = res.claims
+    assert (kept.status, kept.version) == ("supported", 2)
+    assert (lost.status, lost.version, lost.last_reason) == ("withdrawn", 1, "too broad")
+    assert "- Lose.: too broad (withdrawn)\n" in res.report_md
+
+
+def test_a_revision_round_without_a_tool_call_ends_drafting_and_keeps_the_rejection(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): submit(claim("c", "Fixed a crash.")),
+        ("a/one", "researcher", 2): reply(text="hmm"),
+        ("a/one", "researcher", 3): reply(text="still hmm"),
+        ("a/one", "critic", 1): ruling("unsupported", "no"),
+    }
+    res, _ = run(tmp_path, script, {"a/one": [ONE]})
+    assert [(c.status, c.version) for c in res.claims] == [("dropped", 1)]
+    assert res.failures == []
 
 
 @pytest.mark.parametrize(
@@ -99,9 +185,12 @@ def test_guard_rejection_never_reaches_the_critic(tmp_path, caplog):
     ],
 )
 def test_anything_but_a_supported_verdict_is_unsupported(tmp_path, critic_reply, reason_has):
+    again = submit(claim("c", "Fixed a crash.", id="a/one-1"))
     script = {
         ("a/one", "researcher", 1): submit(claim("c", "Fixed a crash.")),
-        ("a/one", "critic", 1): critic_reply,
+        ("a/one", "researcher", 2): again,
+        ("a/one", "researcher", 3): again,
+        **{("a/one", "critic", n): critic_reply for n in (1, 2, 3)},
     }
     res, _ = run(tmp_path, script, {"a/one": [ONE]})
     (c,) = res.claims
@@ -204,10 +293,14 @@ def test_top_level_step_limit_writes_no_report(tmp_path, monkeypatch):
 
 
 def test_longest_path_fits_and_the_step_constants_are_tight():
+    # the longest branch path: rejected at every check, so all revision rounds run
+    again = submit(claim("c", "Fixed a crash.", id="a/one-1"))
     llm = FakeLLM(
         {
             ("a/one", "researcher", 1): submit(claim("c", "Fixed a crash.")),
-            ("a/one", "critic", 1): ruling(),
+            ("a/one", "researcher", 2): again,
+            ("a/one", "researcher", 3): again,
+            **{("a/one", "critic", n): ruling("unsupported", "no") for n in (1, 2, 3)},
         }
     )
     branch_in = {"branch": "a/one", "releases": [ONE]}
