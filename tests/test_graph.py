@@ -164,6 +164,26 @@ def test_an_id_left_out_of_a_revision_is_withdrawn(tmp_path):
     assert "- Lose.: too broad (withdrawn)\n" in res.report_md
 
 
+def test_a_withdrawn_claim_keeps_the_reason_and_rejector_of_the_check_that_sent_it_back(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): submit(
+            claim("Keep.", "Fixed a crash."), claim("Lose.", "Added streaming support.")
+        ),
+        ("a/one", "researcher", 2): submit(claim("Kept.", "Fixed a crash.", id="a/one-1")),
+        ("a/one", "critic", 1): ruling("unsupported", "reason for keep"),
+        ("a/one", "critic", 2): ruling("partly_supported", "reason for lose"),
+        ("a/one", "critic", 3): ruling(),
+    }
+    res, _ = run(tmp_path, script, {"a/one": [ONE]})
+    lost = res.claims[1]
+    assert (lost.status, lost.last_reason, lost.rejected_by) == (
+        "withdrawn",
+        "reason for lose",
+        "critic",
+    )
+    assert "- Lose.: reason for lose (withdrawn)\n" in res.report_md
+
+
 def test_a_revision_round_without_a_tool_call_ends_drafting_and_keeps_the_rejection(tmp_path):
     script = {
         ("a/one", "researcher", 1): submit(claim("c", "Fixed a crash.")),
