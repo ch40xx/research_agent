@@ -112,3 +112,13 @@
 - open: spec silent on replayed LLM error recreating its class (built: yes, by name)
 - interview q: why key on (branch, role, turn), not a request hash? (prompt edits don't break tapes; cost: replay serves stale output, tests plumbing not prompt quality)
 - interview q: why does a missing replay key abort the run when a normal LLM error fails only its branch? (a miss means the tape no longer matches the run; carrying on would silently test a different run)
+
+## 11 mcp-server
+- decision: stopped on spec-gap (list_watches needs topic, store had none) instead of adding a column | user picked A: runs.topic + ALTER guard in connect | rejected: drop topic from contract; server reads Watch TOMLs
+- decision: search_claims filters `claims.status='supported'` alone (superseded/dropped/withdrawn/filtered all have other statuses) | rejected: matching claim text inside report_md
+- decision: read-only server can't ALTER, so a pre-topic store lists `topic: null` (PRAGMA table_info check) | rejected: writable connection just to migrate
+- decision: `instr(lower(..), lower(?))` not LIKE, so `%`/`_` match literally | rejected: LIKE ... ESCAPE
+- non-obvious: with mask_error_details=True only ToolError text reaches the client
+- bb gap: in-memory Client, NULL-topic rule and ALTER guard not reachable from the contract; covered by unit tests in tests/test_mcp_server.py
+- interview q: a read API's contract needs a field the write path never stored: migrate, loosen the contract, or join an outside source?
+- interview q: read-only server on an older schema: fail, degrade, or require a migrate step?

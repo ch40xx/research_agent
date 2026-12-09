@@ -33,3 +33,4 @@ Watch v1 — `/cycle` on branch `cycle/watch-v1`. Live status: `.cycle/STATUS.md
 Python, PyTorch, Hugging Face, git, Docker basics, Linux/shell
 
 ## Introduced, not yet solid
+- Watch v1 handoff (2026-12-10): 11 green (427 unit; 13 bb tests), 0 fix rounds, 1 spec-gap. Commits `9ab721d` (spec: runs.topic, user picked A), `1e50621` (build), `98b3922` (bb). fastmcp added. A store from before 11 lists `topic: null` until its next run migrates it. README still needs `research-agent mcp` plus --record/--replay (do before PR). Next: 12 (labelled-set export and audit) after the user's OK; explain anything new first.
