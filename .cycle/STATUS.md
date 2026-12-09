@@ -4,7 +4,7 @@
 02b thin-e2e-run           ✅ green     31 bb + smoke (guard_rejected=0 of 8), 1 fix round
 03  revise-loop-drops      ✅ green     9 bb tests, 0 fix rounds
 04  fetch-and-search       ✅ green     38 bb tests, 0 fix rounds (2 stale tests fixed)
-05  fan-out-isolation      ✅ green     16 bb tests, 0 fix rounds (1 stale 02a test fixed)
+05  fan-out-isolation      ✅ green     16 bb tests, 1 fix round (report_md=None)
 06  budget-stop            ⏳ queued
 07  store-idempotent       ⏳ queued
 08  highlights-summary     ⏳ queued
@@ -17,7 +17,6 @@
 ## breaking now
 - none
 ## needs you
-- 05 spec-gap: all Seeds failed → run_watch raises NoReport or returns report_md=None? (asking)
 - 05 sign-off: failed-branch Seed renders like no-Claims Seed; failed-branch Releases count as Uncovered
 - 03 spec-gap: what rejected_by/last_reason hold on a withdrawn Claim (untested)
 - 03 sign-off: revisions cannot add new Claims (null/unknown id ignored, shortcut)

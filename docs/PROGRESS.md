@@ -20,7 +20,7 @@ Watch v1 — `/cycle` on branch `cycle/watch-v1`. Live status: `.cycle/STATUS.md
 - ~~02b choices~~: signed off by the user 2026-12-09.
 - Watcher step (02b), done 2026-12-09: the first smoke run gave 0 Claims (Researcher reply cut off at max_tokens; Ollama drops a truncated tool call). Fixed in `338ca9d`. Re-run: `guard_rejected=0 of 8`; the context warning did not fire (~3.8k input on an 8192 server). `.env` RESEARCHER_/CRITIC_CONTEXT_LENGTH now 8192 (done 2026-12-09).
 - ≤8 Claims per Seed cap: signed off 2026-12-09 with 02b; revisit in ticket 06.
-- Watch v1 handoff (2026-12-09): 05 green (248 unit; 16 bb tests). Commits `dc5abf3` (build), `9868ff1` (stale 02a fix + gitignore), `cc61f96`/`674f632` (bb). Next: 06 (budget and stop conditions) after the user's OK; explain anything new first. Open from 05: NoReport raise vs report_md=None; sign off failed-branch rendering and failed-branch Releases listed as Uncovered.
+- Watch v1 handoff (2026-12-09): 05 green (248 unit; 16 bb tests). Commits `dc5abf3` (build), `9868ff1` (stale 02a fix + gitignore), `cc61f96`/`674f632` (bb). Next: 06 (budget and stop conditions) after the user's OK; explain anything new first. NoReport resolved: all-failed returns report_md=None (user, `57f5310`). Open from 05: sign off failed-branch rendering and failed-branch Releases listed as Uncovered.
 - Open before 13: the user picks the hosted eval model (D10).
 
 ## Comfortable with

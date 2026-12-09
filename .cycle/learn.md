@@ -61,3 +61,4 @@
 - decision: "every Seed failed" = every Seed has a Failure; no-Release Seeds aren't failures | rejected: counting branches that ran
 - gotcha: 02a bb test asserted no Failed footer, but its NoLLM now makes o/a fail → assert the Failed line instead
 - interview q: why must a parallel LangGraph branch catch its own exceptions, and what does a transactional superstep mean for partial results?
+- decision: all Seeds failed → RunResult(report_md=None), CLI builds the error from failures | rejected: raising NoReport (caller loses usage/failures), a message field on RunResult
