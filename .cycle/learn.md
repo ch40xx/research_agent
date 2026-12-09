@@ -18,3 +18,15 @@
 - open: reports/ not gitignored → user decides
 - interview q: why stop paging on published_at when GitHub sorts releases by created_at, and what is the failure mode?
 - interview q: why does `in_window` live in the core and not in the GitHub adapter?
+
+## 02b thin-end-to-end-run
+- decision: step limits tested against the real compiled graphs (limit N+1 passes, N fails) | why: LangGraph counts an extra input step, so a 3-node path needs 4 | rejected: hand-counted constant
+- decision: Critic gets json.dumps({claim, evidence}) | why: a hostile Claim can't close its own delimiter | rejected: XML-style tags (closable from inside) — needs user sign-off
+- decision: guard is spec-literal (NFKC before quote map, so ″ → two primes) | why: follow spec order | rejected: reordering steps — needs user sign-off
+- decision: malformed tool-call JSON dropped in llm/client.py, logged llm_tool_call_malformed | why: single place the raw string is parsed | rejected: catching JSONDecodeError in the Researcher
+- decision: a branch = one top-level node invoking a compiled subgraph, catching everything incl. step limit | why: a failed branch can't stall siblings | rejected: subgraph nested as a node
+- gotcha: Failed footer belongs to ticket 05 → bb test strict-xfail, noted in ticket 05
+- gotcha: tester committed a lint-failing test file → testers must run ruff before committing
+- open: make smoke blocked on GITHUB_TOKEN (user's Watcher step); a branch dying in its own exception loses its usage records
+- interview q: why does a Send branch write claims through Annotated[list, operator.add], and what happens with a plain key?
+- interview q: why does the guard run before the Critic when the Critic only sees the Claim and its Evidence?

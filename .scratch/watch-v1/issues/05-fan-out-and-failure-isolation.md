@@ -34,3 +34,7 @@
   - footer `Failed` lines: `<owner/repo>: <error kind>`;
   - footer `Uncovered Releases` lines: `<owner/repo> <tag>`.
 - `RunResult` exposes `failures` and `uncovered`.
+
+**From 02b triage:**
+- `tests/blackbox/02b` has a strict xfail for the Failed footer (`test_researcher_error_fails_branch_others_report`). This ticket must make it pass, then remove the marker.
+- A Seed whose branch failed currently renders an empty `### <tag>` heading with no bullets. Decide its rendering here.
