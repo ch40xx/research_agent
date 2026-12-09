@@ -1,8 +1,8 @@
-# watch-v1: status (updated 22:56)
+# watch-v1: status (updated 22:59)
 01  skeleton+llm-client    ✅ green     13 bb tests
 02a watch-releases-ports   ✅ green     33 bb tests
 02b thin-e2e-run           ✅ green     31 bb + smoke (guard_rejected=0 of 8), 1 fix round
-03  revise-loop-drops      🔨 building
+03  revise-loop-drops      ✅ green     9 bb tests, 0 fix rounds
 04  fetch-and-search       ⏳ queued
 05  fan-out-isolation      ⏳ queued
 06  budget-stop            ⏳ queued
@@ -20,3 +20,5 @@
 - reports/ gitignore? (02a flag)
 - 02b sign-off: Critic JSON delimiter; guard spec-literal (″ → two primes); ≤8 Claims per Seed cap
 - .env CONTEXT_LENGTH=4096 but ollama runs 8192 → set them equal
+- 03 spec-gap: what rejected_by/last_reason hold on a withdrawn Claim (untested)
+- 03 sign-off: revisions cannot add new Claims (null/unknown id ignored, shortcut)

@@ -36,3 +36,10 @@
 - gotcha: smoke asserted only the heading, so 0 Claims passed → smoke now asserts n > 0
 - gotcha: .env CONTEXT_LENGTH 4096 vs ollama server 8192
 - interview q: why did a cut-off tool call look like "model didn't call the tool", and how do you tell them apart? (finish_reason=length)
+
+## 03 revise-loop-drops
+- decision: revise loop = conditional edge critic -> researcher, `round` + `messages` in branch state; BRANCH_STEPS derived from MAX_REVISIONS, pinned by a test | rejected: python for-loop inside one node (hides the cycle from langgraph and the recursion limit)
+- decision: "dropped" provisional in the loop, final after round 2; empty submit_claims = withdraw all | rejected: separate "rejected" status; empty submit treated as no tool call
+- decision: null/unknown id in a revision ignored (shortcut); researcher failure or no tool call in revision ends loop, claims stay dropped | rejected: revisions adding new claims (ticket 04)
+- gotcha: bb 03 imports helpers from tests/blackbox/02b via sys.path, so 02b must stay in place
+- interview q: why must a revised Claim go through the guard again, and why a graph cycle with a round counter instead of an unbounded retry?
