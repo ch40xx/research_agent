@@ -66,3 +66,24 @@ def test_guard_rejects_unshown_source_and_foreign_tag():
 
 def test_source_url_fragment_and_trailing_slash_are_ignored():
     assert guard_reason(RELS[0].url + "#x", "added streaming", "v1", RELS) is None
+
+
+def test_linked_page_claim_is_checked_against_the_fetched_text():
+    pages = {"https://docs.example/why": "Streaming lowers latency for long answers."}
+    assert guard_reason("https://docs.example/why", "lowers latency", "v1", RELS, pages) is None
+    # a page fetched under a redirect is stored under both urls and found by either
+    assert guard_reason("https://docs.example/why/#x", "lowers latency", "v1", RELS, pages) is None
+    assert guard_reason("https://docs.example/why", "cuts cost", "v1", RELS, pages) == (
+        EVIDENCE_NOT_FOUND
+    )
+
+
+def test_linked_page_claim_needs_a_page_shown_in_this_branch():
+    pages = {"https://docs.example/why": "text"}
+    assert guard_reason("https://docs.example/other", "text", "v1", RELS, pages) == SOURCE_NOT_SHOWN
+    assert guard_reason("https://docs.example/other", "text", "v1", RELS) == SOURCE_NOT_SHOWN
+
+
+def test_linked_page_claim_with_a_tag_outside_the_window_is_rejected():
+    pages = {"https://docs.example/why": "text"}
+    assert guard_reason("https://docs.example/why", "text", "v9", RELS, pages) == TAG_NOT_IN_WINDOW

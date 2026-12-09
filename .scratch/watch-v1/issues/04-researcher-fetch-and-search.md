@@ -42,5 +42,12 @@
   - Ports: `fetch`, `search`, `WebError`;
   - Model replies: the tools;
   - Guard matching.
+- Module paths (pinned by the builder, for the black-box tester):
+  - `from research_agent.ports import Page, WebError, Web`: `Page(url, final_url, text)`, `WebError(kind, message)` with `.kind` and `.message`.
+  - `from research_agent.web import GitHubWeb`: `GitHubWeb(token=None, *, transport=None, sleep=..., clock=..., resolve=callable(host) -> list[str], fetch_max_chars=None)`. `.fetch(url) -> Page` and `.search(query) -> list[str]` are methods of it. `resolve` is the stubbed resolver seam; the default does a real DNS lookup. `transport` serves both GitHub and page requests.
+  - `from research_agent.guard import guard_reason`: `guard_reason(source_url, evidence, release_tag, releases, pages=None)`, `pages` maps `url_key(url)` to fetched text.
+  - Graph: `build_graph(llm, web)` and `build_branch_graph(llm, web)`; `run_watch(..., web=...)` is unchanged.
+  - Tool names the Researcher sees: `submit_claims`, `fetch` (arg `url`), `search` (arg `query`). A failed call comes back as a `tool` message `error: <kind>: <message>`.
+  - `WebError.kind` values from fetch: `BadUrl`, `ResolveError`, `PrivateAddress`, `BadRedirect`, `TooManyRedirects`, `UnsupportedContent`, or an httpx exception class name; from search: `NoApiKey` or an httpx/parse exception class name.
 - Env: `TAVILY_API_KEY`, `FETCH_MAX_CHARS`.
 - Guard reasons: exactly the three strings in Interfaces > Claims, checks and drafts.

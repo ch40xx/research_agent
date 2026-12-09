@@ -34,14 +34,25 @@ def url_key(url: str) -> str:
 
 
 def guard_reason(
-    source_url: str, evidence: str, release_tag: str | None, releases: list[Release]
+    source_url: str,
+    evidence: str,
+    release_tag: str | None,
+    releases: list[Release],
+    pages: dict[str, str] | None = None,
 ) -> str | None:
-    """Why a Seed Claim fails the guard, or None. `releases` is everything the branch was shown."""
+    """Why a Seed Claim fails the guard, or None.
+
+    `releases` is everything the branch was shown; `pages` maps url_key(requested or final URL)
+    to the text of each page this branch fetched.
+    """
     by_tag = {r.tag: r for r in releases}
     if release_tag not in by_tag:
         return TAG_NOT_IN_WINDOW
-    if url_key(source_url) not in {url_key(r.url) for r in releases}:
+    key = url_key(source_url)
+    if key in {url_key(r.url) for r in releases}:
+        shown = by_tag[release_tag].body
+    elif pages and key in pages:
+        shown = pages[key]
+    else:
         return SOURCE_NOT_SHOWN
-    if not evidence_found(evidence, by_tag[release_tag].body):
-        return EVIDENCE_NOT_FOUND
-    return None
+    return None if evidence_found(evidence, shown) else EVIDENCE_NOT_FOUND

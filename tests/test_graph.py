@@ -8,7 +8,7 @@ from langgraph.errors import GraphRecursionError
 import research_agent.graph as graph
 from research_agent.claims import Verdict
 from research_agent.graph import BRANCH_STEPS, RUN_STEPS, build_branch_graph, build_graph
-from research_agent.ports import ToolCall
+from research_agent.ports import Page, ToolCall
 from research_agent.run import run_watch
 from research_agent.watch import Watch
 
@@ -34,10 +34,10 @@ def ruling(verdict="supported", reason="ok"):
     return reply(parsed=Verdict(verdict=verdict, reason=reason))
 
 
-def run(tmp_path, script, releases, seeds=("a/one",)):
+def run(tmp_path, script, releases, seeds=("a/one",), **web):
     llm = FakeLLM(script)
     w = Watch(name="demo", topic="t", seeds=list(seeds))
-    res = run_watch(w, llm=llm, web=FakeWeb(releases), reports_dir=tmp_path, end_date=END)
+    res = run_watch(w, llm=llm, web=FakeWeb(releases, **web), reports_dir=tmp_path, end_date=END)
     return res, llm
 
 
@@ -304,13 +304,150 @@ def test_longest_path_fits_and_the_step_constants_are_tight():
         }
     )
     branch_in = {"branch": "a/one", "releases": [ONE]}
-    build_branch_graph(llm).invoke(branch_in, {"recursion_limit": BRANCH_STEPS})
+    build_branch_graph(llm, FakeWeb()).invoke(branch_in, {"recursion_limit": BRANCH_STEPS})
     llm.turns.clear()
     with pytest.raises(GraphRecursionError):
-        build_branch_graph(llm).invoke(branch_in, {"recursion_limit": BRANCH_STEPS - 1})
+        build_branch_graph(llm, FakeWeb()).invoke(branch_in, {"recursion_limit": BRANCH_STEPS - 1})
     llm.turns.clear()
     run_in = {"releases": {"a/one": [ONE]}}
-    build_graph(llm).invoke(run_in, {"recursion_limit": RUN_STEPS})
+    build_graph(llm, FakeWeb()).invoke(run_in, {"recursion_limit": RUN_STEPS})
     llm.turns.clear()
     with pytest.raises(GraphRecursionError):
-        build_graph(llm).invoke(run_in, {"recursion_limit": RUN_STEPS - 1})
+        build_graph(llm, FakeWeb()).invoke(run_in, {"recursion_limit": RUN_STEPS - 1})
+
+
+PAGE_URL = "https://docs.example/why"
+PAGE = Page(PAGE_URL, PAGE_URL, "Streaming matters because users see answers sooner.")
+
+
+def call(name, **args):
+    return reply(tool_calls=[ToolCall(f"c-{name}", name, args)])
+
+
+def page_claim(evidence, url=PAGE_URL, **kw):
+    return claim("Streaming matters.", evidence, source_url=url, **kw)
+
+
+def test_a_claim_citing_a_fetched_page_passes_the_guard(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): call("fetch", url=PAGE_URL),
+        ("a/one", "researcher", 2): submit(page_claim("users see answers sooner")),
+        ("a/one", "critic", 1): ruling(),
+    }
+    res, llm = run(tmp_path, script, {"a/one": [ONE]}, pages={PAGE_URL: PAGE})
+    (c,) = res.claims
+    assert (c.status, c.source_url) == ("supported", PAGE_URL)
+    # the tool result is fed back as a tool message that answers the call
+    tool_msg = llm.calls[1]["messages"][-1]
+    assert tool_msg["role"] == "tool" and tool_msg["tool_call_id"] == "c-fetch"
+    assert PAGE.text in tool_msg["content"]
+    assert {t["function"]["name"] for t in llm.calls[0]["tools"]} == {
+        "submit_claims",
+        "fetch",
+        "search",
+    }
+
+
+def test_a_redirected_page_can_be_cited_by_its_final_url(tmp_path):
+    final = "https://docs.example/new"
+    moved = Page(PAGE_URL, final, PAGE.text)
+    script = {
+        ("a/one", "researcher", 1): call("fetch", url=PAGE_URL),
+        ("a/one", "researcher", 2): submit(page_claim("sooner", url=final + "/")),
+        ("a/one", "critic", 1): ruling(),
+    }
+    res, _ = run(tmp_path, script, {"a/one": [ONE]}, pages={PAGE_URL: moved})
+    assert res.claims[0].status == "supported"
+
+
+def test_a_claim_citing_an_unfetched_url_is_rejected_without_a_critic_call(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): submit(page_claim("sooner")),
+        ("a/one", "researcher", 2): submit(),
+    }
+    res, llm = run(tmp_path, script, {"a/one": [ONE]}, pages={PAGE_URL: PAGE})
+    (c,) = res.claims
+    assert (c.status, c.rejected_by, c.last_reason) == (
+        "withdrawn",
+        "guard",
+        "source not shown in this branch",
+    )
+    assert not [x for x in llm.calls if x["key"][1] == "critic"]
+
+
+def test_pages_fetched_by_another_branch_do_not_count(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): call("fetch", url=PAGE_URL),
+        ("a/one", "researcher", 2): submit(),
+        ("b/two", "researcher", 1): submit(page_claim("sooner", release_tag="v1")),
+        ("b/two", "researcher", 2): submit(),
+    }
+    res, _ = run(
+        tmp_path,
+        script,
+        {"a/one": [ONE], "b/two": [ONE]},
+        seeds=("a/one", "b/two"),
+        pages={PAGE_URL: PAGE},
+    )
+    (b,) = [c for c in res.claims if c.branch == "b/two"]
+    assert b.checks[0].reason == "source not shown in this branch"
+
+
+def test_a_linked_page_claim_with_a_tag_outside_the_window_is_rejected(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): call("fetch", url=PAGE_URL),
+        ("a/one", "researcher", 2): submit(page_claim("sooner", release_tag="v9")),
+        ("a/one", "researcher", 3): submit(),
+    }
+    res, _ = run(tmp_path, script, {"a/one": [ONE]}, pages={PAGE_URL: PAGE})
+    assert res.claims[0].checks[0].reason == "release tag not in window"
+
+
+def test_a_broken_link_reaches_the_researcher_as_a_tool_error(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): call("fetch", url="https://gone.example/x"),
+        ("a/one", "researcher", 2): submit(claim("Fixed.", "Fixed a crash.")),
+        ("a/one", "critic", 1): ruling(),
+    }
+    res, llm = run(tmp_path, script, {"a/one": [ONE]})
+    assert res.failures == [] and res.claims[0].status == "supported"
+    assert llm.calls[1]["messages"][-1]["content"] == "error: NotFound: https://gone.example/x"
+
+
+def test_search_returns_urls_and_bad_arguments_are_tool_errors(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): call("search", query="why streaming"),
+        ("a/one", "researcher", 2): call("fetch"),
+        ("a/one", "researcher", 3): submit(claim("Fixed.", "Fixed a crash.")),
+        ("a/one", "critic", 1): ruling(),
+    }
+    _, llm = run(
+        tmp_path,
+        script,
+        {"a/one": [ONE]},
+        searches={"why streaming": [PAGE_URL, "https://b.example"]},
+    )
+    assert llm.calls[1]["messages"][-1]["content"] == f"{PAGE_URL}\nhttps://b.example"
+    assert "needs a string `url`" in llm.calls[2]["messages"][-1]["content"]
+
+
+def test_the_tool_loop_ends_after_twenty_calls(tmp_path):
+    fetches = {
+        ("a/one", "researcher", n): call("fetch", url="https://gone.example/x")
+        for n in range(1, 21)
+    }
+    script = fetches | {
+        ("a/one", "researcher", 21): call("fetch", url="https://gone.example/x"),
+        ("a/one", "researcher", 22): submit(claim("Fixed.", "Fixed a crash.")),
+        ("a/one", "critic", 1): ruling(),
+    }
+    res, llm = run(tmp_path, script, {"a/one": [ONE]})
+    researcher = [c for c in llm.calls if c["key"][1] == "researcher"]
+    # the 21st reply still asks for a fetch although it is no longer offered: it is not run
+    assert [t["function"]["name"] for t in researcher[19]["tools"]] == [
+        "submit_claims",
+        "fetch",
+        "search",
+    ]
+    assert [t["function"]["name"] for t in researcher[20]["tools"]] == ["submit_claims"]
+    assert len(researcher) == 22 and res.claims[0].status == "supported"

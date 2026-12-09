@@ -361,14 +361,6 @@ def test_adapter_rate_limit_wait_is_capped():
     assert all(s <= 3600 for s in sleeps), sleeps
 
 
-def test_adapter_fetch_search_not_implemented():
-    g = adapter(lambda r: httpx.Response(200, json=[]))
-    with pytest.raises(NotImplementedError):
-        g.fetch("https://example.com")
-    with pytest.raises(NotImplementedError):
-        g.search("q")
-
-
 def test_adapter_http_error_is_weberror():
     with pytest.raises(WebError):
         adapter(lambda r: httpx.Response(404, json={"message": "nf"})).releases("o/r", S)

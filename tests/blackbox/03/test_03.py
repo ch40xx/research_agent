@@ -72,7 +72,10 @@ def test_rejected_once_then_fixed_is_kept_v2(tmp_path):
     r = go(tmp_path, llm, RELS)
     c = r.claims[0]
     assert (c.id, c.status, c.version, c.text) == (ID, "supported", 2, "new")
-    assert [(k.by, k.result) for k in c.checks] == [("critic", "unsupported"), ("critic", "supported")]
+    assert [(k.by, k.result) for k in c.checks] == [
+        ("critic", "unsupported"),
+        ("critic", "supported"),
+    ]
     assert "- new (" in body(r.report_md) and "old" not in r.report_md
     assert len(r.claims) == 1
 
@@ -96,7 +99,10 @@ def test_guard_rejection_goes_back_for_revision(tmp_path):
     r = go(tmp_path, llm, RELS)
     c = r.claims[0]
     assert c.status == "supported" and c.version == 2
-    assert [(k.by, k.result) for k in c.checks] == [("guard", "unsupported"), ("critic", "supported")]
+    assert [(k.by, k.result) for k in c.checks] == [
+        ("guard", "unsupported"),
+        ("critic", "supported"),
+    ]
     rc = [x for x in llm.calls if x[1] == "researcher"]
     assert "evidence not found in source" in json.dumps(rc[1][2])
 

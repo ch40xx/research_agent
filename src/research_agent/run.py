@@ -34,7 +34,7 @@ def run_watch(
         for seed in watch.seeds
     }
     # a step limit raises GraphRecursionError here, before any Report is written
-    final = build_graph(llm).invoke(
+    final = build_graph(llm, web).invoke(
         {"releases": releases}, {"recursion_limit": RUN_RECURSION_LIMIT}
     )
     # branches finish in any order; Watch-file order keeps the result stable

@@ -16,7 +16,7 @@ from langgraph.types import Send
 from research_agent.agents import ask_researcher, judge, opening_messages, revision_turn
 from research_agent.claims import Check, ClaimRecord, Failure, UsageRecord
 from research_agent.guard import guard_reason
-from research_agent.ports import LLM, Release
+from research_agent.ports import LLM, Release, Web
 
 logger = logging.getLogger("research_agent.guard")
 
@@ -52,6 +52,8 @@ class BranchState(TypedDict, total=False):
     # the Researcher's own conversation; one turn is added per revision round
     messages: list[dict]
     records: list[ClaimRecord]
+    # text of every page this branch fetched, keyed by requested and final url_key
+    pages: dict[str, str]
     # revisions already asked for; the first draft is round 0
     round: int
     # drafting ended (model error or no usable reply), so no more rounds
@@ -71,21 +73,27 @@ def _reject(r: ClaimRecord, by: str, reason: str, result: str) -> ClaimRecord:
     )
 
 
-def build_branch_graph(llm: LLM):
+def build_branch_graph(llm: LLM, web: Web):
     def researcher(state: BranchState) -> dict:
         messages = list(state.get("messages") or opening_messages(state["releases"]))
         records = state.get("records", [])
         revising = "records" in state
         usage: list[UsageRecord] = []
+        pages = dict(state.get("pages") or {})
         if revising:
             messages.append(revision_turn([r for r in records if r.status == "dropped"]))
         try:
-            drafts = ask_researcher(llm, state["branch"], messages, usage)
+            drafts = ask_researcher(llm, web, state["branch"], messages, usage, pages)
         except Exception as exc:
             # the branch ends here but keeps what it already holds
             failure = Failure(state["branch"], type(exc).__name__, str(exc))
             return {"records": records, "usage": usage, "failures": [failure], "ended": True}
-        out = {"messages": messages, "usage": usage, "round": state.get("round", -1) + 1}
+        out = {
+            "messages": messages,
+            "pages": pages,
+            "usage": usage,
+            "round": state.get("round", -1) + 1,
+        }
         if drafts is None:
             return out | {"records": records, "ended": True}
         if not revising:
@@ -134,7 +142,9 @@ def build_branch_graph(llm: LLM):
                 records.append(r)
                 continue
             checked += 1
-            reason = guard_reason(r.source_url, r.evidence, r.release_tag, state["releases"])
+            reason = guard_reason(
+                r.source_url, r.evidence, r.release_tag, state["releases"], state.get("pages")
+            )
             if reason is None:
                 records.append(r)
             else:
@@ -186,8 +196,8 @@ def build_branch_graph(llm: LLM):
     return g.compile()
 
 
-def build_graph(llm: LLM):
-    branch_graph = build_branch_graph(llm)
+def build_graph(llm: LLM, web: Web):
+    branch_graph = build_branch_graph(llm, web)
 
     def fan_out(state: RunState) -> list[Send]:
         return [
