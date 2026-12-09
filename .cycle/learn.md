@@ -90,3 +90,14 @@
 - decision: sentence count via `re.split(r"(?<=[.!?])\s+")` so "v1.2" doesn't split | rejected: counting punctuation
 - interview q: why drop a failed summary but keep the three Claims? (Claims are code-copied checked text; only the summary is new model text)
 - interview q: why selection+summary are plain code after the graph, not a node? (deterministic merge, no loop/parallelism, fixed 3 calls)
+
+## 09 discovery-branch
+- decision: filter Seed-repo Claims in the branch guard node, before the Critic | why: no Critic call or revision spent on a Claim that gets hidden; revised drafts re-filtered | rejected: filtering after merge in run.py
+- decision: `guard_reason(..., discovery=True)` flag | why: page-shown + Evidence checks are shared | rejected: release_tag=None meaning Discovery (a tagless Seed Claim would skip the tag check)
+- decision: discovery always sent, even when no Seed has Releases; sorted last in run.py hits/failures
+- gotcha: Seed-repo rule is exactly `/` or end of URL; `github.com/o/r?tab=x` not filtered (shortcut: in guard.py)
+- gotcha: always-on discovery forced edits to bb 02b/05/06/07 fakes; tester audited them against spec, all ok (bb 06 Cost line assumes discovery makes exactly 1 call: brittle)
+- gotcha: RUN_STEPS unchanged (discovery shares the Seeds' superstep)
+- open: `filtered=<k>` log line not pinned in the Contract, untested by bb
+- for 10: replay keys `discovery|researcher|n`, `discovery|critic|n`; Discovery prompt never run against live Ollama/Tavily
+- interview q: why is discovery a parallel Send branch with its own share instead of a node after the merge? (failure isolation; its budget hit can't starve Seeds; ADR-0009/0013)

@@ -29,6 +29,7 @@
 **Watcher step (outside the checklist):** after the merge, run `make record-fixture` (it needs Ollama and `TAVILY_API_KEY`). Then commit the fixture and re-run the Seam 2 test.
 
 - Deferred from 07 (needs replay): black-box drive `run --replay` to check exit 0 + Report written, all-Seeds-fail exits non-zero with old Report/rows unchanged, `RESEARCH_AGENT_DB` override and default `data/research_agent.sqlite`.
+- Deferred from 09 (needs replay): CLI end-to-end with Discovery ("Found this week" in the written Report); first live smoke of the Discovery prompt against Ollama/Tavily.
 
 ## Contract
 - CLI: `uv run research-agent run <watch.toml> [--end-date YYYY-MM-DD] [--record DIR | --replay DIR]`.
