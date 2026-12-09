@@ -603,6 +603,21 @@ def test_revisions_after_a_budget_hit_still_run_but_cannot_gather(tmp_path):
     assert res.uncovered == []
 
 
+def test_a_hit_on_one_limit_blocks_the_other_tool_too(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): call("fetch", url=PAGE_URL),
+        ("a/one", "researcher", 2): call("fetch", url=PAGE_URL),
+        ("a/one", "researcher", 3): submit(claim("Fixed.", "Fixed a crash.")),
+        ("a/one", "critic", 1): ruling("unsupported", "vague"),
+        ("a/one", "researcher", 4): call("search", query="more"),
+        ("a/one", "researcher", 5): submit(claim("Fixed a crash.", "Fixed a crash.", id="a/one-1")),
+        ("a/one", "critic", 2): ruling(),
+    }
+    res, llm = run(tmp_path, script, {"a/one": [ONE]}, budget=one_fetch())
+    assert llm.calls[5]["messages"][-1]["content"] == "budget reached: submit your Claims now"
+    assert res.budget_hits == [BudgetHit("a/one", "fetches")]
+
+
 def test_the_watch_revision_limit_is_enforced(tmp_path):
     script = {
         ("a/one", "researcher", 1): submit(claim("c", "Fixed a crash.")),

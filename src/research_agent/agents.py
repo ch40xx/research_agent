@@ -152,7 +152,12 @@ def _gather(
     hits: list[BudgetHit],
     tokens_out: bool,
 ) -> str:
-    """Run a fetch or search unless the branch's share is used up; every attempt counts."""
+    """Run a fetch or search unless the branch's share is used up; every attempt counts.
+
+    One hit on any limit closes gathering for the rest of the branch, revisions included.
+    """
+    if hits:
+        return BUDGET_REACHED
     kind = "searches" if tc.name == "search" else "fetches"
     limit = (
         "researcher_tokens" if tokens_out else kind if spent[kind] >= getattr(share, kind) else None
