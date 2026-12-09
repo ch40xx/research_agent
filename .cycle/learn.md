@@ -101,3 +101,14 @@
 - open: `filtered=<k>` log line not pinned in the Contract, untested by bb
 - for 10: replay keys `discovery|researcher|n`, `discovery|critic|n`; Discovery prompt never run against live Ollama/Tavily
 - interview q: why is discovery a parallel Send branch with its own share instead of a node after the merge? (failure isolation; its budget hit can't starve Seeds; ADR-0009/0013)
+
+## 10 record-replay
+- decision: ReplayMiss subclasses BaseException | why: graph.py, agents.judge, highlights.py catch Exception, so a miss would turn into a branch failure or an "unsupported" verdict | rejected: re-raise at 6 `except Exception` sites (a new site silently reintroduces the bug)
+- decision: per-(branch, role) lock-guarded Counter; recorder rewrites JSON after every call | why: branches run in threads; a crashed record run keeps its tape | rejected: write once at exit
+- decision: `parsed` stored as JSON, re-validated against the call's schema on replay; LLM errors replay as an Exception subclass with the recorded class name | why: replay tests parsing of real output; Failure.kind reads as live | rejected: pickling ChatResult, one generic ReplayedError
+- gotcha: fixture watch.toml sets discovery 1 search / 2 fetches (defaults 3/8 exceed the ticket's 2/4 total budget)
+- gotcha: record run with a non-WebError web exception leaves that key unrecorded
+- open: spec pins keys and error shape, not value shapes in llm.json/web.json or `<since>` text (internal format, recorder and replayer agree; bb tests guessed dataclass-as-JSON and passed)
+- open: spec silent on replayed LLM error recreating its class (built: yes, by name)
+- interview q: why key on (branch, role, turn), not a request hash? (prompt edits don't break tapes; cost: replay serves stale output, tests plumbing not prompt quality)
+- interview q: why does a missing replay key abort the run when a normal LLM error fails only its branch? (a miss means the tape no longer matches the run; carrying on would silently test a different run)

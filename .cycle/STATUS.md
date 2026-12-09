@@ -1,4 +1,4 @@
-# watch-v1: status (updated 00:44)
+# watch-v1: status (updated 00:51)
 01  skeleton+llm-client    ✅ green     13 bb tests
 02a watch-releases-ports   ✅ green     33 bb tests
 02b thin-e2e-run           ✅ green     31 bb + smoke (guard_rejected=0 of 8), 1 fix round
@@ -9,7 +9,7 @@
 07  store-idempotent       ✅ green     14 bb tests, 0 fix rounds (1 lint fix)
 08  highlights-summary     ✅ green     14 bb tests, 0 fix rounds
 09  discovery-branch       ✅ green     15 bb tests, 0 fix rounds
-10  record-replay          🔨 building  dispatched, no lib (vcrpy is HTTP-level)
+10  record-replay          ✅ green     21 bb tests, 0 fix rounds (Seam 2 skips until fixture recorded)
 11  mcp-server             ⏳ queued
 12  labelled-set           ⏳ queued
 13  evals                  ⛔ blocked   needs D10 eval model (user)
@@ -18,3 +18,5 @@
 - none
 ## needs you
 - D10 eval model still due before 13
+- 10 watcher step: `make record-fixture` (Ollama + TAVILY_API_KEY), commit fixture, re-run Seam 2
+- 10 sign-off: ReplayMiss is a BaseException
