@@ -15,6 +15,7 @@ I'm learning LangGraph and agent engineering through this project. I need to be 
 - **`# TODO(me)` blocks are mine.** Builders leave them alone. Give me hints, not code.
 - **When I ask for a review, review.** Don't rewrite unless I ask you to.
 - One ticket per slice. Keep diffs small.
+- Each feature is its own branch (`cycle/<feature>`) off `main`, opened as a PR and squash-merged when the feature's checks pass. Never commit straight to `main`.
 - **Ponytail (full) for every builder.** Make the smallest complete change: reuse before writing, no speculative options or abstractions, and mark known limits with `shortcut: <limit>, <when to upgrade>`. Never cut validation at trust boundaries, security, or error handling that prevents data loss.
 - `README.md` is the public front page for interviewers. Keep it accurate as features land.
 - At the end of a milestone: update PROGRESS.md, add an ADR in `docs/adr/` for any design decision, and add a short note to `docs/learnings/` covering what was new and what broke.
