@@ -30,3 +30,9 @@
 - open: make smoke blocked on GITHUB_TOKEN (user's Watcher step); a branch dying in its own exception loses its usage records
 - interview q: why does a Send branch write claims through Annotated[list, operator.add], and what happens with a plain key?
 - interview q: why does the guard run before the Critic when the Critic only sees the Claim and its Evidence?
+- fix round 1 (smoke found 0 Claims): prompt asked for "every Claim" → ~20 Claims × 130 tokens > max_tokens 2048; Ollama drops a truncated tool call (content "", tool_calls None, done_reason=length) → read as "no tool call"
+- decision: cap output in the prompt (≤8 Claims, one per Release), keep max_tokens 2048 | why: raising max_tokens only moves the cliff | rejected: max_tokens 3072–4000 — needs user sign-off (caps coverage: 14 Releases → ≤8 covered)
+- decision: client logs finish_reason + `llm_truncated` warning; ChatResult unchanged | rejected: finish_reason on the port (not needed yet)
+- gotcha: smoke asserted only the heading, so 0 Claims passed → smoke now asserts n > 0
+- gotcha: .env CONTEXT_LENGTH 4096 vs ollama server 8192
+- interview q: why did a cut-off tool call look like "model didn't call the tool", and how do you tell them apart? (finish_reason=length)

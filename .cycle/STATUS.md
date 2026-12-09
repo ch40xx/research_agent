@@ -1,7 +1,7 @@
-# watch-v1: status (updated 22:38)
+# watch-v1: status (updated 22:55)
 01  skeleton+llm-client    ✅ green     13 bb tests
 02a watch-releases-ports   ✅ green     33 bb tests
-02b thin-e2e-run           ✅ green     31 bb tests + 1 xfail (footer → 05)
+02b thin-e2e-run           ✅ green     31 bb + smoke (guard_rejected=0 of 8), 1 fix round
 03  revise-loop-drops      ⏳ queued
 04  fetch-and-search       ⏳ queued
 05  fan-out-isolation      ⏳ queued
@@ -18,5 +18,5 @@
 - none
 ## needs you
 - reports/ gitignore? (02a flag)
-- 02b sign-off: Critic JSON delimiter; guard spec-literal (″ → two primes)
-- 02b Watcher step: GITHUB_TOKEN in .env, then make smoke
+- 02b sign-off: Critic JSON delimiter; guard spec-literal (″ → two primes); ≤8 Claims per Seed cap
+- .env CONTEXT_LENGTH=4096 but ollama runs 8192 → set them equal
