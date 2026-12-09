@@ -19,8 +19,6 @@
 ## needs you
 - reports/ gitignore? (02a flag)
 - 02b sign-off: Critic JSON delimiter; guard spec-literal (″ → two primes); ≤8 Claims per Seed cap
-- .env CONTEXT_LENGTH=4096 but ollama runs 8192 → set them equal
 - 03 spec-gap: what rejected_by/last_reason hold on a withdrawn Claim (untested)
 - 03 sign-off: revisions cannot add new Claims (null/unknown id ignored, shortcut)
 - 04 spec-gap: does the "[... truncated ...]" marker count toward FETCH_MAX_CHARS? (now: no, 100→119)
-- 04: raise CONTEXT_LENGTH before first live fetch run (~3k tok/page)

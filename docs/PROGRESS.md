@@ -13,12 +13,12 @@ Watch v1 — `/cycle` on branch `cycle/watch-v1`. Live status: `.cycle/STATUS.md
 ## Open questions / pending decisions
 - ~~Build process for Watch v1~~: resolved on 2026-12-09. `CLAUDE.md` "How we work" now describes master/worker through `/cycle`, with Claude explaining new concepts before it sends out a ticket that uses them.
 - Watch v1 handoff (2026-12-09): 03 green first try (166 unit, 1 xfail owned by ticket 05; 9 bb tests). Commits `c4607d0` (build), `0325ffc` (bb). Next: send 04 (researcher fetch+search) after the user says OK, explaining anything new first. Open from 03: what rejected_by/last_reason hold on a withdrawn Claim (spec silent, untested); sign off that revisions cannot add Claims.
-- Watch v1 handoff (2026-12-09): 04 green (204 unit, 1 xfail owned by 05; 38 bb tests). Commits `cead47c` (build), `b01bc8e` (bb). Next: 05 (fan-out and failure isolation) after the user's OK; explain anything new first. Open from 04: does the truncation marker count toward FETCH_MAX_CHARS; raise CONTEXT_LENGTH before the first live fetch run.
+- Watch v1 handoff (2026-12-09): 04 green (204 unit, 1 xfail owned by 05; 38 bb tests). Commits `cead47c` (build), `b01bc8e` (bb). Next: 05 (fan-out and failure isolation) after the user's OK; explain anything new first. Open from 04: does the truncation marker count toward FETCH_MAX_CHARS. .env context lengths set to 8192 (2026-12-09).
 - Record/replay library check: done. No library: VCR.py works at the HTTP level and stores requests, which conflicts with ADR-0014.
 - ~~Malformed tool-call JSON~~: resolved on 2026-12-09. Treated like a reply with no tool call (one reminder, then end drafting). Added to ticket 02b.
 - Open: should `reports/` be gitignored? (02a builder flag)
 - Open: sign off two 02b choices: Critic input as json.dumps (not XML tags); guard spec-literal step order (″ → two primes).
-- Watcher step (02b), done 2026-12-09: the first smoke run gave 0 Claims (Researcher reply cut off at max_tokens; Ollama drops a truncated tool call). Fixed in `338ca9d`. Re-run: `guard_rejected=0 of 8`; the context warning did not fire (~3.8k input on an 8192 server). `.env` CONTEXT_LENGTH is 4096 and must be set to 8192.
+- Watcher step (02b), done 2026-12-09: the first smoke run gave 0 Claims (Researcher reply cut off at max_tokens; Ollama drops a truncated tool call). Fixed in `338ca9d`. Re-run: `guard_rejected=0 of 8`; the context warning did not fire (~3.8k input on an 8192 server). `.env` RESEARCHER_/CRITIC_CONTEXT_LENGTH now 8192 (done 2026-12-09).
 - Open: sign off the ≤8 Claims per Seed prompt cap (from the 02b fix). It limits Release coverage; revisit in ticket 06.
 - Open before 13: the user picks the hosted eval model (D10).
 
