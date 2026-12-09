@@ -90,8 +90,18 @@ class LLMClient:
         temperature: float = 0.0,
         thinking: bool = False,
         response_format: dict[str, Any] | None = None,
+        schema: type[BaseModel] | None = None,
     ) -> ChatResult:
         model = self.cfg.model
+        if schema is not None:
+            response_format = {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": schema.__name__,
+                    "schema": schema.model_json_schema(),
+                    "strict": True,
+                },
+            }
         kwargs: dict[str, Any] = {
             "model": model,
             "messages": messages,
@@ -131,6 +141,15 @@ class LLMClient:
                 for tc in message.tool_calls or []
             ],
         )
+        if schema is not None:
+            try:
+                result.parsed = schema.model_validate_json(result.text)
+            except ValidationError:
+                logger.warning(
+                    json.dumps(
+                        {"event": "llm_parse_failed", "model": model, "text": result.text[:200]}
+                    )
+                )
         logger.info(
             json.dumps(
                 {
@@ -161,24 +180,7 @@ class LLMClient:
         self, messages: list[dict], schema: type[T], **kwargs: Any
     ) -> T | None:
         """Output constrained to `schema`; None when the reply does not validate."""
-        response_format = {
-            "type": "json_schema",
-            "json_schema": {
-                "name": schema.__name__,
-                "schema": schema.model_json_schema(),
-                "strict": True,
-            },
-        }
-        result = self.chat(messages, response_format=response_format, **kwargs)
-        try:
-            return schema.model_validate_json(result.text)
-        except ValidationError:
-            logger.warning(
-                json.dumps(
-                    {"event": "llm_parse_failed", "model": result.model, "text": result.text[:200]}
-                )
-            )
-            return None
+        return self.chat(messages, schema=schema, **kwargs).parsed
 
 
 def client_for(role: str) -> LLMClient:

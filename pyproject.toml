@@ -42,3 +42,5 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# tests/fakes.py is shared by unit and blackbox tests
+pythonpath = ["tests"]

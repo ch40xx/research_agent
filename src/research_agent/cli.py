@@ -1,9 +1,33 @@
 import argparse
+import sys
+from datetime import date
+from pathlib import Path
+
+from research_agent.ports import LLMPort, WebError
+from research_agent.run import run_watch
+from research_agent.watch import WatchFileError, load_watch
+from research_agent.web import GitHubWeb
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        prog="research-agent", description="Weekly Watch agent (stub until the run command lands)."
-    )
-    parser.parse_args(argv)
+    parser = argparse.ArgumentParser(prog="research-agent", description="Weekly Watch agent.")
+    sub = parser.add_subparsers(dest="command", required=True)
+    run = sub.add_parser("run", help="run a Watch and write its Report")
+    run.add_argument("watch_file", type=Path)
+    run.add_argument("--end-date", type=date.fromisoformat, metavar="YYYY-MM-DD")
+    args = parser.parse_args(argv)
+
+    try:
+        watch = load_watch(args.watch_file)
+        result = run_watch(
+            watch,
+            llm=LLMPort(),
+            web=GitHubWeb(),
+            reports_dir=Path("reports"),
+            end_date=args.end_date,
+        )
+    except (WatchFileError, WebError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(result.report_path)
     return 0

@@ -1,0 +1,10 @@
+name = "agent-frameworks"
+topic = "agent-framework ecosystem"
+seeds = [
+  "langchain-ai/langgraph",
+  "langchain-ai/langchain",
+  "openai/openai-agents-python",
+  "modelcontextprotocol/python-sdk",
+  "pydantic/pydantic-ai",
+  "crewAIInc/crewAI",
+]

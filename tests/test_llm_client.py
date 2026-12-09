@@ -143,6 +143,19 @@ def test_chat_structured_validates_or_returns_none(caplog):
     assert any(line["event"] == "llm_parse_failed" for line in json_lines(caplog))
 
 
+def test_chat_with_schema_sets_parsed_and_port_routes_by_role():
+    from research_agent.ports import LLMPort
+
+    researcher, r_comp = llm(make_response('{"ok": true}'))
+    critic, c_comp = llm(make_response("not json"))
+    port = LLMPort({"researcher": researcher, "critic": critic})
+    got = port.chat(branch="a/b", role="researcher", messages=MSGS, schema=Verdict)
+    assert got.parsed == Verdict(ok=True) and not c_comp.calls
+    bad = port.chat(branch="a/b", role="critic", messages=MSGS, schema=Verdict)
+    assert bad.parsed is None and bad.text == "not json"
+    assert len(r_comp.calls) == 1 and len(c_comp.calls) == 1
+
+
 def test_context_length_warning(caplog):
     caplog.set_level(logging.INFO, logger="research_agent.llm")
     llm(make_response(prompt_tokens=4095))[0].chat(MSGS)
