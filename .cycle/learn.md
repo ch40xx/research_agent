@@ -75,3 +75,11 @@
 - fix round 1 (bb): per-tool counters let a searches hit leave fetch open in revision rounds → `_gather` refuses fetch/search once the branch has any hit
 - interview q: why split the budget up front and evenly instead of a shared pool, and what does "over by at most one call" cost you?
 - interview q: why is a per-tool counter the wrong invariant for a shared budget, and where must the "closed" flag live to survive the revise loop?
+
+## 07 store-idempotent
+- decision: temp file in same dir, os.replace inside `with conn:` (commit after replace) | why: any failure before commit rolls back, old file+rows stay; same dir keeps replace atomic | rejected: file after commit (failed write = rows with no Report), two-phase/journal (overkill)
+- decision: delete-then-insert the run, ON DELETE CASCADE to claims/checks | why: re-run replaces all in one tx, no stale rows | rejected: upsert per claim (orphans when a re-run drafts fewer)
+- decision: ClaimRecord.earlier: list[Draft] (user signed off 2026-12-10) | why: graph overwrote text per revision, so v1 was lost before the store | rejected: separate draft log the store reads
+- gotcha: bb tests can't drive a successful CLI run offline until 10 (replay) → deferred CLI cases added to ticket 10
+- for later: 11 search filters status='supported' (skips superseded); 12 first-version export reads version=1
+- interview q: why does the re-run replace file and rows in one transaction, and what crash window is left? (os.replace done, commit not; a re-run of the same key repairs it)

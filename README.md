@@ -10,7 +10,7 @@ cp .env.example .env            # optional: GITHUB_TOKEN raises GitHub's rate li
 uv run --env-file .env research-agent run watches/agent-frameworks.toml [--end-date YYYY-MM-DD]
 ```
 
-Writes `reports/<watch name>/<end date>.md`. The end date defaults to yesterday (UTC). Watch file format: `.scratch/watch-v1/spec.md` > Interfaces > Watch file.
+Writes `reports/<watch name>/<end date>.md`. Each run is also stored in SQLite (`RESEARCH_AGENT_DB`, default `data/research_agent.sqlite`). Re-running the same Watch and end date replaces that run. A run that writes no Report keeps the old Report and rows and exits non-zero. The end date defaults to yesterday (UTC). Watch file format: `.scratch/watch-v1/spec.md` > Interfaces > Watch file.
 
 For each Seed with Releases in the window, a Researcher drafts Claims from the Release notes, code checks each Claim's Evidence against those notes, and a Critic rules on the Claims that pass. The Report lists only the Claims the Critic ruled supported, under their Release tags. The run logs one `guard_rejected=<k> of <n>` line per Seed to stderr.
 
