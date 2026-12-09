@@ -19,7 +19,12 @@ END = date(2026, 12, 6)
 def go(tmp_path, llm, web, seeds=("o/a",), name="w1", end=END):
     w = Watch(name=name, topic="t", seeds=list(seeds), budget=B)
     return run_watch(
-        w, llm=llm, web=web, reports_dir=tmp_path / "r", db_path=tmp_path / "db" / "s.sqlite", end_date=end
+        w,
+        llm=llm,
+        web=web,
+        reports_dir=tmp_path / "r",
+        db_path=tmp_path / "db" / "s.sqlite",
+        end_date=end,
     )
 
 
@@ -28,7 +33,7 @@ def table(tmp_path, name):
     try:
         cur = con.execute(f"select * from {name}")
         cols = [d[0] for d in cur.description]
-        return [dict(zip(cols, r)) for r in cur.fetchall()], cols
+        return [dict(zip(cols, r, strict=True)) for r in cur.fetchall()], cols
     finally:
         con.close()
 
@@ -64,7 +69,17 @@ def test_run_row_has_report_and_columns(tmp_path):
 def test_claim_columns(tmp_path):
     go(tmp_path, good(), web())
     cs, cols = table(tmp_path, "claims")
-    assert {"claim_id", "branch", "version", "text", "source_url", "evidence", "release_tag", "status"} <= set(cols)
+    want = {
+        "claim_id",
+        "branch",
+        "version",
+        "text",
+        "source_url",
+        "evidence",
+        "release_tag",
+        "status",
+    }
+    assert want <= set(cols)
     assert len(cs) == 1
     assert cs[0]["claim_id"] == "o/a-1" and cs[0]["status"] == "supported"
     assert cs[0]["release_tag"] == "v1" and cs[0]["text"] == "claim-v1"
@@ -104,7 +119,11 @@ def test_all_versions_stored_with_checks(tmp_path):
 
 
 def test_dropped_claim_versions_stored(tmp_path):
-    go(tmp_path, LLM([submit(claim("v1")), submit({**claim("v1"), "id": "o/a-1"})], critic=lambda k: "unsupported"), web())
+    llm = LLM(
+        [submit(claim("v1")), submit({**claim("v1"), "id": "o/a-1"})],
+        critic=lambda k: "unsupported",
+    )
+    go(tmp_path, llm, web())
     cs = rows(tmp_path, "claims")
     assert len(cs) == 3  # first draft + 2 revisions
     assert "dropped" in {c["status"] for c in cs}
@@ -148,8 +167,20 @@ def test_store_write_failure_leaves_old_report(tmp_path):
 def cli(tmp_path, args):
     env = {**os.environ, "RESEARCH_AGENT_DB": str(tmp_path / "cli.sqlite")}
     return subprocess.run(
-        ["uv", "run", "--project", str(Path(__file__).resolve().parents[3]), "research-agent", "run", *args],
-        cwd=tmp_path, env=env, capture_output=True, text=True, timeout=120,
+        [
+            "uv",
+            "run",
+            "--project",
+            str(Path(__file__).resolve().parents[3]),
+            "research-agent",
+            "run",
+            *args,
+        ],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
     )
 
 
