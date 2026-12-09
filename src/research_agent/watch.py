@@ -2,6 +2,7 @@
 
 import re
 import tomllib
+from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 
@@ -18,6 +19,7 @@ class Budget(BaseModel):
 
     searches: int = Field(10, ge=0)
     fetches: int = Field(30, ge=0)
+    # shortcut: placeholder cap, not measured; set it from the first live run with fetch
     researcher_tokens: int = Field(200_000, ge=0)
     revisions: int = Field(2, ge=0)
     discovery_searches: int = Field(3, ge=0)
@@ -29,6 +31,26 @@ class Budget(BaseModel):
             if getattr(self, f"discovery_{kind}") > getattr(self, kind):
                 raise ValueError(f"discovery_{kind} is larger than {kind}")
         return self
+
+
+@dataclass(frozen=True)
+class Share:
+    searches: int
+    fetches: int
+    tokens: int
+
+
+def split_budget(budget: Budget, seeds_with_releases: list[str]) -> dict[str, Share]:
+    """Each branch's share (ADR-0013): Discovery first, the rest evenly, leftovers in Seed order."""
+    n = len(seeds_with_releases)
+    # discovery counts as a branch for tokens even before it exists (ticket 09)
+    tokens = budget.researcher_tokens // (n + 1)
+    shares = {"discovery": Share(budget.discovery_searches, budget.discovery_fetches, tokens)}
+    s_each, s_left = divmod(budget.searches - budget.discovery_searches, max(n, 1))
+    f_each, f_left = divmod(budget.fetches - budget.discovery_fetches, max(n, 1))
+    for i, seed in enumerate(seeds_with_releases):
+        shares[seed] = Share(s_each + (i < s_left), f_each + (i < f_left), tokens)
+    return shares
 
 
 class Watch(BaseModel):

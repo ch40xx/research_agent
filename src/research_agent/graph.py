@@ -7,6 +7,7 @@ branch: researcher -> guard -> critic, then back to researcher while a Claim is 
 
 import logging
 import operator
+from collections import Counter
 from dataclasses import replace
 from typing import Annotated, TypedDict
 
@@ -14,18 +15,24 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
 
 from research_agent.agents import ask_researcher, judge, opening_messages, revision_turn
-from research_agent.claims import Check, ClaimRecord, Failure, UsageRecord
+from research_agent.claims import BudgetHit, Check, ClaimRecord, Failure, UsageRecord
 from research_agent.guard import guard_reason
 from research_agent.ports import LLM, Release, Web
+from research_agent.watch import Budget, Share, split_budget
 
 logger = logging.getLogger("research_agent.guard")
 
-# each Claim gets at most this many revisions, so at most 3 checks (spec: Revise loop)
+# default revisions per Claim, so at most 3 checks (spec: Revise loop); the Watch's budget overrides
 MAX_REVISIONS = 2
+
 
 # longest legal path of each graph in langgraph steps (every node, plus the input step langgraph
 # counts itself); tests pin these against the real graphs
-BRANCH_STEPS = 3 * (1 + MAX_REVISIONS) + 1
+def branch_steps(revisions: int) -> int:
+    return 3 * (1 + revisions) + 1
+
+
+BRANCH_STEPS = branch_steps(MAX_REVISIONS)
 RUN_STEPS = 2
 
 
@@ -34,7 +41,10 @@ def recursion_limit_for(steps: int) -> int:
     return steps + 3
 
 
-BRANCH_RECURSION_LIMIT = recursion_limit_for(BRANCH_STEPS)
+def branch_recursion_limit(revisions: int) -> int:
+    return recursion_limit_for(branch_steps(revisions))
+
+
 RUN_RECURSION_LIMIT = recursion_limit_for(RUN_STEPS)
 
 
@@ -44,11 +54,15 @@ class RunState(TypedDict, total=False):
     claims: Annotated[list[ClaimRecord], operator.add]
     failures: Annotated[list[Failure], operator.add]
     usage: Annotated[list[UsageRecord], operator.add]
+    budget_hits: Annotated[list[BudgetHit], operator.add]
 
 
 class BranchState(TypedDict, total=False):
     branch: str
     releases: list[Release]
+    share: Share
+    # searches, fetches and Researcher tokens used so far
+    spent: Counter
     # the Researcher's own conversation; one turn is added per revision round
     messages: list[dict]
     records: list[ClaimRecord]
@@ -60,6 +74,7 @@ class BranchState(TypedDict, total=False):
     ended: bool
     failures: Annotated[list[Failure], operator.add]
     usage: Annotated[list[UsageRecord], operator.add]
+    budget_hits: list[BudgetHit]
 
 
 def _reject(r: ClaimRecord, by: str, reason: str, result: str) -> ClaimRecord:
@@ -73,25 +88,37 @@ def _reject(r: ClaimRecord, by: str, reason: str, result: str) -> ClaimRecord:
     )
 
 
-def build_branch_graph(llm: LLM, web: Web):
+def build_branch_graph(llm: LLM, web: Web, revisions: int = MAX_REVISIONS):
     def researcher(state: BranchState) -> dict:
         messages = list(state.get("messages") or opening_messages(state["releases"]))
         records = state.get("records", [])
         revising = "records" in state
         usage: list[UsageRecord] = []
         pages = dict(state.get("pages") or {})
+        spent = Counter(state.get("spent"))
+        hits = list(state.get("budget_hits", []))
         if revising:
             messages.append(revision_turn([r for r in records if r.status == "dropped"]))
         try:
-            drafts = ask_researcher(llm, web, state["branch"], messages, usage, pages)
+            drafts = ask_researcher(
+                llm, web, state["branch"], messages, usage, pages, state["share"], spent, hits
+            )
         except Exception as exc:
             # the branch ends here but keeps what it already holds
             failure = Failure(state["branch"], type(exc).__name__, str(exc))
-            return {"records": records, "usage": usage, "failures": [failure], "ended": True}
+            return {
+                "records": records,
+                "usage": usage,
+                "budget_hits": hits,
+                "failures": [failure],
+                "ended": True,
+            }
         out = {
             "messages": messages,
             "pages": pages,
             "usage": usage,
+            "spent": spent,
+            "budget_hits": hits,
             "round": state.get("round", -1) + 1,
         }
         if drafts is None:
@@ -181,7 +208,7 @@ def build_branch_graph(llm: LLM, web: Web):
         return {"records": records, "usage": usage}
 
     def revise_or_end(state: BranchState) -> str:
-        if state.get("ended") or state["round"] >= MAX_REVISIONS:
+        if state.get("ended") or state["round"] >= revisions:
             return END
         return "researcher" if any(r.status == "dropped" for r in state["records"]) else END
 
@@ -196,14 +223,18 @@ def build_branch_graph(llm: LLM, web: Web):
     return g.compile()
 
 
-def build_graph(llm: LLM, web: Web):
-    branch_graph = build_branch_graph(llm, web)
+def build_graph(llm: LLM, web: Web, budget: Budget):
+    branch_graph = build_branch_graph(llm, web, budget.revisions)
 
     def fan_out(state: RunState) -> list[Send]:
+        with_releases = [seed for seed, rels in state["releases"].items() if rels]
+        shares = split_budget(budget, with_releases)
         return [
-            Send("branch", {"branch": seed, "releases": rels})
-            for seed, rels in state["releases"].items()
-            if rels
+            Send(
+                "branch",
+                {"branch": seed, "releases": state["releases"][seed], "share": shares[seed]},
+            )
+            for seed in with_releases
         ]
 
     def branch(state: BranchState) -> dict:
@@ -211,8 +242,8 @@ def build_graph(llm: LLM, web: Web):
         last: dict = {}
         try:
             for step in branch_graph.stream(
-                {"branch": state["branch"], "releases": state["releases"]},
-                {"recursion_limit": BRANCH_RECURSION_LIMIT},
+                {k: state[k] for k in ("branch", "releases", "share")},
+                {"recursion_limit": branch_recursion_limit(budget.revisions)},
                 stream_mode="values",
             ):
                 last = step
@@ -223,11 +254,13 @@ def build_graph(llm: LLM, web: Web):
                 "claims": [r for r in last.get("records", []) if r.status == "supported"],
                 "failures": [Failure(state["branch"], type(exc).__name__, str(exc))],
                 "usage": last.get("usage", []),
+                "budget_hits": last.get("budget_hits", []),
             }
         return {
             "claims": last["records"],
             "failures": last.get("failures", []),
             "usage": last.get("usage", []),
+            "budget_hits": last.get("budget_hits", []),
         }
 
     g = StateGraph(RunState)

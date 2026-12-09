@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from research_agent.claims import ClaimRecord, Failure, UsageRecord
+from research_agent.claims import BudgetHit, ClaimRecord, Failure, UsageRecord
 from research_agent.ports import Release
 
 
@@ -30,6 +30,7 @@ def render_report(
     uncovered: list[tuple[str, str]],
     usage: list[UsageRecord],
     failures: list[Failure],
+    budget_hits: list[BudgetHit],
     unfetched: set[str],
 ) -> str:
     """`releases` maps each Seed, in Watch-file order, to its Releases in the window.
@@ -64,6 +65,8 @@ def render_report(
             lines.append(f"- {c.text}: {c.last_reason} ({who})")
     if failures:
         lines += ["### Failed", *(f"- {f.branch}: {f.kind}" for f in failures)]
+    if budget_hits:
+        lines += ["### Budget hit", *(f"- {h.branch}: {h.limit}" for h in budget_hits)]
     if uncovered:
         lines += ["### Uncovered Releases", *(f"- {seed} {tag}" for seed, tag in uncovered)]
     lines += ["### Cost", *_cost_lines(usage), ""]

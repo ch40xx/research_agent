@@ -16,6 +16,8 @@ For each Seed with Releases in the window, a Researcher drafts Claims from the R
 
 A Seed whose Releases can't be fetched gets no branch, and a branch whose Researcher's model call fails keeps the Claims it already had supported. Both are named under `### Failed` in the footer, and the other Seeds still report. If every Seed failed, no Report is written and the exit code is 1. The footer also lists each Release that no supported Claim names (`### Uncovered Releases`).
 
+The Watch's `[budget]` is split across branches before they start (ADR-0013). A branch that asks for a fetch or search past its share gets "budget reached: submit your Claims now" and stops gathering. Its drafted Claims still get Critic checks and revisions, and the footer names the branch and the limit under `### Budget hit`. A Claim dropped after its last revision is not a budget hit.
+
 Branches run in parallel in the graph, but model calls queue in the client behind one semaphore (`LLM_MAX_CONCURRENCY`, default 1). Ollama itself defaults `OLLAMA_NUM_PARALLEL` to 1 (Ollama docs, checked 2026-12-09), so raising the client limit only helps once the server's is raised too.
 
 ### Local Ollama

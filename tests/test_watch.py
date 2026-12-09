@@ -4,10 +4,13 @@ import pytest
 from fakes import release
 
 from research_agent.watch import (
+    Budget,
+    Share,
     WatchFileError,
     default_end_date,
     in_window,
     load_watch,
+    split_budget,
     window,
 )
 
@@ -64,3 +67,32 @@ def test_in_window_boundaries_and_flags():
     assert not in_window(release("after-end", "2026-01-09T00:00:01"), start, end)
     assert not in_window(release("d", "2026-01-05T00:00:00", draft=True), start, end)
     assert not in_window(release("p", "2026-01-05T00:00:00", prerelease=True), start, end)
+
+
+def test_split_budget_reserves_discovery_then_splits_evenly_rounding_down():
+    # 7 searches and 22 fetches over three Seeds: 2 and 7 each, one more of each for the first
+    shares = split_budget(Budget(), ["a/a", "b/b", "c/c"])
+    assert shares["discovery"] == Share(3, 8, 50_000)
+    assert [(shares[s].searches, shares[s].fetches) for s in ("a/a", "b/b", "c/c")] == [
+        (3, 8),
+        (2, 7),
+        (2, 7),
+    ]
+
+
+def test_split_budget_gives_leftovers_one_each_in_watch_file_order():
+    shares = split_budget(Budget(searches=5, fetches=10), ["c/c", "a/a", "b/b"])
+    # 2 searches and 2 fetches over three Seeds: none each, the first two in the list get one
+    assert [shares[s].searches for s in ("c/c", "a/a", "b/b")] == [1, 1, 0]
+    assert [shares[s].fetches for s in ("c/c", "a/a", "b/b")] == [1, 1, 0]
+
+
+def test_split_budget_has_no_share_for_a_seed_left_out_and_tokens_include_discovery():
+    shares = split_budget(Budget(researcher_tokens=300), ["a/a"])
+    assert set(shares) == {"discovery", "a/a"}
+    assert shares["a/a"].tokens == shares["discovery"].tokens == 150
+
+
+def test_split_budget_with_no_seeds_still_returns_discovery():
+    assert split_budget(Budget(researcher_tokens=90), ["a/a", "b/b"])["discovery"].tokens == 30
+    assert list(split_budget(Budget(), [])) == ["discovery"]

@@ -1,11 +1,20 @@
 """The two LLM call sites of a branch: the Researcher drafts Claims, the Critic rules on one."""
 
 import json
+from collections import Counter
 from typing import Any
 
-from research_agent.claims import ClaimDraft, ClaimRecord, SubmitClaims, UsageRecord, Verdict
+from research_agent.claims import (
+    BudgetHit,
+    ClaimDraft,
+    ClaimRecord,
+    SubmitClaims,
+    UsageRecord,
+    Verdict,
+)
 from research_agent.guard import url_key
 from research_agent.ports import LLM, ChatResult, Release, Web, WebError
+from research_agent.watch import Share
 
 # judgement calls: what matters in the notes (Researcher) and whether Evidence supports a Claim
 # (Critic). everything around them is plain code.
@@ -13,7 +22,8 @@ RESEARCHER_SYSTEM = """\
 You read GitHub release notes and write Claims about what changed and why it matters.
 You can call fetch(url) to read a page the notes link to (a PR, docs, a blog post) and
 search(query) to find pages. Use them to learn why a change matters. A call that fails returns an
-error: carry on without it.
+error: carry on without it. Your searches and fetches are limited: when a call returns
+"budget reached", stop gathering and submit your Claims.
 Then call submit_claims once, with your Claims: at most 8 in all, at most one per release, only
 for changes that matter most. A longer reply is cut off and lost. Each Claim has:
 - text: one sentence. Do not state version numbers: the report shows the release tag for you.
@@ -56,9 +66,6 @@ def _tool(name: str, description: str, arg: str) -> dict:
 
 FETCH_TOOL = _tool("fetch", "Fetch a public web page and return its text.", "url")
 SEARCH_TOOL = _tool("search", "Search the web; returns up to 5 URLs.", "query")
-
-# shortcut: a flat cap on tool calls per branch; ticket 06's budget (searches, fetches) replaces it
-MAX_TOOL_CALLS = 20
 
 
 def _usage(branch: str, role: str, r: ChatResult) -> UsageRecord:
@@ -132,6 +139,32 @@ def _run_tool(web: Web, tc: Any, pages: dict[str, str]) -> str:
     return f"URL: {page.final_url}\n\n{page.text}"
 
 
+BUDGET_REACHED = "budget reached: submit your Claims now"
+
+
+def _gather(
+    web: Web,
+    tc: Any,
+    pages: dict[str, str],
+    branch: str,
+    share: Share,
+    spent: Counter,
+    hits: list[BudgetHit],
+    tokens_out: bool,
+) -> str:
+    """Run a fetch or search unless the branch's share is used up; every attempt counts."""
+    kind = "searches" if tc.name == "search" else "fetches"
+    limit = (
+        "researcher_tokens" if tokens_out else kind if spent[kind] >= getattr(share, kind) else None
+    )
+    if limit:
+        if not any(h.limit == limit for h in hits):
+            hits.append(BudgetHit(branch, limit))
+        return BUDGET_REACHED
+    spent[kind] += 1
+    return _run_tool(web, tc, pages)
+
+
 def ask_researcher(
     llm: LLM,
     web: Web,
@@ -139,19 +172,26 @@ def ask_researcher(
     messages: list[dict],
     usage: list[UsageRecord],
     pages: dict[str, str],
+    share: Share,
+    spent: Counter,
+    hits: list[BudgetHit],
 ) -> list[ClaimDraft] | None:
     """One Researcher turn, appended to `messages` in place so the branch keeps one conversation.
 
     Runs fetch and search calls until the reply submits Claims; `pages` collects what was
-    fetched. Returns the submitted drafts. One reminder after a reply with no usable tool call;
-    a second such reply returns None, which ends drafting.
+    fetched, `spent` and `hits` carry the branch's budget across turns. Returns the submitted
+    drafts. One reminder after a reply with no usable tool call; a second such reply returns
+    None, which ends drafting.
     """
-    reminded = False
+    reminded = refused = False
     while True:
-        used = sum(m["role"] == "tool" for m in messages)
-        tools = [SUBMIT_CLAIMS_TOOL] + ([FETCH_TOOL, SEARCH_TOOL] if used < MAX_TOOL_CALLS else [])
+        # checked before the call, so a branch goes over its token share by at most one call
+        tokens_out = spent["tokens"] >= share.tokens
+        # after a refusal only submit_claims is offered, so a model that keeps asking still ends
+        tools = [SUBMIT_CLAIMS_TOOL] + ([] if refused else [FETCH_TOOL, SEARCH_TOOL])
         result = llm.chat(branch=branch, role="researcher", messages=list(messages), tools=tools)
         usage.append(_usage(branch, "researcher", result))
+        spent["tokens"] += result.input_tokens + result.output_tokens
         drafts = _submitted(result)
         if drafts is not None:
             # the tool call itself isn't replayed (it would need a tool reply), so show its content
@@ -159,7 +199,7 @@ def ask_researcher(
             messages.append({"role": "assistant", "content": f"submit_claims: {shown}"})
             return drafts
         calls = [tc for tc in result.tool_calls if tc.name in ("fetch", "search")]
-        if calls and used < MAX_TOOL_CALLS:
+        if calls and not refused:
             messages.append(
                 {
                     "role": "assistant",
@@ -175,10 +215,8 @@ def ask_researcher(
                 }
             )
             for tc in calls:
-                if sum(m["role"] == "tool" for m in messages) >= MAX_TOOL_CALLS:
-                    out = "error: tool call limit reached, call submit_claims"
-                else:
-                    out = _run_tool(web, tc, pages)
+                out = _gather(web, tc, pages, branch, share, spent, hits, tokens_out)
+                refused = refused or out == BUDGET_REACHED
                 messages.append({"role": "tool", "tool_call_id": tc.id, "content": out})
             continue
         if reminded:

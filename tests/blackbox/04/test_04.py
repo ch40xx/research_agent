@@ -387,11 +387,3 @@ def test_search_result_url_not_shown_until_fetched(tmp_path):
     llm = seq_llm(call("search", query="q"), submit(linked()))
     c = run(tmp_path, llm, W({URL: EVID})).claims[0]
     assert c.checks[0].reason == "source not shown in this branch"
-
-
-def test_tool_loop_stops_after_20_calls(tmp_path):
-    llm = RLLM(lambda b, n: call("fetch", url=URL))
-    w = W({URL: EVID})
-    r = run(tmp_path, llm, w)
-    assert len(w.fetched) == 20
-    assert r.failures == []

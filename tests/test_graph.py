@@ -1,4 +1,5 @@
 import logging
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -6,11 +7,11 @@ from fakes import FakeLLM, FakeWeb, release, reply
 from langgraph.errors import GraphRecursionError
 
 import research_agent.graph as graph
-from research_agent.claims import Verdict
+from research_agent.claims import BudgetHit, Verdict
 from research_agent.graph import BRANCH_STEPS, RUN_STEPS, build_branch_graph, build_graph
 from research_agent.ports import Page, ToolCall
 from research_agent.run import run_watch
-from research_agent.watch import Watch
+from research_agent.watch import Budget, Share, Watch
 
 END = date(2026, 1, 8)
 ONE = release("v1", "2026-01-06T00:00:00", body="Added streaming support.\nFixed a crash.")
@@ -34,9 +35,9 @@ def ruling(verdict="supported", reason="ok"):
     return reply(parsed=Verdict(verdict=verdict, reason=reason))
 
 
-def run(tmp_path, script, releases, seeds=("a/one",), **web):
+def run(tmp_path, script, releases, seeds=("a/one",), budget=None, **web):
     llm = FakeLLM(script)
-    w = Watch(name="demo", topic="t", seeds=list(seeds))
+    w = Watch(name="demo", topic="t", seeds=list(seeds), budget=budget or Budget())
     res = run_watch(w, llm=llm, web=FakeWeb(releases, **web), reports_dir=tmp_path, end_date=END)
     return res, llm
 
@@ -278,7 +279,7 @@ def test_researcher_model_error_fails_only_its_branch(tmp_path):
 
 
 def test_a_branch_that_hits_its_step_limit_fails_as_a_branch(tmp_path, monkeypatch):
-    monkeypatch.setattr(graph, "BRANCH_RECURSION_LIMIT", 1)
+    monkeypatch.setattr(graph, "branch_recursion_limit", lambda revisions: 1)
     script = {("a/one", "researcher", 1): submit(claim("c", "Fixed a crash."))}
     res, _ = run(tmp_path, script, {"a/one": [ONE]})
     assert res.report_md is None
@@ -370,17 +371,17 @@ def test_longest_path_fits_and_the_step_constants_are_tight():
             **{("a/one", "critic", n): ruling("unsupported", "no") for n in (1, 2, 3)},
         }
     )
-    branch_in = {"branch": "a/one", "releases": [ONE]}
+    branch_in = {"branch": "a/one", "releases": [ONE], "share": Share(0, 0, 10**9)}
     build_branch_graph(llm, FakeWeb()).invoke(branch_in, {"recursion_limit": BRANCH_STEPS})
     llm.turns.clear()
     with pytest.raises(GraphRecursionError):
         build_branch_graph(llm, FakeWeb()).invoke(branch_in, {"recursion_limit": BRANCH_STEPS - 1})
     llm.turns.clear()
     run_in = {"releases": {"a/one": [ONE]}}
-    build_graph(llm, FakeWeb()).invoke(run_in, {"recursion_limit": RUN_STEPS})
+    build_graph(llm, FakeWeb(), Budget()).invoke(run_in, {"recursion_limit": RUN_STEPS})
     llm.turns.clear()
     with pytest.raises(GraphRecursionError):
-        build_graph(llm, FakeWeb()).invoke(run_in, {"recursion_limit": RUN_STEPS - 1})
+        build_graph(llm, FakeWeb(), Budget()).invoke(run_in, {"recursion_limit": RUN_STEPS - 1})
 
 
 PAGE_URL = "https://docs.example/why"
@@ -498,23 +499,138 @@ def test_search_returns_urls_and_bad_arguments_are_tool_errors(tmp_path):
     assert "needs a string `url`" in llm.calls[2]["messages"][-1]["content"]
 
 
-def test_the_tool_loop_ends_after_twenty_calls(tmp_path):
-    fetches = {
-        ("a/one", "researcher", n): call("fetch", url="https://gone.example/x")
-        for n in range(1, 21)
-    }
-    script = fetches | {
-        ("a/one", "researcher", 21): call("fetch", url="https://gone.example/x"),
-        ("a/one", "researcher", 22): submit(claim("Fixed.", "Fixed a crash.")),
+# one Seed gets everything but Discovery's share: fetches - 8, searches - 3
+def one_fetch():
+    return Budget(searches=3, fetches=9)
+
+
+def names(call_):
+    return [t["function"]["name"] for t in call_["tools"]]
+
+
+def test_a_fetch_past_the_share_is_refused_and_the_branch_still_reports(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): call("fetch", url=PAGE_URL),
+        ("a/one", "researcher", 2): call("fetch", url=PAGE_URL),
+        ("a/one", "researcher", 3): submit(claim("Fixed.", "Fixed a crash.")),
         ("a/one", "critic", 1): ruling(),
     }
-    res, llm = run(tmp_path, script, {"a/one": [ONE]})
+    w = FakeWeb({"a/one": [ONE]}, pages={PAGE_URL: PAGE})
+    llm = FakeLLM(script)
+    watch = Watch(name="demo", topic="t", seeds=["a/one"], budget=one_fetch())
+    res = run_watch(watch, llm=llm, web=w, reports_dir=tmp_path, end_date=END)
+    assert llm.calls[1]["messages"][-1]["content"].startswith("URL:")
+    assert llm.calls[2]["messages"][-1]["content"] == "budget reached: submit your Claims now"
+    assert res.budget_hits == [BudgetHit("a/one", "fetches")]
+    assert "### Budget hit\n- a/one: fetches\n" in res.report_md
+    assert res.claims[0].status == "supported" and res.uncovered == []
+
+
+def test_after_a_refusal_only_submit_claims_is_offered(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): call("fetch", url=PAGE_URL),
+        ("a/one", "researcher", 2): call("fetch", url=PAGE_URL),
+        ("a/one", "researcher", 3): call("fetch", url=PAGE_URL),
+        ("a/one", "researcher", 4): call("fetch", url=PAGE_URL),
+    }
+    # a model that ignores the refusal ends after one reminder instead of looping
+    _, llm = run(tmp_path, script, {"a/one": [ONE]}, budget=one_fetch())
     researcher = [c for c in llm.calls if c["key"][1] == "researcher"]
-    # the 21st reply still asks for a fetch although it is no longer offered: it is not run
-    assert [t["function"]["name"] for t in researcher[19]["tools"]] == [
-        "submit_claims",
-        "fetch",
-        "search",
-    ]
-    assert [t["function"]["name"] for t in researcher[20]["tools"]] == ["submit_claims"]
-    assert len(researcher) == 22 and res.claims[0].status == "supported"
+    assert names(researcher[1]) == ["submit_claims", "fetch", "search"]
+    assert names(researcher[2]) == ["submit_claims"]
+    assert len(researcher) == 4
+
+
+def test_a_failed_search_still_counts(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): call("search", query="nothing"),
+        ("a/one", "researcher", 2): call("search", query="again"),
+        ("a/one", "researcher", 3): submit(claim("Fixed.", "Fixed a crash.")),
+        ("a/one", "critic", 1): ruling(),
+    }
+    res, llm = run(tmp_path, script, {"a/one": [ONE]}, budget=Budget(searches=4))
+    assert llm.calls[1]["messages"][-1]["content"].startswith("error: NotFound")
+    assert llm.calls[2]["messages"][-1]["content"] == "budget reached: submit your Claims now"
+    assert res.budget_hits == [BudgetHit("a/one", "searches")]
+
+
+def test_using_the_whole_share_without_asking_for_more_is_not_a_hit(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): call("fetch", url=PAGE_URL),
+        ("a/one", "researcher", 2): submit(claim("Fixed.", "Fixed a crash.")),
+        ("a/one", "critic", 1): ruling(),
+    }
+    res, _ = run(tmp_path, script, {"a/one": [ONE]}, budget=one_fetch(), pages={PAGE_URL: PAGE})
+    assert res.budget_hits == [] and "Budget hit" not in res.report_md
+
+
+def test_the_token_cap_is_checked_before_each_call_and_counts_input_plus_output(tmp_path):
+    # share = 200 // 2 branches (the seed and discovery) = 100
+    big = replace(call("fetch", url=PAGE_URL), input_tokens=90, output_tokens=20)
+    script = {
+        ("a/one", "researcher", 1): big,
+        ("a/one", "researcher", 2): call("fetch", url=PAGE_URL),
+        ("a/one", "researcher", 3): submit(claim("Fixed.", "Fixed a crash.")),
+        ("a/one", "critic", 1): ruling(),
+    }
+    res, llm = run(
+        tmp_path,
+        script,
+        {"a/one": [ONE]},
+        budget=Budget(researcher_tokens=200),
+        pages={PAGE_URL: PAGE},
+    )
+    # call 1 ran its fetch (cap not yet reached); call 2 was past the cap and its fetch refused
+    assert llm.calls[1]["messages"][-1]["content"].startswith("URL:")
+    assert llm.calls[2]["messages"][-1]["content"] == "budget reached: submit your Claims now"
+    assert res.budget_hits == [BudgetHit("a/one", "researcher_tokens")]
+    assert "- a/one: researcher_tokens" in res.report_md
+
+
+def test_revisions_after_a_budget_hit_still_run_but_cannot_gather(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): call("fetch", url=PAGE_URL),
+        ("a/one", "researcher", 2): submit(claim("Fixed.", "Fixed a crash.")),
+        ("a/one", "critic", 1): ruling("unsupported", "vague"),
+        ("a/one", "researcher", 3): call("fetch", url=PAGE_URL),
+        ("a/one", "researcher", 4): submit(claim("Fixed a crash.", "Fixed a crash.", id="a/one-1")),
+        ("a/one", "critic", 2): ruling(),
+    }
+    res, llm = run(tmp_path, script, {"a/one": [ONE]}, budget=Budget(searches=3, fetches=8))
+    assert llm.calls[1]["messages"][-1]["content"] == "budget reached: submit your Claims now"
+    assert res.budget_hits == [BudgetHit("a/one", "fetches")]
+    assert res.claims[0].status == "supported" and res.claims[0].version == 2
+    assert res.uncovered == []
+
+
+def test_the_watch_revision_limit_is_enforced(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): submit(claim("c", "Fixed a crash.")),
+        ("a/one", "critic", 1): ruling("unsupported", "no"),
+    }
+    res, llm = run(tmp_path, script, {"a/one": [ONE]}, budget=Budget(revisions=0))
+    assert res.claims[0].status == "dropped" and llm.turns["a/one", "critic"] == 1
+    # a dropped Claim is not a budget hit
+    assert res.budget_hits == []
+
+
+def test_two_branches_get_their_own_shares(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): call("fetch", url=PAGE_URL),
+        ("a/one", "researcher", 2): submit(claim("Fixed.", "Fixed a crash.")),
+        ("a/one", "critic", 1): ruling(),
+        ("b/two", "researcher", 1): call("fetch", url=PAGE_URL),
+        ("b/two", "researcher", 2): call("fetch", url=PAGE_URL),
+        ("b/two", "researcher", 3): submit(claim("B.", "Removed the legacy API.", rel=TWO)),
+        ("b/two", "critic", 1): ruling(),
+    }
+    # 9 - 8 = 1 fetch left for two seeds: the first in Watch-file order gets it
+    res, _ = run(
+        tmp_path,
+        script,
+        {"a/one": [ONE], "b/two": [TWO]},
+        seeds=("a/one", "b/two"),
+        budget=one_fetch(),
+        pages={PAGE_URL: PAGE},
+    )
+    assert res.budget_hits == [BudgetHit("b/two", "fetches")]

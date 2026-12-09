@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-from research_agent.claims import ClaimRecord, Failure, UsageRecord
+from research_agent.claims import BudgetHit, ClaimRecord, Failure, UsageRecord
 from research_agent.graph import RUN_RECURSION_LIMIT, build_graph
 from research_agent.ports import LLM, Release, Web
 from research_agent.report import render_report
@@ -18,8 +18,7 @@ class RunResult:
     uncovered: list[tuple[str, str]]
     claims: list[ClaimRecord] = field(default_factory=list)
     failures: list[Failure] = field(default_factory=list)
-    # the element type arrives with ticket 06
-    budget_hits: list = field(default_factory=list)
+    budget_hits: list[BudgetHit] = field(default_factory=list)
     usage: list[UsageRecord] = field(default_factory=list)
 
 
@@ -38,7 +37,7 @@ def run_watch(
             releases[seed] = []
             fetch_failures.append(Failure(seed, type(exc).__name__, str(exc)))
     # a step limit raises GraphRecursionError here, before any Report is written
-    final = build_graph(llm, web).invoke(
+    final = build_graph(llm, web, watch.budget).invoke(
         {"releases": releases}, {"recursion_limit": RUN_RECURSION_LIMIT}
     )
     # branches finish in any order; Watch-file order keeps the result stable
@@ -54,9 +53,10 @@ def run_watch(
     # same Watch-file order for failures, since branches finish in any order
     failures = sorted([*fetch_failures, *final.get("failures", [])], key=lambda f: order[f.branch])
     usage = final.get("usage", [])
+    hits = sorted(final.get("budget_hits", []), key=lambda h: order[h.branch])
     # every Seed failed: no Report is written and any earlier one stays
     if {f.branch for f in failures} >= set(watch.seeds):
-        return RunResult(None, None, uncovered, claims, failures, usage=usage)
+        return RunResult(None, None, uncovered, claims, failures, hits, usage)
     report_md = render_report(
         watch.name,
         end_date,
@@ -65,9 +65,10 @@ def run_watch(
         uncovered,
         usage,
         failures,
+        hits,
         {f.branch for f in fetch_failures},
     )
     path = reports_dir / watch.name / f"{end_date.isoformat()}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(report_md)
-    return RunResult(report_md, path, uncovered, claims, failures, usage=usage)
+    return RunResult(report_md, path, uncovered, claims, failures, hits, usage)

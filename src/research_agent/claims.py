@@ -67,3 +67,9 @@ class UsageRecord:
     input_tokens: int
     output_tokens: int
     est_cost_usd: float | None
+
+
+@dataclass
+class BudgetHit:
+    branch: str
+    limit: Literal["searches", "fetches", "researcher_tokens"]
