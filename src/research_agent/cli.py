@@ -8,6 +8,7 @@ from pathlib import Path
 
 from langgraph.errors import GraphRecursionError
 
+from research_agent.mcp_server import serve
 from research_agent.ports import LLMPort
 from research_agent.replay import RecordingLLM, RecordingWeb, ReplayLLM, ReplayMiss, ReplayWeb
 from research_agent.run import run_watch
@@ -24,7 +25,12 @@ def main(argv: list[str] | None = None) -> int:
     tape = run.add_mutually_exclusive_group()
     tape.add_argument("--record", type=Path, metavar="DIR", help="save LLM and web responses")
     tape.add_argument("--replay", type=Path, metavar="DIR", help="serve recorded responses offline")
+    sub.add_parser("mcp", help="serve the stored Reports and Claims read-only over stdio")
     args = parser.parse_args(argv)
+    db_path = Path(os.environ.get("RESEARCH_AGENT_DB", "data/research_agent.sqlite"))
+    if args.command == "mcp":
+        serve(db_path)  # sets up its own stderr logging
+        return 0
     # the guard_rejected lines and llm call records are only visible at INFO
     logging.basicConfig(level=logging.INFO, format="%(name)s %(message)s")
 
@@ -42,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
             llm=llm,
             web=web,
             reports_dir=Path("reports"),
-            db_path=Path(os.environ.get("RESEARCH_AGENT_DB", "data/research_agent.sqlite")),
+            db_path=db_path,
             end_date=args.end_date,
         )
     except (WatchFileError, GraphRecursionError, ReplayMiss, sqlite3.Error, OSError) as exc:

@@ -12,6 +12,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
     id INTEGER PRIMARY KEY,
     watch TEXT NOT NULL,
+    topic TEXT,                 -- null on rows stored before the column existed
     end_date TEXT NOT NULL,
     models TEXT NOT NULL,       -- json {role: [model, ...]}
     usage TEXT NOT NULL,        -- json list of per-call token counts and cost
@@ -51,12 +52,16 @@ def connect(path: str | Path) -> sqlite3.Connection:
     # SQLite ignores ON DELETE CASCADE unless this is on; a re-run relies on it
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
+    # CREATE TABLE IF NOT EXISTS leaves a store from before `topic` without it
+    if "topic" not in {r["name"] for r in conn.execute("PRAGMA table_info(runs)")}:
+        conn.execute("ALTER TABLE runs ADD COLUMN topic TEXT")
     return conn
 
 
 def replace_run(
     conn: sqlite3.Connection,
     watch: str,
+    topic: str,
     end_date: date,
     report_md: str,
     claims: list[ClaimRecord],
@@ -73,10 +78,11 @@ def replace_run(
     costs = [u.est_cost_usd for u in usage if u.est_cost_usd is not None]
     conn.execute("DELETE FROM runs WHERE watch = ? AND end_date = ?", (watch, end_date.isoformat()))
     run_id = conn.execute(
-        "INSERT INTO runs (watch, end_date, models, usage, cost, coverage, report_md) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO runs (watch, topic, end_date, models, usage, cost, coverage, report_md) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
         (
             watch,
+            topic,
             end_date.isoformat(),
             json.dumps(models),
             json.dumps([asdict(u) for u in usage]),

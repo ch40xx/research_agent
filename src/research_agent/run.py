@@ -98,6 +98,7 @@ def run_watch(
                 replace_run(
                     conn,
                     watch.name,
+                    watch.topic,
                     end_date,
                     report_md,
                     claims,

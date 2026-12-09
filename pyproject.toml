@@ -16,6 +16,8 @@ dependencies = [
     "pydantic>=2.14.4",
     # GitHub and page fetching; declared directly so it is not an accident of openai's pin
     "httpx>=0.29.0",
+    # read-only MCP server over the stored Reports and Claims (ADR-0006)
+    "fastmcp>=4.2.7",
 ]
 
 [project.scripts]
