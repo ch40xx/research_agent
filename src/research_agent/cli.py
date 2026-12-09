@@ -1,4 +1,5 @@
 import argparse
+import json
 import logging
 import os
 import sqlite3
@@ -8,6 +9,7 @@ from pathlib import Path
 
 from langgraph.errors import GraphRecursionError
 
+from research_agent import labels
 from research_agent.mcp_server import serve
 from research_agent.ports import LLMPort
 from research_agent.replay import RecordingLLM, RecordingWeb, ReplayLLM, ReplayMiss, ReplayWeb
@@ -26,8 +28,24 @@ def main(argv: list[str] | None = None) -> int:
     tape.add_argument("--record", type=Path, metavar="DIR", help="save LLM and web responses")
     tape.add_argument("--replay", type=Path, metavar="DIR", help="serve recorded responses offline")
     sub.add_parser("mcp", help="serve the stored Reports and Claims read-only over stdio")
+    exp = sub.add_parser("export", help="sample stored first drafts into a labelled-set file")
+    exp.add_argument("--watch", required=True)
+    exp.add_argument("--out", type=Path, required=True)
+    exp.add_argument("--n", type=int, default=100)
+    lab = sub.add_parser("labels", help="split, audit and check the labelled set").add_subparsers(
+        dest="labels_command", required=True
+    )
+    lab.add_parser("split", help="give unsplit rows dev or holdout").add_argument("file", type=Path)
+    aud = lab.add_parser("audit", help="write the 30-row blind audit file")
+    aud.add_argument("file", type=Path)
+    aud.add_argument("--out", type=Path, required=True)
+    agr = lab.add_parser("agree", help="copy human labels in and write audit_result.json")
+    agr.add_argument("file", type=Path)
+    agr.add_argument("audit", type=Path)
     args = parser.parse_args(argv)
     db_path = Path(os.environ.get("RESEARCH_AGENT_DB", "data/research_agent.sqlite"))
+    if args.command in ("export", "labels"):
+        return run_labels(args, db_path)
     if args.command == "mcp":
         serve(db_path)  # sets up its own stderr logging
         return 0
@@ -59,4 +77,26 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: every Seed failed: {failed}", file=sys.stderr)
         return 1
     print(result.report_path)
+    return 0
+
+
+def run_labels(args: argparse.Namespace, db_path: Path) -> int:
+    try:
+        if args.command == "export":
+            n = labels.export_drafts(db_path, args.watch, args.out, args.n)
+            print(f"wrote {n} rows to {args.out}")
+        elif args.labels_command == "split":
+            rows = labels.read_rows(args.file)
+            labels.assign_splits(rows)
+            labels.write_rows(args.file, rows)
+            print(f"split {len(rows)} rows: {sum(r.split == 'dev' for r in rows)} dev")
+        elif args.labels_command == "audit":
+            labels.write_audit(args.out, labels.audit_sample(labels.read_rows(args.file)))
+            print(f"wrote {2 * labels.AUDIT_PER_CLASS} rows to {args.out}")
+        else:
+            result = labels.agree(args.file, args.audit)
+            print(f"agreed {result['agreed']} of {result['total']}: passed={result['passed']}")
+    except (labels.LabelError, sqlite3.Error, OSError, json.JSONDecodeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     return 0

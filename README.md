@@ -22,6 +22,10 @@ A Discovery branch runs beside the Seed branches: it searches the Topic at large
 
 Branches run in parallel in the graph, but model calls queue in the client behind one semaphore (`LLM_MAX_CONCURRENCY`, default 1). Ollama itself defaults `OLLAMA_NUM_PARALLEL` to 1 (Ollama docs, checked 2026-12-09), so raising the client limit only helps once the server's is raised too.
 
+### Labelled set
+
+`research-agent export --watch NAME --out FILE`, then `research-agent labels split FILE`, `labels audit FILE --out AUDIT` and `labels agree FILE AUDIT` build and check the Critic eval's labelled set. The steps, including the two outside-the-CLI subagent steps, are in `evals/README.md`.
+
 ### Local Ollama
 
 Both roles default to `qwen3.5:9b` on `http://localhost:11434/v1` (see `.env.example`).
