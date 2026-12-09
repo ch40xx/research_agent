@@ -18,4 +18,3 @@
 - none
 ## needs you
 - D10 eval model still due before 13
-- before 09: may Discovery Claims be Highlights? (spec silent; built: yes)

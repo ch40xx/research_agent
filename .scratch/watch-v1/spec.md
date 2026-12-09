@@ -115,7 +115,7 @@ Merging the branches is plain code. There are four LLM call sites at run time:
 - Highlights selection, which decides importance;
 - the Highlights summary, which writes the two sentences.
 
-Selection returns three Claim IDs, and code copies their text from the run. Unless it returns three distinct IDs of supported Claims, the Report has no Highlights. Selection and the summary use the Researcher's model. The summary goes through the Critic with the three Highlighted Claims as its Evidence. The guard doesn't apply to the summary, because code supplied that text (ADR-0010).
+Selection returns three Claim IDs, and code copies their text from the run. Any supported Claim can be picked, Discovery's included. Unless it returns three distinct IDs of supported Claims, the Report has no Highlights. Selection and the summary use the Researcher's model. The summary goes through the Critic with the three Highlighted Claims as its Evidence. The guard doesn't apply to the summary, because code supplied that text (ADR-0010).
 
 **Report.** Rendered as markdown by plain code. Order:
 
