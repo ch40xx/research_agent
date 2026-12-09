@@ -122,3 +122,10 @@
 - bb gap: in-memory Client, NULL-topic rule and ALTER guard not reachable from the contract; covered by unit tests in tests/test_mcp_server.py
 - interview q: a read API's contract needs a field the write path never stored: migrate, loosen the contract, or join an outside source?
 - interview q: read-only server on an older schema: fail, degrade, or require a migrate step?
+
+## 12 labelled-set
+- decision: pydantic Row with extra=forbid + atomic tmp+os.replace rewrites | why: set is hand- and subagent-edited; typos/crashes must not drop labels | rejected: plain dicts (misspelt fields silently lost)
+- decision: audit sample picked by model_label, file omits model_label | why: blind human labels and a 15/15 balance | rejected: sampling by resolved label (leaks human labels back in)
+- decision: export refuses existing --out | why: re-export would wipe labels
+- bb gap: Discovery claims in export not reachable (bb fakes find nothing); export query has no branch filter, so they are included
+- interview q: why binary agreement (partly = not supported), and why stratify the split per label instead of random?
