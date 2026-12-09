@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from research_agent.claims import ClaimRecord, UsageRecord
+from research_agent.claims import ClaimRecord, Failure, UsageRecord
 from research_agent.ports import Release
 
 
@@ -29,8 +29,13 @@ def render_report(
     claims: list[ClaimRecord],
     uncovered: list[tuple[str, str]],
     usage: list[UsageRecord],
+    failures: list[Failure],
+    unfetched: set[str],
 ) -> str:
     """`releases` maps each Seed, in Watch-file order, to its Releases in the window.
+
+    `unfetched` holds the Seeds whose Releases could not be fetched. A Seed whose branch failed
+    renders like any other with no supported Claims: its tags, then the footer names the failure.
 
     Only supported Claims render, each under the tag of the Release it names.
     """
@@ -38,7 +43,9 @@ def render_report(
     lines = [f"# {name}: week ending {end_date.isoformat()}", ""]
     for seed, rels in releases.items():
         lines.append(f"## {seed}")
-        if not rels:
+        if seed in unfetched:
+            lines += ["Releases could not be fetched (see Failed).", ""]
+        elif not rels:
             lines += ["No Releases this week.", ""]
         for r in rels:
             lines.append(f"### {r.tag}")
@@ -55,6 +62,8 @@ def render_report(
         for c in gone:
             who = c.rejected_by if c.status == "dropped" else "withdrawn"
             lines.append(f"- {c.text}: {c.last_reason} ({who})")
+    if failures:
+        lines += ["### Failed", *(f"- {f.branch}: {f.kind}" for f in failures)]
     if uncovered:
         lines += ["### Uncovered Releases", *(f"- {seed} {tag}" for seed, tag in uncovered)]
     lines += ["### Cost", *_cost_lines(usage), ""]

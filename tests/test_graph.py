@@ -9,7 +9,7 @@ import research_agent.graph as graph
 from research_agent.claims import Verdict
 from research_agent.graph import BRANCH_STEPS, RUN_STEPS, build_branch_graph, build_graph
 from research_agent.ports import Page, ToolCall
-from research_agent.run import run_watch
+from research_agent.run import NoReport, run_watch
 from research_agent.watch import Watch
 
 END = date(2026, 1, 8)
@@ -280,9 +280,75 @@ def test_researcher_model_error_fails_only_its_branch(tmp_path):
 def test_a_branch_that_hits_its_step_limit_fails_as_a_branch(tmp_path, monkeypatch):
     monkeypatch.setattr(graph, "BRANCH_RECURSION_LIMIT", 1)
     script = {("a/one", "researcher", 1): submit(claim("c", "Fixed a crash."))}
-    res, _ = run(tmp_path, script, {"a/one": [ONE]})
-    assert [(f.branch, f.kind) for f in res.failures] == [("a/one", "GraphRecursionError")]
-    assert res.report_path.exists()
+    with pytest.raises(NoReport, match=r"a/one \(GraphRecursionError\)"):
+        run(tmp_path, script, {"a/one": [ONE]})
+    assert not list(tmp_path.iterdir())
+
+
+def test_a_raising_branch_node_keeps_its_supported_claims_and_the_other_branches(
+    tmp_path, monkeypatch
+):
+    two = release("v2", "2026-01-05T00:00:00", body="Faster startup.")
+    real, calls = graph.guard_reason, []
+
+    def flaky_guard(source_url, evidence, tag, releases, pages=None):
+        calls.append(tag)
+        # a/one is the only branch on tag v1; its third check is the revision round, after one
+        # Claim is already supported
+        if calls.count("v1") == 3 and tag == "v1":
+            raise RuntimeError("bug")
+        return real(source_url, evidence, tag, releases, pages)
+
+    monkeypatch.setattr(graph, "guard_reason", flaky_guard)
+    script = {
+        ("a/one", "researcher", 1): submit(
+            claim("Streams.", "Added streaming support."), claim("Crash.", "Fixed a crash.")
+        ),
+        ("a/one", "critic", 1): ruling(),
+        ("a/one", "critic", 2): ruling("unsupported", "no"),
+        ("a/one", "researcher", 2): submit(claim("Crash.", "Fixed a crash.", id="a/one-2")),
+        ("b/two", "researcher", 1): submit(claim("B change.", "Faster startup.", two)),
+        ("b/two", "critic", 1): ruling(),
+    }
+    res, _ = run(tmp_path, script, {"a/one": [ONE], "b/two": [two]}, seeds=("a/one", "b/two"))
+    assert [(f.branch, f.kind) for f in res.failures] == [("a/one", "RuntimeError")]
+    assert {c.text for c in res.claims} == {"Streams.", "B change."}
+    assert "- Streams. (" in res.report_md and "- B change. (" in res.report_md
+    assert res.uncovered == []
+
+
+def test_researcher_error_in_a_revision_round_keeps_the_supported_claims(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): submit(
+            claim("Streams.", "Added streaming support."), claim("Crash.", "Fixed a crash.")
+        ),
+        ("a/one", "critic", 1): ruling(),
+        ("a/one", "critic", 2): ruling("unsupported", "no"),
+        ("a/one", "researcher", 2): TimeoutError("slow"),
+    }
+    res, _ = run(tmp_path, script, {"a/one": [ONE]}, seeds=("a/one", "b/two"))
+    assert [(f.branch, f.kind) for f in res.failures] == [("a/one", "TimeoutError")]
+    assert [(c.text, c.status) for c in res.claims] == [
+        ("Streams.", "supported"),
+        ("Crash.", "dropped"),
+    ]
+    assert res.uncovered == []
+
+
+def test_coverage_counts_a_release_once_a_supported_claim_names_it(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): submit(
+            claim("Streams.", "Added streaming support."),
+            claim("Legacy.", "Removed the legacy API.", TWO),
+        ),
+        ("a/one", "critic", 1): ruling(),
+        ("a/one", "critic", 2): ruling("unsupported", "no"),
+        ("a/one", "researcher", 2): reply(text="no call"),
+        ("a/one", "researcher", 3): reply(text="no call"),
+    }
+    res, _ = run(tmp_path, script, {"a/one": [ONE, TWO]})
+    assert res.uncovered == [("a/one", "v2")]
+    assert "### Uncovered Releases\n- a/one v2\n" in res.report_md
 
 
 def test_top_level_step_limit_writes_no_report(tmp_path, monkeypatch):

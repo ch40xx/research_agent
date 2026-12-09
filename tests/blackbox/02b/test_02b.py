@@ -268,7 +268,6 @@ def test_no_tool_call_one_reminder_then_end(tmp_path):
     assert r.report_md
 
 
-@pytest.mark.xfail(strict=True, reason="Failed footer is ticket 05")
 def test_researcher_error_fails_branch_others_report(tmp_path):
     class Boom(Exception):
         pass

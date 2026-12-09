@@ -6,8 +6,8 @@ from pathlib import Path
 
 from langgraph.errors import GraphRecursionError
 
-from research_agent.ports import LLMPort, WebError
-from research_agent.run import run_watch
+from research_agent.ports import LLMPort
+from research_agent.run import NoReport, run_watch
 from research_agent.watch import WatchFileError, load_watch
 from research_agent.web import GitHubWeb
 
@@ -31,7 +31,7 @@ def main(argv: list[str] | None = None) -> int:
             reports_dir=Path("reports"),
             end_date=args.end_date,
         )
-    except (WatchFileError, WebError, GraphRecursionError) as exc:
+    except (WatchFileError, NoReport, GraphRecursionError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     print(result.report_path)

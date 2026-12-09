@@ -207,18 +207,27 @@ def build_graph(llm: LLM, web: Web):
         ]
 
     def branch(state: BranchState) -> dict:
+        # stream, not invoke: when the branch raises, the last state still holds its Claims
+        last: dict = {}
         try:
-            out = branch_graph.invoke(
+            for step in branch_graph.stream(
                 {"branch": state["branch"], "releases": state["releases"]},
                 {"recursion_limit": BRANCH_RECURSION_LIMIT},
-            )
+                stream_mode="values",
+            ):
+                last = step
         except Exception as exc:
-            # one branch failing, step limit included, must not stall the others
-            return {"failures": [Failure(state["branch"], type(exc).__name__, str(exc))]}
+            # a superstep is transactional: one raising branch would drop every sibling's
+            # update, so it returns a Failure and what it already had supported instead
+            return {
+                "claims": [r for r in last.get("records", []) if r.status == "supported"],
+                "failures": [Failure(state["branch"], type(exc).__name__, str(exc))],
+                "usage": last.get("usage", []),
+            }
         return {
-            "claims": out["records"],
-            "failures": out.get("failures", []),
-            "usage": out.get("usage", []),
+            "claims": last["records"],
+            "failures": last.get("failures", []),
+            "usage": last.get("usage", []),
         }
 
     g = StateGraph(RunState)
