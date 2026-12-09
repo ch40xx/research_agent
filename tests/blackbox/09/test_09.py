@@ -103,7 +103,10 @@ def test_seed_url_filtered_case_insensitive(tmp_path):
 
 
 def test_seed_url_filtered_exact_repo_url_and_trailing_slash(tmp_path):
-    urls = ["https://github.com/langchain-ai/langchain", "https://GitHub.com/LANGCHAIN-AI/langchain/"]
+    urls = [
+        "https://github.com/langchain-ai/langchain",
+        "https://GitHub.com/LANGCHAIN-AI/langchain/",
+    ]
     for i, url in enumerate(urls):
         llm = LLM([fetch_of(url), submit(dclaim(f"x{i}", url))])
         r = go(tmp_path, llm, seeds=("langchain-ai/langchain",))

@@ -1,4 +1,4 @@
-# watch-v1: status (updated 00:41)
+# watch-v1: status (updated 00:44)
 01  skeleton+llm-client    ✅ green     13 bb tests
 02a watch-releases-ports   ✅ green     33 bb tests
 02b thin-e2e-run           ✅ green     31 bb + smoke (guard_rejected=0 of 8), 1 fix round
@@ -9,7 +9,7 @@
 07  store-idempotent       ✅ green     14 bb tests, 0 fix rounds (1 lint fix)
 08  highlights-summary     ✅ green     14 bb tests, 0 fix rounds
 09  discovery-branch       ✅ green     15 bb tests, 0 fix rounds
-10  record-replay          ⏳ queued    lib check done: no lib (vcrpy is HTTP-level)
+10  record-replay          🔨 building  dispatched, no lib (vcrpy is HTTP-level)
 11  mcp-server             ⏳ queued
 12  labelled-set           ⏳ queued
 13  evals                  ⛔ blocked   needs D10 eval model (user)

@@ -9,6 +9,7 @@ from pathlib import Path
 from langgraph.errors import GraphRecursionError
 
 from research_agent.ports import LLMPort
+from research_agent.replay import RecordingLLM, RecordingWeb, ReplayLLM, ReplayMiss, ReplayWeb
 from research_agent.run import run_watch
 from research_agent.watch import WatchFileError, load_watch
 from research_agent.web import GitHubWeb
@@ -20,21 +21,31 @@ def main(argv: list[str] | None = None) -> int:
     run = sub.add_parser("run", help="run a Watch and write its Report")
     run.add_argument("watch_file", type=Path)
     run.add_argument("--end-date", type=date.fromisoformat, metavar="YYYY-MM-DD")
+    tape = run.add_mutually_exclusive_group()
+    tape.add_argument("--record", type=Path, metavar="DIR", help="save LLM and web responses")
+    tape.add_argument("--replay", type=Path, metavar="DIR", help="serve recorded responses offline")
     args = parser.parse_args(argv)
     # the guard_rejected lines and llm call records are only visible at INFO
     logging.basicConfig(level=logging.INFO, format="%(name)s %(message)s")
 
     try:
         watch = load_watch(args.watch_file)
+        if args.replay:
+            # no real client is built, so a replay needs no keys and cannot reach the network
+            llm, web = ReplayLLM(args.replay), ReplayWeb(args.replay)
+        else:
+            llm, web = LLMPort(), GitHubWeb()
+            if args.record:
+                llm, web = RecordingLLM(llm, args.record), RecordingWeb(web, args.record)
         result = run_watch(
             watch,
-            llm=LLMPort(),
-            web=GitHubWeb(),
+            llm=llm,
+            web=web,
             reports_dir=Path("reports"),
             db_path=Path(os.environ.get("RESEARCH_AGENT_DB", "data/research_agent.sqlite")),
             end_date=args.end_date,
         )
-    except (WatchFileError, GraphRecursionError, sqlite3.Error, OSError) as exc:
+    except (WatchFileError, GraphRecursionError, ReplayMiss, sqlite3.Error, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     if result.report_md is None:
