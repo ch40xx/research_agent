@@ -1,4 +1,4 @@
-"""Slice 12: labelled-set export, split, audit, agree. CLI only; store made offline via run_watch."""
+"""Slice 12: labelled-set export, split, audit, agree. CLI only; offline store via run_watch."""
 
 import json
 import os
