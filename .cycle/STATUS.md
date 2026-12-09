@@ -1,11 +1,11 @@
-# watch-v1: status (updated 23:40)
+# watch-v1: status (updated 23:55)
 01  skeleton+llm-client    ✅ green     13 bb tests
 02a watch-releases-ports   ✅ green     33 bb tests
 02b thin-e2e-run           ✅ green     31 bb + smoke (guard_rejected=0 of 8), 1 fix round
 03  revise-loop-drops      ✅ green     9 bb tests, 0 fix rounds
 04  fetch-and-search       ✅ green     38 bb tests, 0 fix rounds (2 stale tests fixed)
 05  fan-out-isolation      ✅ green     16 bb tests, 1 fix round (report_md=None)
-06  budget-stop            ⏳ queued
+06  budget-stop            ✅ green     19 bb tests, 1 fix round (any hit blocks both tools)
 07  store-idempotent       ⏳ queued
 08  highlights-summary     ⏳ queued
 09  discovery-branch       ⏳ queued
@@ -17,7 +17,7 @@
 ## breaking now
 - none
 ## needs you
-- 05 sign-off: failed-branch Seed renders like no-Claims Seed; failed-branch Releases count as Uncovered
+- 06 sign-off: Budget hit = a refused fetch/search, not share used up; over token cap + submit only = no hit
 - 03 spec-gap: what rejected_by/last_reason hold on a withdrawn Claim (untested)
 - 03 sign-off: revisions cannot add new Claims (null/unknown id ignored, shortcut)
 - 04 spec-gap: does the "[... truncated ...]" marker count toward FETCH_MAX_CHARS? (now: no, 100→119)

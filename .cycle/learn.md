@@ -62,3 +62,16 @@
 - gotcha: 02a bb test asserted no Failed footer, but its NoLLM now makes o/a fail → assert the Failed line instead
 - interview q: why must a parallel LangGraph branch catch its own exceptions, and what does a transactional superstep mean for partial results?
 - decision: all Seeds failed → RunResult(report_md=None), CLI builds the error from failures | rejected: raising NoReport (caller loses usage/failures), a message field on RunResult
+
+## 06 budget-stop
+- decision: hit recorded on a refused gather attempt, not when share is used up | why: says the Researcher wanted more than its share | rejected: hit when spent == share (flags branches that finished fine) — pending user sign-off
+- decision: per-branch `spent` Counter + hits in branch state across revision rounds; each Send carries its own Share | why: ADR-0013 determinism | rejected: shared mutable meter
+- decision: after a refusal only submit_claims is offered, one reminder, then drafting ends | why: stop condition for a model that ignores "budget reached" | rejected: flat tool-call cap (removed MAX_TOOL_CALLS)
+- decision: Watch `revisions` now enforced; branch step limits derived via branch_steps()/branch_recursion_limit(); build_graph takes Budget (ruff B008 forbids Budget() default)
+- decision: Cost line renders bare `n/a` (spec `$<cost or n/a>`) | rejected: `$n/a`
+- gotcha: Ollama fakes carry 0 tokens → token test uses dataclasses.replace
+- gotcha: bb 04 test_tool_loop_stops_after_20_calls deleted (asserted the removed cap)
+- open: run.py sorts hits/failures by Seed order → ticket 09 must handle `discovery`
+- fix round 1 (bb): per-tool counters let a searches hit leave fetch open in revision rounds → `_gather` refuses fetch/search once the branch has any hit
+- interview q: why split the budget up front and evenly instead of a shared pool, and what does "over by at most one call" cost you?
+- interview q: why is a per-tool counter the wrong invariant for a shared budget, and where must the "closed" flag live to survive the revise loop?
