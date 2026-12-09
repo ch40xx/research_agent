@@ -43,3 +43,15 @@
 - decision: null/unknown id in a revision ignored (shortcut); researcher failure or no tool call in revision ends loop, claims stay dropped | rejected: revisions adding new claims (ticket 04)
 - gotcha: bb 03 imports helpers from tests/blackbox/02b via sys.path, so 02b must stay in place
 - interview q: why must a revised Claim go through the guard again, and why a graph cycle with a round counter instead of an unbounded retry?
+
+## 04 researcher-fetch-and-search
+- decision: 20-tool-call cap counted from `tool` messages already in the conversation | rejected: counter in branch state
+- decision: fetch uses a second httpx client, follow_redirects=False, no default headers, each hop checked by hand | why: GitHub token is a default header on the first client | rejected: one shared client + event hook
+- decision: requested and final URL both map to the page text in `pages` | rejected: final URL only
+- gotcha: IPv4-mapped IPv6 (::ffff:127.0.0.1) must be unwrapped before is_global; test pins it
+- gotcha: submit_claims in the same turn as fetch calls wins; the fetch calls are ignored, so no tool call is left unanswered
+- gotcha: 02a bb test asserted NotImplementedError stubs → retired; bb 03 was unformatted at HEAD → formatted
+- gotcha: httpx masks authorization in str(headers); read it with .get
+- open: does the truncation marker count toward FETCH_MAX_CHARS? Tavily auth via header vs body is unspecified
+- interview q: why check every redirect hop and every resolved address, and what does DNS rebinding still allow?
+- interview q: why does a Claim citing a fetched page still need the Critic after the guard passes?
