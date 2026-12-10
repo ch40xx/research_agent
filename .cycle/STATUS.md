@@ -1,5 +1,5 @@
-# critic-details: status (updated 2026-12-10)
-01 verdict-rule          🔨 building
+# critic-details: status (updated 2026-12-11)
+01 verdict-rule          ✅ green     38 bb tests, 0 fix rounds
 02 run-critic-details    ⏳ queued    needs 01
 03 eval-verdict-rule     ⏳ queued    needs 02
 
