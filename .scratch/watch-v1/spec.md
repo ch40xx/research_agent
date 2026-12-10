@@ -373,6 +373,7 @@ Releases could not be fetched (see Failed).
   4. `research-agent labels audit FILE --out AUDIT` writes 15 supported and 15 not-supported rows, chosen with seed 0.
      - Each audit row has only `id`, `claim`, `evidence` and an empty `human_label`.
      - If a class has fewer than 15 rows, the command refuses and says so.
+     - It samples only rows with no `human_label`, so a repeat audit after a failed one draws 30 fresh rows the Watcher has not seen (user, 2026-12-10, ticket 16).
   5. The Watcher fills `human_label` in the audit file.
   6. `research-agent labels agree FILE AUDIT` copies the human labels into the set. It writes `audit_result.json` with `agreed`, `total`, `passed` (at least 27 of 30) and `disagreements`.
 - The how-to lives in `evals/README.md`.
