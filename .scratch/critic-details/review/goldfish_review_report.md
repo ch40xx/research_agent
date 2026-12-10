@@ -1,4 +1,4 @@
-Status: resolved (round 1 auto accept: all PROPOSE FIX applied; Issue 6 contested; Issue 18 and the `;` part of 19 declined. Round 2 auto accept: all R2 fixes applied; section order and inline `shortcut:` declined. Round 3 auto accept: all R3 fixes applied; R3-3 (bar vs label noise) escalated, bar unchanged at 2/29 pending the Watcher; R3-4 contested; section order and wall-clock line declined)
+Status: resolved (round 1 auto accept: all PROPOSE FIX applied; Issue 6 contested; Issue 18 and the `;` part of 19 declined. Round 2 auto accept: all R2 fixes applied; section order and inline `shortcut:` declined. Round 3 auto accept: all R3 fixes applied; R3-3 (bar vs label noise) escalated, bar unchanged at 2/29 pending the Watcher; R3-4 contested; section order and wall-clock line declined. Round 4 auto accept: all R4 Majors and Nits applied; section placement declined)
 
 # Goldfish Annotated Review Report
 
@@ -337,3 +337,24 @@ Facts checked:
     - small precision fixes;
     - amendment wording, including "ADR-0019 supersedes ADR-0003's 'the critic rules' sentence";
     - line 153 gets "Accepted."
+
+---
+
+# Round 4
+
+Facts checked:
+- `guard._MD_SYMBOLS` removes `` ` ``, `*` and `_`.
+- bb 10 and bb 13 script `{"verdict": …}` JSON (bb 01 uses its own model).
+- Only `tests/test_replay.py::test_thin_recording_replays_offline` replays the thin fixture.
+- Audit disagreements: audit 1 had 8, all model-not-supported/Watcher-supported; audit 2 had 4 + 4. All 16 were resolved to the model's label.
+
+Resolution (auto accept, per the Watcher's instruction for rounds 4-5): every Major is PROPOSE FIX and applied.
+- "bound on Critic calls";
+- ordered clean-up steps for the Claim and each Detail (re-strip after step 2; `#` added);
+- the hash includes `normalise`;
+- label noise in both directions (12/30 and 4/30), two departures listed;
+- "Narrow false-reject margin";
+- bb 10 and 13 added;
+- the project rule reworded (a Detail may name the project; the name alone doesn't make it not stated), plus a Risks line for digit-bearing names.
+
+All Nits were applied except section placement and order (declined, as in earlier rounds).

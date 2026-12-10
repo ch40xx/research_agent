@@ -76,3 +76,22 @@ Reviewers (all completed): design 0B/5M/5N, structural 0B/1M/6N, style 0B/4M/14N
   - design: an empty Detail passes; tokeniser forms (`3.10+`, `50%`, `2x`, `3,4`) and what counts as a tokeniser bug; the holdout has no `--record`; the miss branch is never merged and the spec status isn't updated; the pre-check deferral reason is weak.
   - structural: section order, amendments mixed into Interfaces, cross-reference paths, alternatives worded differently from the ADR, bullet punctuation.
   - style: story 7 vs case 4; wording on lines 9 and 13; duplicates; the context caveat's placement; the wall-clock line; "(unchanged)" error strings; story 22's MCP reason; story 26's reason; line 118; small precision fixes; amendment wording (Critic splits, the rule also reads the Claim, ADR-0003 line 3); line 153 has no mitigation.
+
+---
+
+# Round 4
+
+Reviewers (all completed): design 0B/2M/6N, structural 0B/1M/9N, style 0B/5M/9N. None re-raises a settled finding. design-4-2 is partial churn: the round 3 rule "the project is not a Detail" clashes with the coverage check for project names that contain a digit. Round not clean.
+
+- **style-4-1 (Major):** "budget's bound" misuses the defined term; watch-v1 keeps Critic calls outside the budget.
+- **style-4-2 (Major):** the coverage check doesn't name its operand, and its clean-up steps have no order (`3.10's)`).
+- **style-4-3 / design-4-n3 (Major):** the hash claim leaves out `guard.normalise`.
+- **style-4-4 / design-4-1 (Major):** label noise is told in one direction only. The other 12 disagreements (model not supported, Watcher supported) bear on the false-accept bar. "Each" is ambiguous; the two departures aren't listed separately.
+- **style-4-5 (Major):** "one-row tolerance" contradicts 2/29.
+- **structural-4-1 (Major):** bb 10 and bb 13 script `{"verdict": …}` JSON and are missing from the migrated list.
+- **design-4-2 (Major):** a project name with a digit vs the project rule gives `not checked: ag2` on correct Claims.
+- Nits:
+  - wording and cross-references: digit words copied exactly; Detail's inline definition; guard description; "outcomes" vs "replies"; story 26; ADR-0003 amendment form; Verdict amendment error wording; project statement duplicated; cap sentence placement; minor wording; ADR-0019 wording;
+  - test inventory: name `test_replay`'s thin test; `1.2.x` and `#1234` edge cases;
+  - gate and miss path: holdout hash must equal the last dev run's; the miss branch must stay reachable; a partial-miss record; "before any run of the Detail Critic"; any resume is the same run; other models' files on a miss; the pass step doesn't mirror the miss step;
+  - structure: link style; reason format split; section placement.
