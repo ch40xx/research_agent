@@ -7,8 +7,10 @@ from fakes import FakeLLM, FakeWeb, release, reply
 from langgraph.errors import GraphRecursionError
 
 import research_agent.graph as graph
-from research_agent.claims import BudgetHit, Verdict
+from research_agent.agents import revision_turn
+from research_agent.claims import BudgetHit, ClaimRecord, Verdict
 from research_agent.graph import BRANCH_STEPS, RUN_STEPS, build_branch_graph, build_graph
+from research_agent.guard import TAG_NOT_IN_WINDOW
 from research_agent.ports import Page, ToolCall
 from research_agent.run import run_watch
 from research_agent.watch import Budget, Share, Watch
@@ -686,3 +688,46 @@ def test_two_branches_get_their_own_shares(tmp_path):
         pages={PAGE_URL: PAGE},
     )
     assert res.budget_hits == [BudgetHit("b/two", "fetches")]
+
+
+def rejected(reason, by="guard"):
+    return ClaimRecord("a/one-1", "a/one", 1, "t", "u", "e", "v9", "dropped", reason, by)
+
+
+def test_a_tag_rejection_lists_every_release_tag_and_title_in_the_revision_turn():
+    rels = [
+        release("v1", "2026-01-06T00:00:00", name="First"),
+        release("v2", "2026-01-07T00:00:00"),
+    ]
+    content = revision_turn([rejected(TAG_NOT_IN_WINDOW)], rels)["content"]
+    assert content.index("- v1 (First)") < content.index("- v2 ()")
+
+
+@pytest.mark.parametrize("reason", ["evidence not found in source", "no support"])
+def test_other_rejections_leave_the_revision_turn_unchanged(reason):
+    rels = [release("v1", "2026-01-06T00:00:00", name="First")]
+    assert revision_turn([rejected(reason)], rels) == revision_turn([rejected(reason)])
+
+
+def test_a_tag_rejection_without_releases_leaves_the_turn_unchanged():
+    # Discovery branches hold no Releases
+    assert revision_turn([rejected(TAG_NOT_IN_WINDOW)], []) == revision_turn(
+        [rejected(TAG_NOT_IN_WINDOW)]
+    )
+
+
+def test_the_revision_after_an_invented_tag_gets_the_real_tags(tmp_path):
+    named = release("v1", "2026-01-06T00:00:00", body="Fixed a crash.", name="Crash fix")
+    script = {
+        ("a/one", "researcher", 1): submit(
+            claim("Fixed.", "Fixed a crash.", rel=named, release_tag="v9")
+        ),
+        ("a/one", "researcher", 2): submit(
+            claim("Fixed.", "Fixed a crash.", rel=named, id="a/one-1")
+        ),
+        ("a/one", "critic", 1): ruling(),
+    }
+    res, llm = run(tmp_path, script, {"a/one": [named]})
+    assert [c.status for c in res.claims] == ["supported"]
+    turn = [c for c in llm.calls if c["key"][1] == "researcher"][1]["messages"][-1]
+    assert "- v1 (Crash fix)" in turn["content"]

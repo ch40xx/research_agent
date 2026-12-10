@@ -126,7 +126,11 @@ def build_branch_graph(llm: LLM, web: Web, revisions: int = MAX_REVISIONS):
         spent = Counter(state.get("spent"))
         hits = list(state.get("budget_hits", []))
         if revising:
-            messages.append(revision_turn([r for r in records if r.status == "dropped"]))
+            messages.append(
+                revision_turn(
+                    [r for r in records if r.status == "dropped"], state.get("releases", ())
+                )
+            )
         try:
             drafts = ask_researcher(
                 llm, web, state["branch"], messages, usage, pages, state["share"], spent, hits

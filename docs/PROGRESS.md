@@ -1,7 +1,7 @@
 # Progress
 
 ## Current milestone
-Watch v1: done, PR from `cycle/watch-v1` awaiting the user's merge.
+Ticket 17 (revision turn lists valid release tags) green on `cycle/guard-valid-tags`: build `b0722f7`, bb `75a3f81` (8 bb tests, 537 unit), 0 fix rounds. Two-axis review: no blocking findings. PR open, waiting for the user to merge. Watch v1 merged to main (PR #1, `df3bbdf`).
 
 ## Milestones
 <!-- Filled in during kickoff from docs/ROADMAP.md -->
@@ -10,7 +10,9 @@ Watch v1: done, PR from `cycle/watch-v1` awaiting the user's merge.
 - Watch v1 (2026-12-10): tickets 01-16 green. Weekly cross-checked Report (Send fan-out, guard + Critic + revise loop, Discovery, Highlights), SQLite store, read-only MCP, record/replay, labelled set + Critic/recall evals. Baseline numbers in README from `evals/results/` (headline withheld: both label audits 22/30). ADRs 0016-0018, learnings `docs/learnings/2026-12-10-watch-v1.md`.
 
 ## Next
-- Candidate tickets (need the user's OK): guard revision message lists the valid tags; Critic leniency on partly-supported Claims (local false-accept ~half, see README); Researcher still states versions; Discovery filter for Seed projects on third-party sites; larger labelled set for a third audit; gitignore eval checkpoints.
+- After merge: re-run a backfilled week (e.g. openai-agents) to see if tag drops stop; re-run recall eval before changing README's Known limits.
+- Open (minor, from review): the tag block says `release_tag must be exactly one of these tags`, stricter than the guard (also accepts a unique title since 14); harmless, steers toward tags.
+- Candidate tickets (need the user's OK): Critic leniency on partly-supported Claims (local false-accept ~half, see README); Researcher still states versions; Discovery filter for Seed projects on third-party sites; larger labelled set for a third audit; gitignore eval checkpoints.
 
 ## Open questions / pending decisions
 - ~~Build process for Watch v1~~: resolved on 2026-12-09. `CLAUDE.md` "How we work" now describes master/worker through `/cycle`, with Claude explaining new concepts before it sends out a ticket that uses them.

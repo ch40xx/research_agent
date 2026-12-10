@@ -250,6 +250,7 @@ class Release:
   - Each submitted Claim is `{id, text, source_url, evidence, release_tag}`.
   - A new Claim has `id = null`. Code assigns `<branch>-<n>`, counting from 1 in submit order.
   - In a revision round, the Researcher resubmits the Claims it was given, by `id`. An `id` it leaves out is withdrawn. A withdrawn Claim keeps the `last_reason` and `rejected_by` of the check that sent it back. A revision can't add Claims: a `null` or unknown `id` is ignored.
+  - When a Claim in a revision round was rejected with `release tag not in window`, the revision turn also lists the tag and title of every Release the branch was shown, so the Researcher can pick a real one (ticket 17).
   - Discovery Claims have `release_tag = null`.
   - A reply with no tool call gets one reminder. A second one ends drafting for that branch.
 - **Critic.** Its reply schema is `{verdict: "supported" | "partly_supported" | "unsupported", reason: str}`. A model error, or a reply that doesn't validate, is stored as `unsupported` with the error as its reason.

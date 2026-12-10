@@ -72,7 +72,7 @@ From `evals/results/critic-holdout-20261210T143358Z.json`: the 107-row holdout (
 
 ### Known limits
 
-- The Researcher sometimes invents or shortens a release tag (`v1.8.2` for `v0.25.0`). The guard rejects those Claims, and the revision message doesn't list the valid tags, so whole branches can drop.
+- The Researcher sometimes invents or shortens a release tag (`v1.8.2` for `v0.25.0`). The guard rejects those Claims, and the revision message then lists every valid tag and title for the branch. Whether this stops branches from dropping hasn't been measured yet: the recall numbers above predate it.
 - Backfilled runs search today's web, so Discovery returns the same Claims for every past week.
 - Discovery can write about a Seed project when the source is a third-party blog; only Seed-repo URLs are filtered.
 
