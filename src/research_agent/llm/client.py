@@ -130,8 +130,9 @@ class LLMClient:
             "max_tokens": max_tokens,
             "temperature": temperature,
         }
-        if not thinking:
-            # qwen3.5 thinks by default and can burn the whole max_tokens on it, returning ""
+        if not thinking and not self.cfg.hosted:
+            # qwen3.5 thinks by default and can burn the whole max_tokens on it, returning "";
+            # hosted models keep provider defaults (some reject reasoning off, ticket 15)
             kwargs["reasoning_effort"] = "none"
         if seed is not None:
             kwargs["seed"] = seed

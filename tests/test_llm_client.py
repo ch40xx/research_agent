@@ -99,6 +99,13 @@ def test_thinking_off_sends_reasoning_effort_none():
     assert "reasoning_effort" not in comp.calls[1]
 
 
+def test_hosted_model_sends_no_reasoning_effort():
+    cfg = ModelConfig("m", "http://x", "k", 120.0, None, hosted=True)
+    c, comp = llm(cfg=cfg)
+    c.chat(MSGS)
+    assert "reasoning_effort" not in comp.calls[0]
+
+
 def test_estimate_cost(monkeypatch):
     monkeypatch.setitem(config.PRICES_PER_1M, "paid", (1.0, 4.0))
     assert estimate_cost("paid", 1_000_000, 500_000) == pytest.approx(3.0)
@@ -303,6 +310,12 @@ def test_client_for_model_provider_reads_env(monkeypatch):
     monkeypatch.setenv("ACME_API_KEY", "sk")
     cfg = client_for_model("acme:big-1").cfg
     assert (cfg.model, cfg.base_url, cfg.api_key) == ("big-1", "http://acme/v1", "sk")
+    assert cfg.hosted
+
+
+def test_client_for_model_local_is_not_hosted(monkeypatch):
+    clear_env(monkeypatch)
+    assert not client_for_model("qwen3.5:9b").cfg.hosted
 
 
 def test_client_for_model_provider_without_key_is_an_error(monkeypatch):

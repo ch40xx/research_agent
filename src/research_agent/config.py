@@ -26,6 +26,9 @@ class ModelConfig:
     timeout_s: float
     # None = unknown, so no overflow warning
     context_length: int | None
+    # hosted providers may reject a request that disables reasoning, so the client omits the knob
+    # shortcut: role_config never sets this, set it there when a role goes hosted
+    hosted: bool = False
 
 
 def role_config(role: str) -> ModelConfig:
@@ -57,5 +60,5 @@ def spec_config(spec: str) -> ModelConfig:
                 f"{provider.upper()}_BASE_URL is set but {provider.upper()}_API_KEY is not"
             )
         # shortcut: no context-length warning for hosted models, add a per-provider var if needed
-        return ModelConfig(name, base_url, key, DEFAULT_TIMEOUT_S, None)
+        return ModelConfig(name, base_url, key, DEFAULT_TIMEOUT_S, None, hosted=True)
     return ModelConfig(spec, LOCAL_BASE_URL, "ollama", DEFAULT_TIMEOUT_S, DEFAULT_CONTEXT_LENGTH)
