@@ -113,7 +113,11 @@ def assign_splits(rows: list[Row]) -> None:
 
 
 def audit_sample(rows: list[Row]) -> list[Row]:
-    """15 rows the model called supported and 15 it did not, by model label alone."""
+    """15 rows the model called supported and 15 it did not, by model label alone.
+
+    Rows with a human label are out of the pool: a repeat audit after a failed one must be blind.
+    """
+    rows = [r for r in rows if not r.human_label]
     picked = []
     for name, in_class in (
         ("supported", lambda r: r.model_label == "supported"),

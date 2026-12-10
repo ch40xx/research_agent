@@ -61,6 +61,24 @@ def test_audit_picks_15_of_each_class_and_partly_counts_as_not_supported():
     assert [r.id for r in labels.audit_sample(rows)] == [r.id for r in picked]
 
 
+def test_audit_skips_rows_that_already_have_a_human_label():
+    rows = rows_of(supported=40, unsupported=40)
+    seen = labels.audit_sample(rows)
+    for r in seen:
+        r.human_label = r.model_label
+    again = labels.audit_sample(rows)
+    assert len(again) == 30
+    assert not {r.id for r in again} & {r.id for r in seen}
+
+
+def test_audit_short_class_after_excluding_labelled_rows_refuses():
+    rows = rows_of(supported=20, unsupported=20)
+    for r in rows[:6]:
+        r.human_label = "supported"
+    with pytest.raises(LabelError, match="labelled supported; the set has 14"):
+        labels.audit_sample(rows)
+
+
 def test_audit_refuses_naming_the_short_class():
     with pytest.raises(LabelError, match="not supported; the set has 14"):
         labels.audit_sample(rows_of(supported=20, partly_supported=7, unsupported=7))
