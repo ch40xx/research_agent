@@ -3,13 +3,13 @@
   "total": 30,
   "passed": false,
   "disagreements": [
-    "agent-frameworks/2026-12-09/langchain-ai/langgraph-3",
-    "agent-frameworks/2026-12-02/openai/openai-agents-python-8#p1",
-    "agent-frameworks/2026-11-18/crewAIInc/crewAI-8",
-    "agent-frameworks/2026-11-18/openai/openai-agents-python-1",
-    "agent-frameworks/2026-11-25/langchain-ai/langgraph-3",
-    "agent-frameworks/2026-11-25/crewAIInc/crewAI-7",
-    "agent-frameworks/2026-12-09/langchain-ai/langgraph-1",
-    "agent-frameworks/2026-11-25/langchain-ai/langchain-7"
+    "agent-frameworks/2026-11-18/crewAIInc/crewAI-3",
+    "agent-frameworks/2026-11-25/langchain-ai/langchain-4",
+    "agent-frameworks/2026-11-18/discovery-5",
+    "agent-frameworks/2026-12-09/langchain-ai/langchain-1",
+    "agent-frameworks/2026-11-25/langchain-ai/langchain-3#p1",
+    "agent-frameworks/2026-12-09/langchain-ai/langgraph-5#p1",
+    "agent-frameworks/2026-11-25/langchain-ai/langchain-6#p1",
+    "agent-frameworks/2026-11-18/openai/openai-agents-python-4"
   ]
 }
