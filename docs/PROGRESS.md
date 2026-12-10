@@ -1,7 +1,7 @@
 # Progress
 
 ## Current milestone
-Critic Details (ADR-0019) on `cycle/critic-details` off `main`: grill done, spec at `.scratch/critic-details/spec.md`. egm review done (stages 5-8; stage 7 ended accepted at the 5-round cap; reports in `.scratch/critic-details/review/`). Gate bar: FA ≤ 23/78, FR ≤ 3/29 (user loosened FR from 2/29 on 2026-12-10). Coverage check is a digit-run regex after `normalise` (stage 8). Next: `/to-tickets`, then `/cycle` after the user's OK. Ticket 17 merged (PR #2, `4fc5ff4`).
+Critic Details (ADR-0019) on `cycle/critic-details` off `main`: grill done, spec at `.scratch/critic-details/spec.md`. egm review done (stages 5-8; stage 7 ended accepted at the 5-round cap; reports in `.scratch/critic-details/review/`). Gate bar: FA ≤ 23/78, FR ≤ 3/29 (user loosened FR from 2/29 on 2026-12-10). Coverage check is a digit-run regex after `normalise` (stage 8). Tickets 01-03 in `.scratch/critic-details/issues/` (01 Verdict rule, 02 run Critic, 03 eval). Next: `/cycle` on 01 after the user's OK. Ticket 17 merged (PR #2, `4fc5ff4`).
 
 ## Milestones
 <!-- Filled in during kickoff from docs/ROADMAP.md -->
