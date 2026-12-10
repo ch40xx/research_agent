@@ -376,6 +376,12 @@ Releases could not be fetched (see Failed).
   5. The Watcher fills `human_label` in the audit file.
   6. `research-agent labels agree FILE AUDIT` copies the human labels into the set. It writes `audit_result.json` with `agreed`, `total`, `passed` (at least 27 of 30) and `disagreements`.
 - The how-to lives in `evals/README.md`.
+- Pinned by user sign-off (2026-12-10):
+  - label strings are exactly `supported`, `partly_supported`, `unsupported`;
+  - `split` refuses while any row has no label, and each of the three labels is its own stratum;
+  - `passed` also needs `total` == 30;
+  - `disagreements` is a list of row ids;
+  - `export` refuses an `--out` file that already exists.
 
 **Evals.**
 - `research-agent eval critic --set FILE --split dev|holdout --models M1,M2,M3 [--record DIR | --replay DIR]`.

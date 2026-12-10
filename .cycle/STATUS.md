@@ -17,6 +17,5 @@
 ## breaking now
 - none
 ## needs you
-- 12 sign-off: label strings, split refuses unlabelled rows, passed needs total==30, export refuses overwrite
 - 13 blackbox tester (build committed `e63d4bd`)
 - 10 watcher step: `make record-fixture` (Ollama + TAVILY_API_KEY), commit fixture, re-run Seam 2
