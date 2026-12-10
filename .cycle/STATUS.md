@@ -20,4 +20,3 @@
 - none
 ## needs you
 - build the labelled set: backfill 3-4 real weeks of agent-frameworks, export, perturb+label subagents, split, your 30-row audit, then `make eval`
-- `make record-eval-fixture` (Ollama with qwen3.5:9b + gemma4:12b, OPENROUTER_*), delete the results file it writes, commit tests/fixtures/replay/eval
