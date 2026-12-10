@@ -14,7 +14,7 @@
 12  labelled-set           ✅ green     16 bb tests, 0 fix rounds (1 lint fix)
 13  evals                  ✅ green     15 bb tests, 1 fix round (Makefile eval targets)
 14  release-title-as-tag   ✅ green     8 bb tests, 0 fix rounds (bug from first live recording)
-15  hosted-reasoning       🔨 building  D10 rejects reasoning_effort=none
+15  hosted-reasoning       ✅ green     5 bb tests, 0 fix rounds (D10 rejects reasoning_effort=none)
 
 ## breaking now
 - none
