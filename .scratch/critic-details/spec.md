@@ -1,6 +1,6 @@
 # Spec: Critic marks Details, code derives the Verdict
 
-Status: ready-for-agent
+Status: ticketed (01-03)
 
 Decision: [ADR-0019](../../docs/adr/0019-critic-marks-details-code-derives-verdict.md). Terms (Claim, Evidence, Verdict, Critic, Researcher, Watcher, Report, Highlights, guard, budget, labelled set, dev/holdout): [GLOSSARY.md](../../GLOSSARY.md) and the [watch-v1 spec](../watch-v1/spec.md). Eval and labelling protocol: [evals/README.md](../../evals/README.md). **Detail** is new; see its GLOSSARY entry.
 
