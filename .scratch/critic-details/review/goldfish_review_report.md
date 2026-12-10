@@ -1,4 +1,4 @@
-Status: resolved (round 1 auto accept: all PROPOSE FIX applied; Issue 6 contested; Issue 18 and the `;` part of 19 declined. Round 2 auto accept: all R2 fixes applied; section order and inline `shortcut:` declined. Round 3 auto accept: all R3 fixes applied; R3-3 (bar vs label noise) escalated, bar unchanged at 2/29 pending the Watcher; R3-4 contested; section order and wall-clock line declined. Round 4 auto accept: all R4 Majors and Nits applied; section placement declined)
+Status: resolved (round 1 auto accept: all PROPOSE FIX applied; Issue 6 contested; Issue 18 and the `;` part of 19 declined. Round 2 auto accept: all R2 fixes applied; section order and inline `shortcut:` declined. Round 3 auto accept: all R3 fixes applied; R3-3 (bar vs label noise) escalated, bar unchanged at 2/29 pending the Watcher; R3-4 contested; section order and wall-clock line declined. Round 4 auto accept: all R4 Majors and Nits applied; section placement declined. Round 5 (cap): all Majors and most Nits applied; loop ended accepted at cap)
 
 # Goldfish Annotated Review Report
 
@@ -358,3 +358,19 @@ Resolution (auto accept, per the Watcher's instruction for rounds 4-5): every Ma
 - the project rule reworded (a Detail may name the project; the name alone doesn't make it not stated), plus a Risks line for digit-bearing names.
 
 All Nits were applied except section placement and order (declined, as in earlier rounds).
+
+---
+
+# Round 5 (cap reached: accepted at cap)
+
+Facts checked:
+- `evals.judge_row` and `agents.judge` both build messages with `agents.critic_messages`.
+- `normalise` uses the module-level `_QUOTES`, `_DASHES`, `_LINK`, `_MD_SYMBOLS` and `_LINE_START`, so the hash covers the whole `guard` module.
+- watch-v1 runs qwen3.5:9b with reasoning off (ADR-0011).
+
+Applied: every Major (fixed recordings dir per run and committed; clean tree and same-commit check before the holdout, `src/` frozen to the PR; third departure listed and README caveat required; reasoning-on alternative deferred with its trade-off; `test_replay.py` migrated and importers named; exact miss count), and these Nits: dash and `<>=~@` tokens with unit cases; no labelled-row text in the prompt; bar derivation; README-only runs non-blocking; dev/holdout file wording; watch-v1 Evals amendment; the audit rules listed as not amended; the joiner spelled out with a full template; style calibrations.
+
+Declined:
+- **quote the original piece in `not checked:`:** the cleaned token is what was matched, and the rare confusing forms (`3,4` → `34`) are pinned in unit tests.
+- **timeout handled like a cut-off:** it would change the eval's error contract. Replies are a few hundred tokens, well inside the 120 s timeout.
+- **section placement and link style:** as in earlier rounds.

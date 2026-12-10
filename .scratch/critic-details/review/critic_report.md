@@ -95,3 +95,19 @@ Reviewers (all completed): design 0B/2M/6N, structural 0B/1M/9N, style 0B/5M/9N.
   - test inventory: name `test_replay`'s thin test; `1.2.x` and `#1234` edge cases;
   - gate and miss path: holdout hash must equal the last dev run's; the miss branch must stay reachable; a partial-miss record; "before any run of the Detail Critic"; any resume is the same run; other models' files on a miss; the pass step doesn't mirror the miss step;
   - structure: link style; reason format split; section placement.
+
+---
+
+# Round 5 (cap)
+
+Reviewers (all completed): design 0B/4M/6N, structural 0B/1M/4N, style 0B/1M/13N. None re-raises a settled finding. Round not clean; the cap of 5 rounds is reached. The loop ends as "accepted at cap" per the Watcher's instruction (apply round 5, then Stage 8).
+
+- **design-5-1 (Major):** gate recordings go to an uncommitted scratch dir, so the analysis gap repeats.
+- **design-5-2 (Major):** the freeze is wider than the hash checks (message builder, `normalise`'s constants, model settings, clean tree, `src/` after the holdout); a mismatch has no defined outcome.
+- **design-5-3 (Major):** publishing gate numbers is a third, unlisted departure from watch-v1's audit rule.
+- **design-5-4 (Major):** Alternatives omit "reasoning on for the Critic".
+- **structural-5-1 (Major):** `tests/test_replay.py` scripts the Critic via `test_graph.ruling` and must migrate; 5 importer files are unnamed.
+- **style-5-1 (Major):** the miss rule's count is ambiguous ("2 consecutive reruns").
+- Nits:
+  - coverage check: dash-glued digits and `>=`/`@` tokens; `not checked:` shows the cleaned token;
+  - gate and docs: holdout rows seen by the Watcher in audits; bar derivation; README-only runs blocking; "(all three models)" wording; the watch-v1 Evals hash amendment; timeout vs cut-off asymmetry; the joiner code span renders without its spaces; link and label consistency; several style calibrations.

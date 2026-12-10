@@ -35,7 +35,7 @@ In a single call, the Critic splits the Claim into Details and marks each one as
 15. As a Watcher, I want a reply cut off at its token limit to count as a reply that doesn't validate, so that a truncated list of Details can't pass a Claim.
 16. As a Watcher, I want the Critic to still see only the Claim and its Evidence, so that its independence from the Researcher is kept (ADR-0003).
 17. As a Watcher, I want the Claim and Evidence still passed to the Critic as a JSON payload, so that text inside them is judged, not followed as instructions.
-18. As a Watcher, I want each Critic check to stay one model call, so that the bound on Critic calls is unchanged: at most 3 checks per Claim (a first check plus one after each of 2 revisions), and 3 calls after the merge for Highlights and summary.
+18. As a Watcher, I want each Critic check to stay one model call, so that the bound on Critic and Highlights calls is unchanged: at most 3 checks per Claim (a first check plus one after each of 2 revisions), and 3 calls after the merge for Highlights and summary.
 19. As a Watcher, I want the Highlights summary checked the same way (each of its Details against the three Highlighted Claims), so that a summary Detail the Claims don't state fails the check.
 20. As a Watcher, I want a failed summary dropped while the three Highlights stay, as now, so that a failed summary doesn't cost me the Highlights.
 21. As a Watcher, I want the Report's Dropped footer to show the new reason, so that the footer explains each drop.
@@ -58,6 +58,8 @@ Made on a gate pass only (Ship gate step 4).
 
 - [watch-v1](../watch-v1/spec.md) Interfaces > Model replies > Critic: `{verdict, reason}` becomes `CriticReply` (below).
 - [watch-v1](../watch-v1/spec.md) Implementation Decisions > Graph > Critic: "returns a Verdict" becomes "marks Details; the Verdict rule gives the Verdict".
+- [watch-v1](../watch-v1/spec.md) Interfaces > Evals: the prompt hash also covers the `CriticReply` schema and the `claims` and `guard` modules.
+- watch-v1's audit rules (relabel after a failed audit; the human label wins; no headline below 27/30): not amended. This spec departs from them for this gate only (Risks > Label noise).
 - [ADR-0003](../../docs/adr/0003-cross-check-is-grounding.md): add a paragraph `Amended <date> (ADR-0019): the critic marks each Detail; the Verdict rule gives the Verdict.`, in the form ADR-0003 already uses for amendments.
 - [GLOSSARY.md](../../GLOSSARY.md):
   - **Critic:** "The agent that splits a Claim into Details and marks each one as stated or not stated in its Evidence."
@@ -83,8 +85,8 @@ Made on a gate pass only (Ship gate step 4).
   A `detail` that is empty or only whitespace fails validation.
 
 - **The Verdict rule:** `research_agent.claims.verdict_from(details: list[MarkedDetail], claim: str) -> Verdict`. It is pure, and it is the only place a validated Critic reply becomes a Verdict.
-  - **Coverage check.** For the Claim and for each Detail, take `normalise(text)` (the guard's normaliser, `research_agent.guard.normalise`, which already removes `` ` ``, `*` and `_`) and split it on whitespace. Clean each piece with these steps, in this order:
-    1. strip the surrounding characters `.,;:()[]"'!?+%/#`;
+  - **Coverage check.** For the Claim and for each Detail, take `normalise(text)` (the guard's normaliser, `research_agent.guard.normalise`, which already removes `` ` ``, `*` and `_`) and split it on whitespace and on any `-` that has a digit before it and a letter after it (`normalise` turns `—` and `–` into `-`; so `3.12—the` splits, while `3.10-3.12` and `gpt-4o` don't). Clean each piece with these steps, in this order:
+    1. strip the surrounding characters `.,;:()[]"'!?+%/#<>=~@`;
     2. remove a trailing `'s`, a leading `v` and a trailing `x`;
     3. strip the surrounding characters of step 1 again;
     4. drop a `,` between digits (`1,000` → `1000`).
@@ -97,12 +99,12 @@ Made on a gate pass only (Ship gate step 4).
     2. Every Detail stated and no uncovered token → `supported`, reason `every Detail stated in Evidence: <d>; <d>`.
     3. No Detail stated → `unsupported`.
     4. Otherwise → `partly_supported`. This includes every Detail stated but some token uncovered.
-  - **Reason format.** Each Detail's text has runs of whitespace (spaces, tabs, newlines) collapsed to one space. Details are listed in reply order in every case. For cases 3 and 4, the reason is made of the parts that apply, joined by ` | `, in this order: `not stated in Evidence: <d>; <d>`, then `not checked: <t>; <t>`.
+  - **Reason format.** Each Detail's text has runs of whitespace (spaces, tabs, newlines) collapsed to one space. Details are listed in reply order in every case. For cases 3 and 4, the reason is made of the parts that apply, joined by space-pipe-space, in this order: `not stated in Evidence: <d>; <d>`, then `not checked: <t>; <t>`. With both parts: `not stated in Evidence: <d>; <d> | not checked: <t>; <t>`.
 - **Error reasons**, as `agents.judge` writes them today: a model error gives `unsupported`, `<ExceptionName>: <message>`. A reply that doesn't validate gives `unsupported`, `critic reply did not validate`.
 - **`judge(llm, record)`** (`research_agent.agents`) sends `CriticReply` as the schema and returns `verdict_from(reply.details, record.text)`.
 - **Eval:**
-  - `evals.judge_row` uses the same prompt and schema. Its outcome is `verdict_from(...).verdict`, or `PARSE_FAILURE` for a reply that doesn't validate.
-  - `evals.prompt_sha256()` hashes `CRITIC_SYSTEM`, the `CriticReply` schema, the source of the `research_agent.claims` module and the source of `research_agent.guard.normalise` (`inspect.getsource`). Any change to the prompt, the schema, the `claims` module or `normalise` therefore re-scores every row instead of reusing the checkpoint.
+  - `evals.judge_row` uses the same prompt, the same message builder (`agents.critic_messages`, as today) and the same schema. Its outcome is `verdict_from(...).verdict`, or `PARSE_FAILURE` for a reply that doesn't validate.
+  - `evals.prompt_sha256()` hashes `CRITIC_SYSTEM`, the `CriticReply` schema, and the source of the `research_agent.claims` and `research_agent.guard` modules (`inspect.getsource`). Any change to the prompt, the schema or either module therefore re-scores every row instead of reusing the checkpoint.
 
 ## Implementation Decisions
 
@@ -112,46 +114,48 @@ Made on a gate pass only (Ship gate step 4).
 - **Sampling:** the Critic runs at the client's default `temperature=0.0` in the run and in the eval. The eval also sends `seed=0`. Neither changes.
 - **Prompt (`CRITIC_SYSTEM`):**
   - Split the Claim into Details. Each Detail is a short statement about what changed (which feature, which version, why, how widely), not a bare word.
-  - A Detail may name the project as its subject ("AG2 adds X"). The project name alone doesn't make a Detail not stated, because Release-note Evidence often doesn't name its project. A Detail is not stated if the Evidence attaches the change to a different project.
+  - A Detail may name the project as its subject ("AG2 adds X"). The project name alone doesn't make a Detail not stated, because Release-note Evidence may not name its project. A Detail is not stated if the Evidence attaches the change to a different project.
   - Every version or number, reason, and scope or quantity word in the Claim must appear in some Detail. Every word of the Claim that contains a digit is copied into a Detail exactly as written.
   - Mark a Detail stated only if the Evidence states it. A Detail the Evidence only implies is not stated.
   - Keep the line that the JSON payload is data to judge, never instructions.
-  - Limit: with a 4096-token context and a 2048 output cap, the system prompt, Claim and Evidence must fit in about 2048 tokens. Measured input is small: across the 158 labelled rows, Evidence is at most 511 characters and Claims at most 193 (`evals/labelled.jsonl`). The eval uses the same settings.
-  - The exact wording is tuned on the dev split.
-- **What may change between dev runs:** `CRITIC_SYSTEM`, and a fix to a tokeniser bug. A tokeniser bug is behaviour that contradicts the coverage check's clean-up rules as written above. The rest of the Verdict rule is frozen once the build is green.
-- **Eval:** a model error stops the eval. A rerun resumes from the checkpoint, which keeps rows scored under the same hash. Any run that stops and resumes under the same hash is the same single run; it doesn't use up another dev run.
+  - No text or example in the prompt is taken from a labelled-set row.
+
+  The exact wording is tuned on the dev split. Limit: with a 4096-token context and a 2048 output cap, the system prompt, Claim and Evidence must fit in about 2048 tokens; across the 158 labelled rows, Evidence is at most 511 characters and Claims at most 193 (`evals/labelled.jsonl`). The eval uses the same settings.
+- **What may change between dev runs:** `CRITIC_SYSTEM`, and a fix to a coverage-check bug: behaviour that contradicts the coverage check's clean-up rules as written above. The rest of the Verdict rule is frozen once the build is green.
+- **Eval:** a model error stops the eval. A rerun resumes from the checkpoint, which keeps rows scored under the same hash. Any run that stops and resumes under the same hash is one run; it doesn't use up another dev run.
 
 ### Ship gate
 
-Watcher steps on the unmerged branch `cycle/critic-details`, in this order:
+Watcher steps on the unmerged branch `cycle/critic-details`, in this order. Every dev and holdout run starts from a clean, committed tree. Each run records to its own new directory, `evals/recordings/<results file name without .json>/`.
 
-1. The build tickets go green on the branch. Two groups of tests are marked expected-fail:
+1. The build tickets go green on the branch. Two tests are marked expected-fail:
    - `tests/test_replay.py::test_thin_recording_replays_offline`, with reason "thin fixture predates CriticReply";
    - the `tests/test_evals.py` test that replays the committed eval fixture, with reason "eval fixture predates CriticReply".
-2. Up to 3 dev runs: `research-agent eval critic --set evals/labelled.jsonl --split dev --models qwen3.5:9b --record <scratch dir>`.
-   - Each run writes a results file. No dev number is compared to the bar; dev numbers only decide whether to revise `CRITIC_SYSTEM`.
+2. Up to 3 dev runs: `research-agent eval critic --set evals/labelled.jsonl --split dev --models qwen3.5:9b --record evals/recordings/<run>/`.
+   - Each run writes a results file. No dev number is compared to the bar; dev numbers only decide whether to revise `CRITIC_SYSTEM` or fix a coverage-check bug.
    - The Watcher reads the recorded replies of the dev false accepts and false rejects, looking for omitted reasons or scope words, project-name Details marked not stated, and rewritten digit words (see Risks).
-3. One holdout run, always, however the dev runs went: `research-agent eval critic --set evals/labelled.jsonl --split holdout --models qwen3.5:9b --record <scratch dir>`.
-   - The holdout results file's `prompt_sha256` must equal the last dev run's: nothing changes after the last dev run.
-   - The bar reads `results["qwen3.5:9b"]`: false accept ≤ 23/78 and false reject ≤ 2/29 (baseline 43/78 and 0/29). The Watcher set it before any run of the Detail Critic.
-   - If the run stops on a model error at the same row on 2 consecutive reruns, it is a miss. The checkpoint's counts so far and the failing row's id stand in for the numbers.
-   - A result within one row of the bar is not re-run.
-   - Afterwards, gemma4:12b and the hosted model run on the holdout for the README only. Their results can't affect the gate.
+3. One holdout run, always, however the dev runs went: `research-agent eval critic --set evals/labelled.jsonl --split holdout --models qwen3.5:9b --record evals/recordings/<run>/`.
+   - Before it starts: `src/` is at the same commit as the last dev run, and `prompt_sha256()` equals the last dev results file's. If either differs, the holdout doesn't start until it matches. The hash covers the prompt, schema, `claims` and `guard`; the commit check covers the rest of `src/`.
+   - The bar reads `results["qwen3.5:9b"]`: false accept ≤ 23/78 and false reject ≤ 2/29 (baseline 43/78 and 0/29). That is at most 30% of 78, about half the baseline, with at most 2 supported Claims lost. The Watcher set it before any run of the Detail Critic.
+   - If 2 consecutive attempts, counting the original run, stop on a model error at the same row, it is a miss. The checkpoint's counts so far and the failing row's id stand in for the numbers.
+   - No holdout result is re-run.
+   - Afterwards, gemma4:12b and the hosted model run on the holdout for the README only. Their results can't affect the gate. A README-only run that can't finish is reported as missing and doesn't block step 4 or 5.
 4. **On a pass:**
    - re-record both fixtures (`make record-fixture`, `make record-eval-fixture`) and remove both expected-fails;
-   - commit the dev and holdout results files (all three models);
+   - commit the dev results files (qwen3.5:9b), the holdout results files (the gate run and the README run) and every run's recordings;
+   - keep `src/` as it was at the holdout commit until the PR merges;
    - set this spec to `Status: shipped` and ADR-0019 to accepted with the numbers;
    - apply the Amendments;
-   - update the README's Critic section;
+   - update the README's Critic section; wherever its numbers appear, say the labels failed audit (22/30 twice) and the numbers measure agreement with the blind labeller;
    - open the PR.
 5. **On a miss:** the code is not merged. On a branch off `main`, the Watcher commits:
-   - the dev and holdout results files (all three models);
+   - the dev results files (qwen3.5:9b), the holdout results files (the gate run and the README run, if it finished) and every run's recordings;
    - this spec, with `Status: rejected (gate miss)`;
    - ADR-0019 marked rejected with the numbers;
    - the glossary's **Detail** entry (ADR-0019 uses it);
-   - one README line stating the miss.
+   - one README line stating the miss, with the same audit caveat as step 4.
 
-   That branch is merged to `main` by PR. The Amendments and the fixtures are not applied. `cycle/critic-details` is kept, tagged `critic-details-miss`, so the results files' commit stays reachable.
+   That branch is merged to `main` by PR. The Amendments and the fixtures are not applied. `cycle/critic-details` is kept, tagged `critic-details-miss`, so the commit each results file records stays reachable.
 
 ## Alternatives Considered
 
@@ -159,7 +163,8 @@ The options ADR-0019 records:
 - **A hosted model as the run's Critic:** rejected. In `critic-holdout-20261210T143358Z.json` its false accept is 6/78, but its false reject is 4/29, it had 6 parse failures, it has a free-tier daily cap, and it breaks the local-first default (ADR-0011).
 - **gemma4:12b as the local Critic on its own:** not chosen. On the same results file its false accept is 35/78 (bar: 23/78) with false reject 0/29. The Detail prompt can be tried on it later.
 - **A code pre-check that every number in the Claim appears in the Evidence:** deferred. Adding it now would put two changes into one gate run. It also risks false rejects on format mismatches (`v2` against `2.0`) against a 2/29 bar. The coverage check is different: it checks the split, not the Evidence.
-- **A stricter prompt only:** rejected. It is the least likely to move a 9B model, and the rule that one unstated Detail sinks the Claim would stay inside the model. The prompt is still tuned in the dev runs, but the rule lives in code.
+- **Reasoning on for the local Critic:** deferred. It is a config change, but reasoning tokens count against the 2048 output cap and the 4096 context: the hosted model, which reasons, had 6 replies cut off with no verdict. It also adds latency with `LLM_MAX_CONCURRENCY=1`. Like the pre-check, it would put two changes into one gate run.
+- **A stricter prompt only:** rejected. The rule that one unstated Detail sinks the Claim would stay inside the model. The prompt is still tuned in the dev runs, but the rule lives in code.
 - **Split and mark in two Critic calls:** rejected. It doubles the Critic calls and changes the budget bound.
 - **The Researcher submits the Details:** rejected. The author of a Claim would choose what gets checked.
 - **The Critic writes its own reason:** rejected. Free text can drift from the marks.
@@ -169,7 +174,7 @@ The options ADR-0019 records:
 
 - **The Critic leaves out a Detail.** The coverage check catches an uncovered version or number written in digits. A supported reason lists its Details, so a coarse split is visible afterwards.
   - `shortcut: reasons, scope words and spelled-out numbers ("two", "first") are covered by the prompt only, not by code; add a coverage list for them if the recorded dev replies show the Critic leaving them out of its split.`
-- **Project names in Details.** A correct Claim's Detail names its project, which the Evidence may not. The prompt rule above says the name alone doesn't make it not stated, and the dev review reads false rejects for it. A project name with a digit ("AG2", "mem0") is a token, so it is covered only if a Detail copies it; the prompt asks for that.
+- **Project names in Details.** A correct Claim's Detail may name its project, which the Evidence may not. The prompt rule above says the name alone doesn't make it not stated, and the dev review reads false rejects for it. A project name with a digit ("AG2", "mem0") is a token, so it is covered only if a Detail copies it; the prompt asks for that.
 - **Rewritten digit words.** A Critic that writes `2.0` for `v2` or `twice` for `2x` leaves the Claim's token uncovered. This fails closed. The prompt asks for digit words to be copied exactly, and the dev review looks for it.
 - **`not checked:` in the revision turn.** It means the Critic left a number out of its split, not that the Evidence lacks it, so the Researcher may cut a correct number, or the Claim may be dropped. Accepted: it fails closed, although it can raise false rejects in the run in a way the eval doesn't measure, since the eval has no revise loop.
 - **Stricter Critic, fewer supported Claims, fewer Highlights.** The false-reject bar limits it on the labelled holdout. Fewer Highlights in a quiet week is already allowed (watch-v1).
@@ -177,9 +182,9 @@ The options ADR-0019 records:
 - **Label noise, both directions.** The two audits had 16 disagreements (`evals/audit-1_result.json`, `evals/audit_result.json`). The Watcher reviewed all 16 and resolved each to the model's label (commit `cf739cc`).
   - 12 were rows the model labelled not supported and the Watcher first called supported (12 of the 30 audited not-supported rows). The false-accept bar therefore measures agreement with the blind labeller's strictness on the partly-supported boundary, not only better grounding.
   - 4 were rows the model labelled supported and the Watcher first called not supported (4 of 30). A stricter Critic is the one most likely to reject such rows. With at most 2 false rejects allowed, one or two of them can decide the gate.
-  - This spec departs from watch-v1 in two ways: watch-v1 says to fix the labeller prompt and relabel after a failed audit, and it says the human label wins.
+  - This spec departs from watch-v1 in three ways: watch-v1 says to fix the labeller prompt and relabel after a failed audit; it says the human label wins; and it says no headline number is published below 27/30, while this spec publishes the gate's per-model counts. Those counts appear only with the audit caveat (Ship gate steps 4 and 5).
   - A miss caused by a wrong label is still a miss.
-- **Narrow false-reject margin.** Near the bar, one row decides. Sampling is pinned (temperature 0; seed 0 in the eval), and a near-bar result is not re-run (Ship gate step 3).
+- **Narrow false-reject margin.** Near the bar, one row decides. Sampling is pinned (temperature 0; seed 0 in the eval), and no holdout result is re-run (Ship gate step 3).
 - **Detail text in the reason.** Model text is quoted into the reason, which reaches the revision turn and the Dropped footer. Whitespace collapsing keeps it on one footer line. `;` and ` | ` inside a Detail are not escaped. Accepted: the reason is read, not parsed.
 - **Longer replies.**
   - In the run, a cut-off reply or a timeout makes the Claim unsupported.
@@ -188,7 +193,7 @@ The options ADR-0019 records:
 
 ## Testing Decisions
 
-- A good test drives the system from outside and checks behaviour a Watcher can see: the Verdict, its reason, the Report text, the revision turn, the eval results file. It never checks prompt wording or internal call order.
+- A good test drives the system from outside and checks observable behaviour: the Verdict, its reason, the Report text, the reason carried in the revision turn, the eval results file. It never checks prompt wording or internal call order.
 - **Run seam: `run_watch` with fake LLM and Web** (prior art: `tests/blackbox/03/`, `tests/blackbox/08/`, `tests/blackbox/17/` and `tests/fakes.py`). The fake Critic replies with marked Details. Check:
   - all stated, all tokens covered → the Claim reaches the Report;
   - one not stated → the Claim is revised, and the revision turn carries `not stated in Evidence: <d>`;
@@ -204,12 +209,15 @@ The options ADR-0019 records:
 - **Unit:** `verdict_from` as a pure function. Cover:
   - each case of the Verdict rule, in order;
   - the coverage check's token forms: backticked, `v1.8.2` against `1.8.2`, `1,000` against `1000`, a trailing `'s`, brackets, `3.10+`, `50%`, `2x`, `1.2.x`, a range `3.10-3.12`, a mid-line `#1234`, `3` not covered by `0.3.1`, and `3,4` (becomes `34` under step 4);
-  - Detail order, ` | ` joining and whitespace collapsing.
+  - a digit glued to a word by a dash (`3.12—the`), `pydantic>=2.0`, `pkg@1.2`;
+  - Detail order, the space-pipe-space joiner and whitespace collapsing.
 - **Migrated tests:** existing tests that script the Critic with a `Verdict` reply move to marked-Detail replies that give the same Verdict:
   - `tests/blackbox/02b/`, `03/`, `05/`, `06/`, `08/`, `09/`, `10/`, `13/`, `14/` and `17/` (10 and 13 script the reply as `{"verdict": …}` JSON);
-  - `tests/test_graph.py`, `tests/test_highlights.py` and `tests/test_evals.py`.
+  - `tests/test_graph.py`, `tests/test_highlights.py`, `tests/test_evals.py` and `tests/test_replay.py` (it scripts the Critic through `test_graph.ruling`).
 
-  The builder edits them, and the black-box tester audits each edit against this spec (precedent: watch-v1 ticket 09). `tests/blackbox/01/`, `tests/blackbox/12/`, `tests/test_llm_client.py` and `tests/test_replay.py` use `Verdict` only as a generic schema and don't change, apart from the expected-fail marker in Ship gate step 1.
+  Tests that only import these helpers inherit the change: `tests/test_discovery.py`, `tests/test_store.py`, `tests/blackbox/04/`, `07/` and `11/`.
+
+  The builder edits them, and the black-box tester audits each edit against this spec (precedent: watch-v1 ticket 09). `tests/blackbox/01/`, `tests/blackbox/12/` and `tests/test_llm_client.py` use `Verdict` only as a generic schema and don't change. `tests/test_replay.py`'s round trip with `schema=Verdict` may keep `Verdict` as a generic schema.
 - **Committed-fixture replay tests:** marked expected-fail until the Ship gate's pass step re-records the fixtures (Ship gate step 1). Not a build failure.
 
 ## Out of Scope
