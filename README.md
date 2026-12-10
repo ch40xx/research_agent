@@ -46,6 +46,15 @@ Branches run in parallel in the graph, but model calls queue in the client behin
 
 `research-agent export --watch NAME --out FILE`, then `research-agent labels split FILE`, `labels audit FILE --out AUDIT` and `labels agree FILE AUDIT` build and check the Critic eval's labelled set. The steps, including the two outside-the-CLI subagent steps, are in `evals/README.md`.
 
+### Evals
+
+- `research-agent eval critic --set FILE --split dev|holdout --models M1,M2` measures, per Critic model, the false-accept rate (Claims labelled not supported that the Critic passed) first and the false-reject rate second, each with its counts. A reply the Critic can't parse counts as wrong in both. A model written `provider:name` reads `<PROVIDER>_BASE_URL` and `<PROVIDER>_API_KEY`. A stopped live run resumes where it left off.
+- `research-agent eval recall --watch NAME` collects Release coverage from every stored run of that Watch.
+- `make eval` runs the Critic eval on the holdout split of `evals/labelled.jsonl` with `EVAL_MODELS` (`qwen3.5:9b`, `gemma4:12b`, `openrouter:meta/muse-ember-1.1:free`).
+- Every eval writes a results file to `evals/results/`. Without a passed audit (`audit_result.json`) the file has `headline: null` and says why.
+
+No results yet: the labelled set isn't built. Any number on this page will come from a file in `evals/results/`.
+
 ### Local Ollama
 
 Both roles default to `qwen3.5:9b` on `http://localhost:11434/v1` (see `.env.example`).

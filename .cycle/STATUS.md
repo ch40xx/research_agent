@@ -12,10 +12,11 @@
 10  record-replay          ✅ green     21 bb tests, 0 fix rounds (Seam 2 passes on recorded fixture)
 11  mcp-server             ✅ green     13 bb tests, 0 fix rounds (1 spec-gap: runs.topic, user picked A)
 12  labelled-set           ✅ green     16 bb tests, 0 fix rounds (1 lint fix)
-13  evals                  🔨 building  D10 = openrouter:meta/muse-ember-1.1:free
+13  evals                  ✅ green     15 bb tests, 1 fix round (Makefile eval targets)
 14  release-title-as-tag   ✅ green     8 bb tests, 0 fix rounds (bug from first live recording)
 
 ## breaking now
 - none
 ## needs you
-- 13 blackbox tester (build committed `e63d4bd`)
+- build the labelled set: backfill 3-4 real weeks of agent-frameworks, export, perturb+label subagents, split, your 30-row audit, then `make eval`
+- `make record-eval-fixture` (Ollama with qwen3.5:9b + gemma4:12b, OPENROUTER_*), delete the results file it writes, commit tests/fixtures/replay/eval
