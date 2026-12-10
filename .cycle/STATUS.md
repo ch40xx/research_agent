@@ -15,9 +15,9 @@
 13  evals                  ✅ green     15 bb tests, 1 fix round (Makefile eval targets)
 14  release-title-as-tag   ✅ green     8 bb tests, 0 fix rounds (bug from first live recording)
 15  hosted-reasoning       ✅ green     5 bb tests, 0 fix rounds (D10 rejects reasoning_effort=none)
-16  fresh-audit-sample     🔨 building  first audit failed 22/30 (human misses)
+16  fresh-audit-sample     ✅ green     6 bb tests, 0 fix rounds (first audit failed 22/30, human misses)
 
 ## breaking now
 - none
 ## needs you
-- build the labelled set: backfill 3-4 real weeks of agent-frameworks, export, perturb+label subagents, split, your 30-row audit, then `make eval`
+- fill human_label in evals/audit.jsonl (second, fresh audit), then labels agree + make eval
