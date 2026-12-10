@@ -44,6 +44,16 @@ def in_seed_repo(url: str, seeds: list[str]) -> bool:
     )
 
 
+def match_release(release_tag: str | None, releases: list[Release]) -> Release | None:
+    """The Release a Claim names: by tag, else by a title no other Release shares (ticket 14)."""
+    for r in releases:
+        if r.tag == release_tag:
+            return r
+    # an empty title is no name, and a shared title can't say which Release was meant
+    titled = [r for r in releases if r.name and r.name == release_tag]
+    return titled[0] if len(titled) == 1 else None
+
+
 def guard_reason(
     source_url: str,
     evidence: str,
@@ -62,11 +72,11 @@ def guard_reason(
     if discovery:
         shown = (pages or {}).get(key)
     else:
-        by_tag = {r.tag: r for r in releases}
-        if release_tag not in by_tag:
+        matched = match_release(release_tag, releases)
+        if matched is None:
             return TAG_NOT_IN_WINDOW
         if key in {url_key(r.url) for r in releases}:
-            shown = by_tag[release_tag].body
+            shown = matched.body
         else:
             shown = (pages or {}).get(key)
     if shown is None:

@@ -7,6 +7,7 @@ from research_agent.guard import (
     TAG_NOT_IN_WINDOW,
     evidence_found,
     guard_reason,
+    match_release,
     normalise,
 )
 
@@ -87,3 +88,36 @@ def test_linked_page_claim_needs_a_page_shown_in_this_branch():
 def test_linked_page_claim_with_a_tag_outside_the_window_is_rejected():
     pages = {"https://docs.example/why": "text"}
     assert guard_reason("https://docs.example/why", "text", "v9", RELS, pages) == TAG_NOT_IN_WINDOW
+
+
+TITLED = [
+    release("1.2.25", "2026-01-06T00:00:00", body="Added streaming.", name="langgraph==1.2.25"),
+    release("1.2.26", "2026-01-07T00:00:00", body="Fixed a crash.", name="langgraph==1.2.26"),
+]
+
+
+def test_guard_accepts_a_release_title_as_its_tag():
+    url = TITLED[0].url
+    assert guard_reason(url, "added streaming", "langgraph==1.2.25", TITLED) is None
+    # evidence is checked against that Release's body, not another's
+    assert guard_reason(url, "fixed a crash", "langgraph==1.2.25", TITLED) == EVIDENCE_NOT_FOUND
+
+
+def test_exact_tag_beats_a_title_match():
+    rels = [
+        release("v2", "2026-01-06T00:00:00", body="from v2", name="v1"),
+        release("v1", "2026-01-07T00:00:00", body="from v1"),
+    ]
+    assert match_release("v1", rels) is rels[1]
+
+
+def test_title_shared_by_two_releases_matches_neither():
+    rels = [release(t, "2026-01-06T00:00:00", name="same") for t in ("a", "b")]
+    assert match_release("same", rels) is None
+    assert guard_reason(rels[0].url, "x", "same", rels) == TAG_NOT_IN_WINDOW
+
+
+def test_empty_title_never_matches():
+    rels = [release("v1", "2026-01-06T00:00:00")]
+    assert match_release("", rels) is None
+    assert guard_reason(rels[0].url, "x", "", rels) == TAG_NOT_IN_WINDOW

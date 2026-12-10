@@ -377,6 +377,19 @@ def test_coverage_counts_a_release_once_a_supported_claim_names_it(tmp_path):
     assert "### Uncovered Releases\n- a/one v2\n" in res.report_md
 
 
+def test_claim_naming_a_release_by_title_is_stored_under_its_tag(tmp_path):
+    titled = release("1.2.25", "2026-01-06T00:00:00", body="Added streaming.", name="lg==1.2.25")
+    script = {
+        ("a/one", "researcher", 1): submit(
+            claim("Streams.", "Added streaming.", titled, release_tag="lg==1.2.25")
+        ),
+        ("a/one", "critic", 1): ruling(),
+    }
+    res, _ = run(tmp_path, script, {"a/one": [titled]})
+    assert [(c.status, c.release_tag) for c in res.claims] == [("supported", "1.2.25")]
+    assert res.uncovered == [] and "### 1.2.25\n- Streams." in res.report_md
+
+
 def test_top_level_step_limit_writes_no_report(tmp_path, monkeypatch):
     monkeypatch.setattr("research_agent.run.RUN_RECURSION_LIMIT", 1)
     with pytest.raises(GraphRecursionError):

@@ -31,6 +31,8 @@ class Release:
     body: str
     draft: bool
     prerelease: bool
+    # default so recordings made before ticket 14 still load
+    name: str = ""
 
 
 @dataclass

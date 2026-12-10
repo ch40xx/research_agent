@@ -56,7 +56,9 @@ class FakeLLM:
         return item
 
 
-def release(tag: str, published: str, *, draft=False, prerelease=False, body="") -> Release:
+def release(
+    tag: str, published: str, *, draft=False, prerelease=False, body="", name=""
+) -> Release:
     return Release(
         tag=tag,
         url=f"https://github.com/x/y/releases/tag/{tag}",
@@ -64,6 +66,7 @@ def release(tag: str, published: str, *, draft=False, prerelease=False, body="")
         body=body,
         draft=draft,
         prerelease=prerelease,
+        name=name,
     )
 
 

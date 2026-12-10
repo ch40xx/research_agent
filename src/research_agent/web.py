@@ -171,6 +171,7 @@ class GitHubWeb:
                             body=raw["body"] or "",
                             draft=raw["draft"],
                             prerelease=raw["prerelease"],
+                            name=raw.get("name") or "",
                         )
                     )
                 next_url = next_link(resp.headers.get("link"))

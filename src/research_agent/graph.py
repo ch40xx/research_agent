@@ -30,7 +30,7 @@ from research_agent.claims import (
     Failure,
     UsageRecord,
 )
-from research_agent.guard import guard_reason, in_seed_repo
+from research_agent.guard import guard_reason, in_seed_repo, match_release
 from research_agent.ports import LLM, Release, Web
 from research_agent.watch import Budget, Share, split_budget
 
@@ -216,7 +216,9 @@ def build_branch_graph(llm: LLM, web: Web, revisions: int = MAX_REVISIONS):
                 discovery,
             )
             if reason is None:
-                records.append(r)
+                # a Claim that named its Release by title is stored under the real tag
+                matched = None if discovery else match_release(r.release_tag, state["releases"])
+                records.append(replace(r, release_tag=matched.tag) if matched else r)
             else:
                 rejected += 1
                 records.append(_reject(r, "guard", reason, "unsupported"))
