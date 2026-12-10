@@ -53,7 +53,28 @@ Branches run in parallel in the graph, but model calls queue in the client behin
 - `make eval` runs the Critic eval on the holdout split of `evals/labelled.jsonl` with `EVAL_MODELS` (`qwen3.5:9b`, `gemma4:12b`, `openrouter:meta/muse-ember-1.1:free`).
 - Every eval writes a results file to `evals/results/`. Without a passed audit (`audit_result.json`) the file has `headline: null` and says why.
 
-No results yet: the labelled set isn't built. Any number on this page will come from a file in `evals/results/`.
+#### Results (baseline, 2026-12-10)
+
+From `evals/results/critic-holdout-20261210T143358Z.json`: the 107-row holdout (78 not supported, 29 supported) of a 158-row labelled set. The set is 108 real Researcher drafts from 4 backfilled weeks plus 50 deliberately broken copies (wrong version, swapped feature, overstated scope), labelled blind by a separate model.
+
+| Critic model | False accept | False reject | Parse failures |
+|---|---|---|---|
+| `qwen3.5:9b` (local, the run default) | 43 / 78 (55%) | 0 / 29 (0%) | 0 |
+| `gemma4:12b` (local) | 35 / 78 (45%) | 0 / 29 (0%) | 0 |
+| `meta/muse-ember-1.1:free` (OpenRouter) | 6 / 78 (8%) | 4 / 29 (14%) | 6 |
+
+- The local Critics pass about half of the Claims the labels call not supported. The labels count "partly supported" (the Claim adds a version, a reason or a scope word the Evidence doesn't state) as not supported.
+- The hosted model reasons before answering; 6 replies hit the 2048-token cap with no verdict and count as wrong in both rates.
+
+**Label check.** I audited the labels twice, blind, on 30 fresh rows each time: 22 of 30 agreement both times, against a bar of 27. Most disagreements were my own misses under the agreed rules, including broken Claims I passed; I reviewed each one and kept the model's label. Because the bar wasn't met, the results file publishes no headline number, by design (ADR-0005). Both audits and every disagreement are in `evals/`.
+
+**Release coverage.** From `evals/results/recall-agent-frameworks-20261210T143412Z.json`: 32 of 77 Releases (42%) got at least one supported Claim across the 4 weeks (44%, 26%, 71%, 50%). `langchain-ai/langchain` ships many package Releases a week, and most of its Releases go uncovered in the Reports.
+
+### Known limits
+
+- The Researcher sometimes invents or shortens a release tag (`v1.8.2` for `v0.25.0`). The guard rejects those Claims, and the revision message doesn't list the valid tags, so whole branches can drop.
+- Backfilled runs search today's web, so Discovery returns the same Claims for every past week.
+- Discovery can write about a Seed project when the source is a third-party blog; only Seed-repo URLs are filtered.
 
 ### Local Ollama
 

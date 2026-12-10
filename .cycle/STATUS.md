@@ -20,4 +20,4 @@
 ## breaking now
 - none
 ## needs you
-- fill human_label in evals/audit.jsonl (second, fresh audit), then labels agree + make eval
+- merge the PR
