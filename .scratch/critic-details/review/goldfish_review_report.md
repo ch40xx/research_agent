@@ -1,4 +1,4 @@
-Status: resolved (round 1 auto accept: all PROPOSE FIX applied; Issue 6 contested; Issue 18 and the `;` part of 19 declined. Round 2 auto accept: all R2 fixes applied; section order and inline `shortcut:` declined)
+Status: resolved (round 1 auto accept: all PROPOSE FIX applied; Issue 6 contested; Issue 18 and the `;` part of 19 declined. Round 2 auto accept: all R2 fixes applied; section order and inline `shortcut:` declined. Round 3 auto accept: all R3 fixes applied; R3-3 (bar vs label noise) escalated, bar unchanged at 2/29 pending the Watcher; R3-4 contested; section order and wall-clock line declined)
 
 # Goldfish Annotated Review Report
 
@@ -263,3 +263,77 @@ Facts checked: `guard.normalise()` (NFKC, lowercase, quotes, dashes, links, mark
     - one cost and latency line;
     - bb tests named by path;
     - line 156 says "its provider's default reasoning".
+
+---
+
+# Round 3
+
+Facts checked:
+- **Audits:** audit 1 had 8 disagreements, 0 on rows the model labelled supported. Audit 2 had 8, 4 of them on rows the model labelled supported. The Watcher reviewed all 16 and kept the model's label (README Label check; commit `cf739cc`).
+- **Input size:** across all 158 labelled rows, Evidence is at most 511 characters (95th percentile 244) and Claims at most 193.
+- **Error strings:** `critic reply did not validate` and `<ExceptionName>: <message>` are in `agents.judge` today.
+
+### [R3-1] [`structural`] Major: lazy continuation
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Proposed Edit:*** a blank line before lines 82, 135 and 182.
+
+### [R3-2] [`design`, `style`] Major: other models can block or sink the gate
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Proposed Edit:*** the gate's holdout runs `--models qwen3.5:9b --record <scratch dir>` only. gemma4:12b and the hosted model run afterwards, for the README only, and can't affect the gate. The miss rule becomes: "a qwen3.5:9b holdout run that stops on a model error at the same row on 2 consecutive reruns is a miss".
+
+### [R3-3] [`design`] Major: label noise against the 2/29 bar
+*   ***AI Suggestion:*** ESCALATE
+*   ***Justification:*** The class split is now known: 4 of the 16 disagreements were model-supported rows the Watcher first called not supported. The Watcher then reviewed them and judged the model right, so the audits give no count of wrong `supported` labels. Whether that review is enough to keep 2/29, or whether the false-reject bar should loosen (to 3/29, say), is the Watcher's call, and it has to be made now, before any run. The "human label wins" departure is valid and gets added either way.
+*   ***Proposed Edit:*** add the class split and the "human label wins" departure to Risks; the bar per the Watcher's answer.
+
+### [R3-4] [`design`] Major: context budget
+*   ***AI Suggestion:*** CONTEST
+*   ***Justification:*** Measured: Evidence ≤ 511 characters and Claim ≤ 193 across the labelled set; the summary check's Evidence is three Claims. Input is a few hundred tokens against roughly 2048 available. The client already warns at `input_tokens >= context`.
+*   ***Proposed Edit:*** cite these sizes in the Context bullet, so it is checkable.
+
+### [R3-5] [`design`] Major: the project as a Detail causes false rejects
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Proposed Edit:*** prompt rule: "The project the Claim is about is not a Detail on its own; the Evidence often doesn't name it." Story 4 covers a feature or version attached to something other than what the Evidence attaches it to. A Risks entry covers identity Details. The dev review reads false rejects as well as false accepts.
+
+### [R3-6] [`design`] Major: the checkpoint reuses stale outcomes after a tokeniser fix
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Proposed Edit:*** `prompt_sha256()` also hashes the source of the `claims` module (`inspect.getsource`), so any change to the Verdict rule or tokeniser re-scores. Add a test.
+
+### [R3-7] [`style`] Major: "every version or number" overclaims
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Proposed Edit:*** "every version or number written in digits" at lines 17, 29 and 151.
+
+### [R3-8] [`style`] Major: the bar is described as relative
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Proposed Edit:*** "The bar is an absolute threshold for qwen3.5:9b, set from the baseline Critic's counts on the same labels. It reads the per-model counts, not the headline."
+
+### [R3-9] [`style`] Major: unsourced numbers
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Proposed Edit:*** cite `evals/audit_result.json` and `evals/audit-1_result.json` (22/30), `evals/labelled.jsonl` (the composition), and "same results file" for 6/78, 4/29 and 35/78.
+
+### [R3-N] Nits
+*   ***AI Suggestion:*** PROPOSE FIX for all except:
+    - section order: DECLINE, as in round 2.
+    - wall-clock line: DECLINE. It is the operator's cost note.
+*   ***Proposed Edit:***
+    - `detail` gets `min_length=1` after stripping;
+    - unit cases for `3.10+`, `50%`, `2x`, `3,4`;
+    - "tokeniser bug" = behaviour that contradicts the clean-up rules as written;
+    - the miss branch is merged to `main` by PR, and the spec status becomes `rejected (gate miss)`;
+    - the pre-check deferral reason: "two changes in one gate, and format mismatches (`v2` vs `2.0`) risk false rejects";
+    - Amendments become an H3;
+    - "Implementation Decisions > Graph > Critic";
+    - align the Alternatives wording with the ADR;
+    - consistent bullet punctuation;
+    - story 7 points to story 9;
+    - "rejects 0 of the 29";
+    - "on this labelled set";
+    - de-duplicate the re-run and miss statements;
+    - the Context bullet becomes a Prompt limit;
+    - "(unchanged)" cites `agents.judge`;
+    - story 22: "one store schema";
+    - story 26: "limits overfitting to dev";
+    - "No dev number is compared to the bar";
+    - small precision fixes;
+    - amendment wording, including "ADR-0019 supersedes ADR-0003's 'the critic rules' sentence";
+    - line 153 gets "Accepted."

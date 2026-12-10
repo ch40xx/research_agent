@@ -56,3 +56,23 @@ Reviewers (direct dispatch, all completed): design 0B/5M/6N, structural 0B/1M/8N
   - wording: "only place a reply becomes a Verdict" vs the error path; rule order (first match wins); "coverage check" named several ways; placeholder styles; the Alternatives lead-in is stale ("added in review"); FA/FR undefined; "roughly half", "good Claims", "smoke signal"; frequency words ("rarely", "often"); stories 13, 17, 18, 19 wording; line 9 cites ADR-0003/0004 for the guard (ADR-0012); audits "each" 22/30; pin exact values in Run seam cases; line 156 provider wording;
   - substance: spelled-out numbers aren't covered; `not checked:` in the revision turn may cut a correct number (fail-closed); the miss step doesn't say which branch docs reach `main`; no give-up rule after dev; token arithmetic; cost and latency;
   - structure: Goals heading; section order; Ship gate not a heading; bb test naming; line 11's forward reference; `shortcut:` inline in a spec.
+
+---
+
+# Round 3
+
+Reviewers (all completed): design 0B/5M/5N, structural 0B/1M/6N, style 0B/4M/14N. None re-raises a settled finding. Round not clean.
+
+- **structural-3-1 (Major):** lazy continuation at lines 82, 135 and 182 folds a normative paragraph into the previous nested bullet (step 5's "stay as they are" renders as a committed item).
+- **design-3-1 / style-3-2 (Major):** the holdout runs 3 models, but the bar reads qwen only. A hosted cap error or a repeated failure can block or sink a qwen pass; "keeps failing" has no count; the cap rule (line 107) and the miss rule (line 122) overlap.
+- **design-3-2 (Major):** label noise is not measured against the 2/29 bar; it should be split by class and the bar revised if 2 or more supported labels are expected to be wrong. Also an unstated departure from watch-v1's "human label wins".
+- **design-3-3 (Major):** the context-budget claim is unsupported; an input over about 2048 tokens could overflow the context before `max_tokens`.
+- **design-3-4 (Major):** "who changed what" plus "implied is not stated": release-note Evidence rarely names its project, so a correct Claim naming the project gets a not-stated Detail. That is a false reject.
+- **design-3-5 (Major):** the checkpoint hash excludes the Verdict rule, so a tokeniser fix between dev runs reuses stale outcomes.
+- **style-3-1 (Major):** "every version or number" claims more than the digit-only check does (lines 17, 29, 151).
+- **style-3-3 (Major):** "compares two Critics on the same labels" misdescribes an absolute threshold.
+- **style-3-4 (Major):** numbers without a source (22/30, the 46/16/16 split, 6/78, 4/29, 35/78).
+- Nits:
+  - design: an empty Detail passes; tokeniser forms (`3.10+`, `50%`, `2x`, `3,4`) and what counts as a tokeniser bug; the holdout has no `--record`; the miss branch is never merged and the spec status isn't updated; the pre-check deferral reason is weak.
+  - structural: section order, amendments mixed into Interfaces, cross-reference paths, alternatives worded differently from the ADR, bullet punctuation.
+  - style: story 7 vs case 4; wording on lines 9 and 13; duplicates; the context caveat's placement; the wall-clock line; "(unchanged)" error strings; story 22's MCP reason; story 26's reason; line 118; small precision fixes; amendment wording (Critic splits, the rule also reads the Claim, ADR-0003 line 3); line 153 has no mitigation.
