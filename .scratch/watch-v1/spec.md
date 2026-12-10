@@ -71,7 +71,7 @@ I describe a Watch in a TOML file: the Topic, its Seeds, the time window and a b
 
 **Ports.** Every network call (LLM, GitHub, search, page fetch) goes through one of two ports. That makes them the test boundary and the record/replay boundary.
 
-- *LLM port:* the client copied from Project 1 (`triage_agent`, ADR-0007), extended to a per-role model, base URL and key (Researcher, Critic), plus tool calling. It logs model, input/output tokens, latency and estimated cost per call. The local default is `qwen3.5:9b` with reasoning off for both roles (ADR-0011).
+- *LLM port:* the client copied from Project 1 (`triage_agent`, ADR-0007), extended to a per-role model, base URL and key (Researcher, Critic), plus tool calling. It logs model, input/output tokens, latency and estimated cost per call. The local default is `qwen3.5:9b` with reasoning off for both roles (ADR-0011). Reasoning is turned off only for local Ollama models; a hosted `provider:name` model runs with its provider's default, because some (D10) reject a request that disables it (user, 2026-12-10, ticket 15).
 - *Web port:* three operations.
   - **Releases:** the Releases for a Seed in a window, from the GitHub Releases API with an optional token. The token is sent only to the GitHub API.
   - **Fetch:** a page's text. Only http(s) URLs on public hosts are fetched, and the text is cut to a fixed limit (`FETCH_MAX_CHARS`). The `[... truncated ...]` marker is appended after the cut and doesn't count toward the limit.
