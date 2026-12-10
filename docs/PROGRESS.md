@@ -1,7 +1,7 @@
 # Progress
 
 ## Current milestone
-Ticket 17 (revision turn lists valid release tags) green on `cycle/guard-valid-tags`: build `b0722f7`, bb `75a3f81` (8 bb tests, 537 unit), 0 fix rounds. Two-axis review: no blocking findings. PR open, waiting for the user to merge. Watch v1 merged to main (PR #1, `df3bbdf`).
+Ticket 17 (revision turn lists valid release tags) merged to main (PR #2, `4fc5ff4`): build `b0722f7`, bb `75a3f81` (8 bb tests, 537 unit), 0 fix rounds. Next: /harvest, then the candidate tickets below (need the user's OK).
 
 ## Milestones
 <!-- Filled in during kickoff from docs/ROADMAP.md -->
