@@ -2,6 +2,7 @@
 
 import json
 from collections import Counter
+from collections.abc import Sequence
 from typing import Any
 
 from research_agent.claims import (
@@ -12,7 +13,7 @@ from research_agent.claims import (
     UsageRecord,
     Verdict,
 )
-from research_agent.guard import url_key
+from research_agent.guard import TAG_NOT_IN_WINDOW, url_key
 from research_agent.ports import LLM, ChatResult, Release, Web, WebError
 from research_agent.watch import Share
 
@@ -124,8 +125,11 @@ def discovery_messages(topic: str, seeds: list[str]) -> list[dict]:
     ]
 
 
-def revision_turn(rejected: list[ClaimRecord]) -> dict:
-    """The user turn of a revision round: each rejected Claim by id, who rejected it, and why."""
+def revision_turn(rejected: list[ClaimRecord], releases: Sequence[Release] = ()) -> dict:
+    """The user turn of a revision round: each rejected Claim by id, who rejected it, and why.
+
+    After a tag rejection it also lists the branch's real tags; the bare reason made it guess.
+    """
     items = [
         {
             "id": r.id,
@@ -138,11 +142,17 @@ def revision_turn(rejected: list[ClaimRecord]) -> dict:
         }
         for r in rejected
     ]
+    content = (
+        "These Claims were rejected. Call submit_claims with each one you can fix, "
+        "revised, keeping its id. Leave out any you cannot fix: it is withdrawn.\n"
+        + json.dumps(items)
+    )
+    if releases and any(r.last_reason == TAG_NOT_IN_WINDOW for r in rejected):
+        tags = "\n".join(f"- {rel.tag} ({rel.name})" for rel in releases)
+        content += f"\nrelease_tag must be exactly one of these tags (title in brackets):\n{tags}"
     return {
         "role": "user",
-        "content": "These Claims were rejected. Call submit_claims with each one you can fix, "
-        "revised, keeping its id. Leave out any you cannot fix: it is withdrawn.\n"
-        + json.dumps(items),
+        "content": content,
     }
 
 
