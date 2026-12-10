@@ -37,3 +37,22 @@ Reviewers (direct dispatch, all completed): egm-design (feature-spec-standard), 
 - **style-1-6 (Major):** the spec contradicts the glossary and watch-v1 Interfaces without saying so; "Critic" is used in two senses; the Verdict-rule function, its module and the type names are not pinned.
 - **style-1-7 (Major):** story 14 ("a hostile Claim can't steer its own check") overclaims.
 - 14 Nits: "about half" vs 55%; "keep their shape" is vague; one rule has three names; parse-failure terms are mixed; filler and figures of speech; persona and term inconsistencies with watch-v1; placeholder capitalisation; the checkpoint wording reverses cause and effect; terse fixture note; an unnamed ticket; a duplicated "Unchanged" list; an unlinked lesson; a hedge in line 104.
+
+---
+
+# Round 2
+
+Reviewers (direct dispatch, all completed): design 0B/5M/6N, structural 0B/1M/8N, style 0B/3M/12N. None re-raises a settled finding (Issue 6 contested; Issue 18 and `;` escaping declined). Round not clean.
+
+- **design-2-1 (Major):** the token check does no normalisation (backticks, `v1.8.2` vs `1.8.2`, `1,000`, `'s`, brackets), so formatting differences give false rejects, and the frozen rule can't be tuned in dev. Substring matching makes `3` covered by `0.3.1`.
+- **design-2-2 / style-2-1 (Major):** line 126 is wrong. In the eval, a cut-off reply is a `PARSE_FAILURE` (wrong in both rates); a timeout stops the eval. With pinned sampling, a row that times out may never finish, and there's no rule for that.
+- **design-2-3 (Major):** label noise (both audits 22/30) is not in Risks; the spec departs from watch-v1 line 164 (relabel when an audit fails) without saying so.
+- **design-2-4 (Major):** before the gate, the committed eval fixture holds old replies; eval-seam tests have no source of new-shape replies.
+- **design-2-5 (Major):** story 4 (wrong Release) can't be detected: the Release is in `release_tag`, not the text the Critic sees.
+- **structural-2-1 (Major):** the glossary amendment uses the undefined term "Verdict rule" and contradicts the Label entry ("ground-truth Verdict … given by the labeller").
+- **style-2-2 (Major):** the shortcut's upgrade trigger (dev or holdout misses show omitted reasons) can't be observed: per-row replies aren't kept.
+- **style-2-3 (Major):** story 9 promises more than the digit-only coverage check does.
+- Nits:
+  - wording: "only place a reply becomes a Verdict" vs the error path; rule order (first match wins); "coverage check" named several ways; placeholder styles; the Alternatives lead-in is stale ("added in review"); FA/FR undefined; "roughly half", "good Claims", "smoke signal"; frequency words ("rarely", "often"); stories 13, 17, 18, 19 wording; line 9 cites ADR-0003/0004 for the guard (ADR-0012); audits "each" 22/30; pin exact values in Run seam cases; line 156 provider wording;
+  - substance: spelled-out numbers aren't covered; `not checked:` in the revision turn may cut a correct number (fail-closed); the miss step doesn't say which branch docs reach `main`; no give-up rule after dev; token arithmetic; cost and latency;
+  - structure: Goals heading; section order; Ship gate not a heading; bb test naming; line 11's forward reference; `shortcut:` inline in a spec.

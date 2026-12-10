@@ -1,4 +1,4 @@
-Status: resolved (auto accept 2026-12-10: all PROPOSE FIX applied; Issue 6 contested, Issues 18 and the `;` part of 19 declined)
+Status: resolved (round 1 auto accept: all PROPOSE FIX applied; Issue 6 contested; Issue 18 and the `;` part of 19 declined. Round 2 auto accept: all R2 fixes applied; section order and inline `shortcut:` declined)
 
 # Goldfish Annotated Review Report
 
@@ -188,3 +188,78 @@ Facts checked for this resolution:
 *   **Affected Scope:** remaining nits (`;` ambiguity, eval models unnamed, a resumed run counting as one, "Unchanged" duplicated, "the ticket", lesson link, line 104 hedge, persona names)
 *   ***AI Suggestion:*** PROPOSE FIX for the cheap ones; DECLINE `;` escaping (the reason is for humans and the revision turn, never parsed).
 *   ***Proposed Edit:*** name the three eval models; "a run that stops on the cap and resumes is the same single run"; keep the Unchanged list only under Out of Scope; drop the "lesson" reference and say the mechanism; drop the hedge in line 104.
+
+---
+
+# Round 2
+
+Facts checked: `guard.normalise()` (NFKC, lowercase, quotes, dashes, links, markdown symbols, whitespace) exists at `guard.py:19`. Only `tests/test_evals.py` (`EVAL_TAPE`, the test near line 273) replays the committed eval fixture; bb 13 records its own tapes in a temp dir. The eval checkpoint (`evals/results/critic-<split>.checkpoint.jsonl`, `cli.py:142`) keeps each row's Verdict value only; `eval critic --record DIR` keeps every raw reply. Both audits scored 22/30 (`evals/audit_result.json`, `evals/audit-1_result.json`). The user resolved audit disagreements to model labels (PROGRESS, commit cf739cc).
+
+### [R2-1] [`design`] Major: token check without normalisation
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Proposed Edit:***
+    - Tokens are taken from `normalise()`d text (Claim and each Detail).
+    - Strip set: `` .,;:()[]"'`!? ``. A trailing `'s` and a leading `v` are removed, and `,` inside digits is dropped (`1,000` → `1000`).
+    - A Claim token is covered if it equals a token of some Detail (whole-token match, not substring).
+    - Unit cases for each form.
+    - A tokeniser bug found in a dev run may be fixed before the next dev run (it counts toward the 3); the Verdict logic stays frozen.
+
+### [R2-2] [`design`, `style`] Major: line 126 wrong; a timeout stalls the gate
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Proposed Edit:***
+    - Risks: in the eval, a cut-off reply is a parse failure (wrong in both rates, so it can cost false accepts too), and a timeout stops the run.
+    - Pre-register: a holdout run that can't finish because the same row keeps failing counts as a miss.
+
+### [R2-3] [`design`] Major: label noise and the watch-v1 departure
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Proposed Edit:*** Risks entry:
+    - labels may be wrong on both sides (each audit 22/30);
+    - this spec departs from watch-v1's "relabel" step: the Watcher resolved the audit disagreements to the model's labels;
+    - a miss caused by a wrong label is still a miss.
+
+### [R2-4] [`design`] Major: eval fixture before the gate
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Proposed Edit:*** The `test_evals.py` test that replays the committed eval fixture is expected-fail alongside the thin-fixture tests, and both expected-fails are removed in the pass step. Eval-seam tests record their own replies in a temp dir (as bb 13 does).
+
+### [R2-5] [`design`] Major: story 4 overpromises
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Proposed Edit:*** Story 4 covers Claims whose text names the wrong project, feature or version. Filing under the wrong `release_tag` goes to Out of Scope (the Critic doesn't see the tag).
+
+### [R2-6] [`structural`] Major: glossary amendment inconsistent
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Proposed Edit:*** The amendment list adds:
+    - a **Verdict rule** term: "The fixed rule in code that turns the Critic's marks on one Claim into a Verdict".
+    - **Verdict:** "The ruling on one Claim: supported, partly supported or unsupported. The Verdict rule gives it from the Critic's marks; a failed Critic call gives unsupported".
+    - **Label:** "The ground-truth value (supported, partly supported or unsupported) for one Claim in the eval set, given by the blind labeller or by the Watcher".
+
+### [R2-7] [`style`] Major: shortcut trigger unobservable
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Proposed Edit:*** Dev runs add `--record <scratch dir>`. The Watcher reads the recorded replies of the dev false accepts; an omitted reason or scope word there is the trigger. Line 11 becomes "the baseline run kept no per-row replies".
+
+### [R2-8] [`style`] Major: story 9 overpromises
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Proposed Edit:*** "…so that the Critic can't pass a Claim by leaving a version or number out of its split."
+
+### [R2-N] Nits
+*   ***AI Suggestion:*** PROPOSE FIX for all except:
+    - section order (structural n3): DECLINE. Interfaces before decisions reads fine; watch-v1's order isn't a rule.
+    - `shortcut:` inline (style/structural): DECLINE. It's the project's own convention (CLAUDE.md).
+*   ***Proposed Edit:***
+    - Ship gate becomes an H3;
+    - one name, "**Coverage check**", defined in Interfaces;
+    - `<d>`/`<t>` placeholders;
+    - "first match wins";
+    - "a validated reply";
+    - drop "FA"/"FR", "roughly half", "smoke signal", "far", "rarely", "often";
+    - fix stories 13, 17, 18, 19;
+    - line 9 cites ADR-0012 for the guard;
+    - "each scored 22/30";
+    - pin exact Verdict values in the Run seam;
+    - spelled-out numbers named in the shortcut;
+    - `not checked:` fail-closed in Risks;
+    - the miss step brings the spec, ADR-0019 and the glossary's Detail entry to `main`;
+    - the holdout always runs, even after bad dev runs;
+    - token arithmetic: about 2048 tokens left for input, and the eval uses the same context;
+    - one cost and latency line;
+    - bb tests named by path;
+    - line 156 says "its provider's default reasoning".
