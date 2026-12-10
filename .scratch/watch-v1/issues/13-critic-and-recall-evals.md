@@ -13,7 +13,7 @@ Spec: Evals; Interfaces > Evals, Record/replay files. Stories 41–44. ADR-0004,
 
 - [ ] `eval critic` works as in Interfaces > Evals.
   - Models are built through `client_for_model`.
-  - Default models: `qwen3.5:9b`, `gemma4:12b`, and one hosted non-Claude model chosen by the Watcher (`EVAL_MODELS` in the Makefile).
+  - Default models: `qwen3.5:9b`, `gemma4:12b`, and `openrouter:meta/muse-ember-1.1:free` (D10; `EVAL_MODELS` in the Makefile).
 - [ ] False-accept rate first, false-reject rate second, each as `{k, n, rate}`.
   - A Critic parse failure counts as wrong in both: a false accept on a not-supported row, a false reject on a supported row.
   - Parse failures are also reported as `parse_failures`.
@@ -37,7 +37,7 @@ Spec: Evals; Interfaces > Evals, Record/replay files. Stories 41–44. ADR-0004,
 - [ ] Direct tests for the metric maths, including parse failures.
 - [ ] README numbers come only from these results files.
 
-**Watcher step (outside the checklist):** choose the hosted model and set its key. Then run `make record-eval-fixture` and commit the fixture.
+**Watcher step (outside the checklist):** set `OPENROUTER_BASE_URL` and `OPENROUTER_API_KEY` in `.env`. Free model: expect per-minute and per-day caps, so resume with `run_rows`. Then run `make record-eval-fixture` and commit the fixture.
 
 ## Contract
 - CLI:

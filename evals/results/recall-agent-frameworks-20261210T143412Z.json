@@ -1,0 +1,43 @@
+{
+  "kind": "recall",
+  "timestamp": "20261210T143412Z",
+  "watch": "agent-frameworks",
+  "runs": [
+    {
+      "end_date": "2026-11-18",
+      "covered": 11,
+      "total": 25,
+      "rate": 0.44
+    },
+    {
+      "end_date": "2026-11-25",
+      "covered": 7,
+      "total": 27,
+      "rate": 0.25925925925925924
+    },
+    {
+      "end_date": "2026-12-02",
+      "covered": 5,
+      "total": 7,
+      "rate": 0.7142857142857143
+    },
+    {
+      "end_date": "2026-12-09",
+      "covered": 9,
+      "total": 18,
+      "rate": 0.5
+    }
+  ],
+  "pooled": {
+    "k": 32,
+    "n": 77,
+    "rate": 0.4155844155844156
+  },
+  "git": {
+    "commit": "cf739cc5b7ab47c1c707190cf50c6d8368bc8043",
+    "dirty": true,
+    "dirty_files": [
+      "evals/results/"
+    ]
+  }
+}

@@ -27,6 +27,7 @@ Every bullet is a Claim the Critic ruled supported. Spec: Graph (Researcher, Gua
   - code assigns `<branch>-<n>` IDs;
   - its prompt says not to state version numbers;
   - a reply with no tool call gets one reminder, and a second one ends drafting;
+  - malformed tool-call JSON counts as a reply with no tool call (user, 2026-12-09); `chat()` must not raise `JSONDecodeError` out of the port;
   - the node catches its own model error and ends the branch with a failure record, keeping the Claims already supported.
 - [ ] Guard:
   - `normalise` and `evidence_found` exactly as in Interfaces > Guard matching. Start from Project 1's `_norm` and `quoted_in` in `/home/ch40xx/Projects/triage_agent/src/triage_agent/text.py`.
@@ -67,3 +68,8 @@ This is the measurement ADR-0012's fuzzy-matching option waits on.
   - Report layout.
 - Pure functions: `normalise`, `evidence_found`.
 - Log line per branch: `guard_rejected=<k> of <n>`.
+- Module paths (pinned after the 02b black-box tests):
+  - `research_agent.guard`: `normalise(text)`, `evidence_found(evidence, text)`;
+  - `research_agent.claims`: `SubmitClaims`, `Verdict`, `ClaimRecord`, `Failure`;
+  - `research_agent.graph`: `build_graph(llm)`, `build_branch_graph(llm)`, `recursion_limit_for(steps)`;
+  - guard log on logger `research_agent.guard.<branch>`.

@@ -57,3 +57,8 @@ Spec: Watch, Ports, Report; Interfaces > Names and paths, Watch file, Window, Po
   - An invalid Watch file exits non-zero with a message naming the field.
 - Interfaces: Names and paths, Watch file, Window, Ports, Run entry point, Report layout (in the zero-Claim form above).
 - Pure function: `in_window`.
+- Module paths (pinned after the 02a black-box tests):
+  - `research_agent.watch`: `Watch`, `load_watch`, `window(end_date, window_days)`, `in_window`, `default_end_date`;
+  - `research_agent.run`: `run_watch(watch, *, llm, web, reports_dir, end_date=None)`;
+  - `research_agent.ports`: the port types;
+  - `research_agent.web`: `GitHubWeb(token=None, *, transport=None, sleep=time.sleep)`.

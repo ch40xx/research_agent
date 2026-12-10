@@ -67,14 +67,14 @@ I describe a Watch in a TOML file: the Topic, its Seeds, the time window and a b
 
 **Watch.** A TOML file validated into a pydantic model (stdlib `tomllib`, no new dependency). Fields: Watch name, Topic, a list of Seeds (GitHub owner/repo for v1), window length in days (default 7), and a budget block. The core holds no Topic-specific code (ADR-0001). The first Watch tracks the agent-framework ecosystem with six Seeds: `langchain-ai/langgraph`, `langchain-ai/langchain`, `openai/openai-agents-python`, `modelcontextprotocol/python-sdk`, `pydantic/pydantic-ai`, `crewAIInc/crewAI`. The window covers the N days ending on the window end date, in UTC. A Release counts if its publish time is after the window start and at or before the window end. Drafts and pre-releases don't count. Exact boundaries: see Interfaces > Window. Backfilling a past week reproduces its Releases, but links, search and Discovery see today's web.
 
-**Budget.** Per-run defaults: 10 searches, 30 page fetches and a Researcher token cap (its default is set from the first thin run). Each Claim also gets at most 2 revisions. Discovery's share defaults to 3 searches and 8 fetches. The rest is split evenly, rounded down, across the Seeds that have Releases in the window, and leftover units go one each to Seeds in Watch-file order. A Seed with no Releases in the window gets no branch, and its section says so. The token cap counts Researcher tokens only and is split evenly across all branches, Discovery included. Critic and Highlights calls are bounded instead by the number of Claims (at most 3 checks each) plus three calls after the merge. Fetching Releases is plain code and doesn't count against the budget. Every external call has a timeout. When a branch hits any share, it stops gathering. Its drafted Claims still get their Critic checks and their revisions (at most 2 each), but those revisions can't fetch or search. These limits are the graph's stop conditions. v1 is sized for about six Seeds on one 16 GB GPU (ADR-0008, ADR-0011, ADR-0013).
+**Budget.** Per-run defaults: 10 searches, 30 page fetches and a Researcher token cap (its default is set from the first thin run). Each Claim also gets at most 2 revisions. Discovery's share defaults to 3 searches and 8 fetches. The rest is split evenly, rounded down, across the Seeds that have Releases in the window, and leftover units go one each to Seeds in Watch-file order. A Seed with no Releases in the window gets no branch, and its section says so. The token cap counts Researcher tokens only and is split evenly across all branches, Discovery included. Critic and Highlights calls are bounded instead by the number of Claims (at most 3 checks each) plus three calls after the merge. Fetching Releases is plain code and doesn't count against the budget. Every external call has a timeout. When a branch hits any share, it stops gathering. Its drafted Claims still get their Critic checks and their revisions (at most 2 each), but those revisions can't fetch or search. A Budget hit is recorded when a fetch or search is refused, not when a share is merely used up. These limits are the graph's stop conditions. v1 is sized for about six Seeds on one 16 GB GPU (ADR-0008, ADR-0011, ADR-0013).
 
 **Ports.** Every network call (LLM, GitHub, search, page fetch) goes through one of two ports. That makes them the test boundary and the record/replay boundary.
 
-- *LLM port:* the client copied from Project 1 (`triage_agent`, ADR-0007), extended to a per-role model, base URL and key (Researcher, Critic), plus tool calling. It logs model, input/output tokens, latency and estimated cost per call. The local default is `qwen3.5:9b` with reasoning off for both roles (ADR-0011).
+- *LLM port:* the client copied from Project 1 (`triage_agent`, ADR-0007), extended to a per-role model, base URL and key (Researcher, Critic), plus tool calling. It logs model, input/output tokens, latency and estimated cost per call. The local default is `qwen3.5:9b` with reasoning off for both roles (ADR-0011). Reasoning is turned off only for local Ollama models; a hosted `provider:name` model runs with its provider's default, because some (D10) reject a request that disables it (user, 2026-12-10, ticket 15).
 - *Web port:* three operations.
   - **Releases:** the Releases for a Seed in a window, from the GitHub Releases API with an optional token. The token is sent only to the GitHub API.
-  - **Fetch:** a page's text. Only http(s) URLs on public hosts are fetched, and the text is cut to a fixed limit.
+  - **Fetch:** a page's text. Only http(s) URLs on public hosts are fetched, and the text is cut to a fixed limit (`FETCH_MAX_CHARS`). The `[... truncated ...]` marker is appended after the cut and doesn't count toward the limit.
   - **Search:** returns URLs only. It uses Tavily, a search API built for agents, called with direct HTTPS requests through `httpx`, not the Tavily SDK (ADR-0002).
 
   Fetch and search count against the budget.
@@ -95,7 +95,7 @@ The replayer serves recorded responses back. It raises an error naming any key i
 - **Guard:** deterministic code checks each Claim's Evidence against the exact text the Researcher was shown for that Source URL. That text is either the fetched page or, for a Release, the notes of the Release the Claim names.
   - A Release-sourced Claim's Source URL is the Release's GitHub page, and that page counts as shown. For a Claim sourced from a linked page, the guard checks only that the named tag is one of this Seed's Releases in the window, not that the Claim is about it, so its coverage credit rests on the Researcher's tag.
   - Matching normalises whitespace, quote and dash characters, and markdown symbols.
-  - A Claim is rejected without a Critic call if its Source URL wasn't fetched or shown in this branch, if its Evidence isn't found, or if it names a tag outside this Seed's Releases in the window. The rejection is a guard check recorded as "unsupported", with one of the three guard reasons in Interfaces (ADR-0012).
+  - A Claim is rejected without a Critic call if its Source URL wasn't fetched or shown in this branch, if its Evidence isn't found, or if it names a tag outside this Seed's Releases in the window. A Release's GitHub title counts as its tag: a Claim that names a Release by its title passes this check and is stored under the Release's tag (user, 2026-12-10, ticket 14). The rejection is a guard check recorded as "unsupported", with one of the three guard reasons in Interfaces (ADR-0012).
 - **Critic:** gets one Claim and its Evidence, passed as delimited data rather than instructions. It returns a Verdict (supported / partly supported / unsupported) with a reason (ADR-0003).
   - Only "supported" is published. "Partly supported" counts as not supported everywhere: in revisions, Reports, evals and label agreement.
   - A Critic error, or output that can't be parsed, is recorded as "unsupported" with the error as its reason. In the Critic eval a parse failure is its own outcome instead (see Interfaces > Evals).
@@ -115,7 +115,7 @@ Merging the branches is plain code. There are four LLM call sites at run time:
 - Highlights selection, which decides importance;
 - the Highlights summary, which writes the two sentences.
 
-Selection returns three Claim IDs, and code copies their text from the run. Unless it returns three distinct IDs of supported Claims, the Report has no Highlights. Selection and the summary use the Researcher's model. The summary goes through the Critic with the three Highlighted Claims as its Evidence. The guard doesn't apply to the summary, because code supplied that text (ADR-0010).
+Selection returns three Claim IDs, and code copies their text from the run. Any supported Claim can be picked, Discovery's included. Unless it returns three distinct IDs of supported Claims, the Report has no Highlights. Selection and the summary use the Researcher's model. The summary goes through the Critic with the three Highlighted Claims as its Evidence. The guard doesn't apply to the summary, because code supplied that text (ADR-0010).
 
 **Report.** Rendered as markdown by plain code. Order:
 
@@ -155,7 +155,7 @@ There is no run tool and no write tool.
 - *Critic eval:* run on labelled (Claim, Evidence) pairs.
   - The headline is the false-accept rate: the share of Claims labelled not supported that the Critic ruled supported. The false-reject rate comes second.
   - Every rate is shown with its counts (k of n).
-  - It's reported for each model: `qwen3.5:9b`, `gemma4:12b` and one hosted non-Claude model.
+  - It's reported for each model: `qwen3.5:9b`, `gemma4:12b` and one hosted non-Claude model (D10: `openrouter:meta/muse-ember-1.1:free`).
 - *Recall:* release coverage. Each run computes it for its footer and stores it, and the recall eval collects it from stored runs.
 - *Labelled set:* one JSONL file, with one row per Claim. The row fields and the steps that fill them are in Interfaces > Labelled set.
   - The export command samples first-version Researcher drafts from the store.
@@ -249,7 +249,7 @@ class Release:
 - **Researcher.** Its tools are `submit_claims(claims)` from ticket 02b, and `fetch(url)` and `search(query)` from ticket 04.
   - Each submitted Claim is `{id, text, source_url, evidence, release_tag}`.
   - A new Claim has `id = null`. Code assigns `<branch>-<n>`, counting from 1 in submit order.
-  - In a revision round, the Researcher resubmits the Claims it was given, by `id`. An `id` it leaves out is withdrawn.
+  - In a revision round, the Researcher resubmits the Claims it was given, by `id`. An `id` it leaves out is withdrawn. A withdrawn Claim keeps the `last_reason` and `rejected_by` of the check that sent it back. A revision can't add Claims: a `null` or unknown `id` is ignored.
   - Discovery Claims have `release_tag = null`.
   - A reply with no tool call gets one reminder. A second one ends drafting for that branch.
 - **Critic.** Its reply schema is `{verdict: "supported" | "partly_supported" | "unsupported", reason: str}`. A model error, or a reply that doesn't validate, is stored as `unsupported` with the error as its reason.
@@ -289,7 +289,8 @@ def run_watch(watch: Watch, *, llm: LLM, web: Web, reports_dir: Path,
 #   failures: list[Failure(branch, kind, message)], budget_hits: list[BudgetHit(branch, limit)],
 #   uncovered: list[(seed, tag)], usage: list[UsageRecord(branch, role, model, input_tokens, output_tokens, est_cost_usd)]
 # ClaimRecord: id, branch, version, text, source_url, evidence, release_tag, status,
-#   last_reason, rejected_by ("guard" | "critic" | None), checks: list[Check(version, by, result, reason)]
+#   last_reason, rejected_by ("guard" | "critic" | None), checks: list[Check(version, by, result, reason)],
+#   earlier: list[Draft(version, text, source_url, evidence, release_tag)]  # superseded drafts, oldest first (ticket 07)
 ```
 - `run_watch` writes the Report file, and from ticket 07 the store.
 - An error kind is the exception's class name.
@@ -300,6 +301,8 @@ def run_watch(watch: Watch, *, llm: LLM, web: Web, reports_dir: Path,
 - a replay key is missing, which aborts the run and bypasses branch isolation;
 - the top-level graph hits its step limit;
 - the store write fails.
+
+When every Seed and Discovery failed, `run_watch` returns a `RunResult` with `report_md=None` and `report_path=None` (no exception); the CLI checks for that and exits non-zero.
 
 Otherwise a Report is written and the exit code is 0.
 
@@ -353,7 +356,7 @@ Releases could not be fetched (see Failed).
   - `<branch>|<role>|<turn>`, where the turn counts from 1 for each branch and role;
   - eval calls use `eval|<model>|<row id>`.
 - Web keys: `releases|<seed>|<since>`, `fetch|<url>` and `search|<query>`.
-- A missing key raises `ReplayMiss(key)`.
+- A missing key raises `ReplayMiss(key)`, a `BaseException` so branch isolation can't absorb it: the whole run stops, and the CLI prints the error and exits 1 (user sign-off 2026-12-10).
 
 **Labelled set.**
 - One JSONL row per Claim, with these fields:
@@ -370,9 +373,16 @@ Releases could not be fetched (see Failed).
   4. `research-agent labels audit FILE --out AUDIT` writes 15 supported and 15 not-supported rows, chosen with seed 0.
      - Each audit row has only `id`, `claim`, `evidence` and an empty `human_label`.
      - If a class has fewer than 15 rows, the command refuses and says so.
+     - It samples only rows with no `human_label`, so a repeat audit after a failed one draws 30 fresh rows the Watcher has not seen (user, 2026-12-10, ticket 16).
   5. The Watcher fills `human_label` in the audit file.
   6. `research-agent labels agree FILE AUDIT` copies the human labels into the set. It writes `audit_result.json` with `agreed`, `total`, `passed` (at least 27 of 30) and `disagreements`.
 - The how-to lives in `evals/README.md`.
+- Pinned by user sign-off (2026-12-10):
+  - label strings are exactly `supported`, `partly_supported`, `unsupported`;
+  - `split` refuses while any row has no label, and each of the three labels is its own stratum;
+  - `passed` also needs `total` == 30;
+  - `disagreements` is a list of row ids;
+  - `export` refuses an `--out` file that already exists.
 
 **Evals.**
 - `research-agent eval critic --set FILE --split dev|holdout --models M1,M2,M3 [--record DIR | --replay DIR]`.
@@ -388,6 +398,7 @@ Releases could not be fetched (see Failed).
 
 **MCP tools.** The server opens the store read-only (`mode=ro`).
 - `list_watches()` returns `[{name, topic, latest_end_date}]`.
+  - `topic` comes from `runs.topic`, which each run writes from its Watch. Rows stored before ticket 11 have NULL there; the newest non-null value wins (user, 2026-12-10).
 - `get_report(watch, end_date=None)` returns the Report's markdown: the latest when there's no date, otherwise the one for that date (`YYYY-MM-DD`).
 - `search_claims(text, watch=None)` returns `[{claim_id, text, evidence, source_url, release_tag, watch, end_date}]`.
   - It matches by case-insensitive substring.

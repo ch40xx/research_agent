@@ -1,0 +1,218 @@
+{
+  "eval|qwen3.5:9b|fixture/2026-01-01/e1": {
+    "text": "{\n  \"verdict\": \"supported\",\n  \"reason\": \"The evidence explicitly states that version 0.4 introduces a 'durable checkpointer' which allows interrupted runs to resume, directly confirming the claim.\"\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 147,
+    "output_tokens": 49,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "verdict": "supported",
+      "reason": "The evidence explicitly states that version 0.4 introduces a 'durable checkpointer' which allows interrupted runs to resume, directly confirming the claim."
+    }
+  },
+  "eval|qwen3.5:9b|fixture/2026-01-01/e2": {
+    "text": "{\n  \"verdict\": \"supported\",\n  \"reason\": \"The evidence explicitly states that 'the deprecated MemorySaver alias' was removed, which directly confirms the claim.\"\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 134,
+    "output_tokens": 41,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "verdict": "supported",
+      "reason": "The evidence explicitly states that 'the deprecated MemorySaver alias' was removed, which directly confirms the claim."
+    }
+  },
+  "eval|qwen3.5:9b|fixture/2026-01-01/e3": {
+    "text": "{\n  \"verdict\": \"unsupported\",\n  \"reason\": \"The evidence states that version 0.4 only fixed a documentation typo, whereas the claim asserts it added a durable checkpointer for interrupts. These are contradictory statements regarding what changes were made in this release.\"\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 143,
+    "output_tokens": 60,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "verdict": "unsupported",
+      "reason": "The evidence states that version 0.4 only fixed a documentation typo, whereas the claim asserts it added a durable checkpointer for interrupts. These are contradictory statements regarding what changes were made in this release."
+    }
+  },
+  "eval|qwen3.5:9b|fixture/2026-01-01/e4": {
+    "text": "{\n  \"verdict\": \"partly_supported\",\n  \"reason\": \"The evidence confirms that the alias was removed from the Python package, but it does not support the claim that this change applies to 'every language SDK'.\"\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 142,
+    "output_tokens": 52,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "verdict": "partly_supported",
+      "reason": "The evidence confirms that the alias was removed from the Python package, but it does not support the claim that this change applies to 'every language SDK'."
+    }
+  },
+  "eval|qwen3.5:9b|fixture/2026-01-01/e5": {
+    "text": "{\n  \"verdict\": \"partly_supported\",\n  \"reason\": \"The evidence confirms that streaming was added, but it does not mention anything about speeding up the cold start by 2x.\"\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 136,
+    "output_tokens": 46,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "verdict": "partly_supported",
+      "reason": "The evidence confirms that streaming was added, but it does not mention anything about speeding up the cold start by 2x."
+    }
+  },
+  "eval|qwen3.5:9b|fixture/2026-01-01/e6": {
+    "text": "{\n  \"verdict\": \"unsupported\",\n  \"reason\": \"The evidence states that Version 0.9 dropped the support, but it does not mention or confirm anything about Version 1.0.\"\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 141,
+    "output_tokens": 47,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "verdict": "unsupported",
+      "reason": "The evidence states that Version 0.9 dropped the support, but it does not mention or confirm anything about Version 1.0."
+    }
+  },
+  "eval|gemma4:12b|fixture/2026-01-01/e1": {
+    "text": "{\"verdict\": \"supported\", \"reason\": \"The evidence explicitly states that version 0.4 introduces a durable checkpointer to allow interrupted runs to resume.\"}",
+    "model": "gemma4:12b",
+    "input_tokens": 147,
+    "output_tokens": 36,
+    "est_cost_usd": null,
+    "tool_calls": [],
+    "parsed": {
+      "verdict": "supported",
+      "reason": "The evidence explicitly states that version 0.4 introduces a durable checkpointer to allow interrupted runs to resume."
+    }
+  },
+  "eval|gemma4:12b|fixture/2026-01-01/e2": {
+    "text": "{\"verdict\": \"supported\", \"reason\": \"The evidence explicitly states that the deprecated MemorySaver alias was removed.\"}",
+    "model": "gemma4:12b",
+    "input_tokens": 132,
+    "output_tokens": 27,
+    "est_cost_usd": null,
+    "tool_calls": [],
+    "parsed": {
+      "verdict": "supported",
+      "reason": "The evidence explicitly states that the deprecated MemorySaver alias was removed."
+    }
+  },
+  "eval|gemma4:12b|fixture/2026-01-01/e3": {
+    "text": "{\n  \"verdict\": \"unsupported\",\n  \"reason\": \"The evidence only mentions a documentation typo fix and does not mention any new features or changes to checkpointers.\"\n}",
+    "model": "gemma4:12b",
+    "input_tokens": 143,
+    "output_tokens": 42,
+    "est_cost_usd": null,
+    "tool_calls": [],
+    "parsed": {
+      "verdict": "unsupported",
+      "reason": "The evidence only mentions a documentation typo fix and does not mention any new features or changes to checkpointers."
+    }
+  },
+  "eval|gemma4:12b|fixture/2026-01-01/e4": {
+    "text": "{\"verdict\": \"partly_supported\", \"reason\": \"The evidence only mentions the removal of the alias in the Python package, not in 'every' language SDK.\"}",
+    "model": "gemma4:12b",
+    "input_tokens": 140,
+    "output_tokens": 39,
+    "est_cost_usd": null,
+    "tool_calls": [],
+    "parsed": {
+      "verdict": "partly_supported",
+      "reason": "The evidence only mentions the removal of the alias in the Python package, not in 'every' language SDK."
+    }
+  },
+  "eval|gemma4:12b|fixture/2026-01-01/e5": {
+    "text": "{\n  \"verdict\": \"partly_supported\",\n  \"reason\": \"The evidence confirms the addition of streaming, but it does not mention anything regarding cold start speeds.\"\n}",
+    "model": "gemma4:12b",
+    "input_tokens": 136,
+    "output_tokens": 42,
+    "est_cost_usd": null,
+    "tool_calls": [],
+    "parsed": {
+      "verdict": "partly_supported",
+      "reason": "The evidence confirms the addition of streaming, but it does not mention anything regarding cold start speeds."
+    }
+  },
+  "eval|gemma4:12b|fixture/2026-01-01/e6": {
+    "text": "{\n  \"verdict\": \"unsupported\",\n  \"reason\": \"The evidence states that version 0.9 drops Python 3.9 support, not version 1.0.\"\n}",
+    "model": "gemma4:12b",
+    "input_tokens": 141,
+    "output_tokens": 45,
+    "est_cost_usd": null,
+    "tool_calls": [],
+    "parsed": {
+      "verdict": "unsupported",
+      "reason": "The evidence states that version 0.9 drops Python 3.9 support, not version 1.0."
+    }
+  },
+  "eval|openrouter:meta/muse-ember-1.1:free|fixture/2026-01-01/e1": {
+    "text": "{\"reason\": \"Evidence states 0.4 introduces a durable checkpointer so interrupted runs resume, matching the claim.\", \"verdict\": \"supported\"}",
+    "model": "meta/muse-ember-1.1:free",
+    "input_tokens": 214,
+    "output_tokens": 1907,
+    "est_cost_usd": null,
+    "tool_calls": [],
+    "parsed": {
+      "verdict": "supported",
+      "reason": "Evidence states 0.4 introduces a durable checkpointer so interrupted runs resume, matching the claim."
+    }
+  },
+  "eval|openrouter:meta/muse-ember-1.1:free|fixture/2026-01-01/e2": {
+    "text": "{\"reason\": \"supported: The evidence explicitly states the deprecated MemorySaver alias was removed.\", \"verdict\": \"supported\"}",
+    "model": "meta/muse-ember-1.1:free",
+    "input_tokens": 121,
+    "output_tokens": 418,
+    "est_cost_usd": null,
+    "tool_calls": [],
+    "parsed": {
+      "verdict": "supported",
+      "reason": "supported: The evidence explicitly states the deprecated MemorySaver alias was removed."
+    }
+  },
+  "eval|openrouter:meta/muse-ember-1.1:free|fixture/2026-01-01/e3": {
+    "text": "{\"reason\": \"unsupported: Evidence only mentions a typo fix in 0.4, not a durable checkpointer for interrupts.\" , \"verdict\": \"unsupported\"}",
+    "model": "meta/muse-ember-1.1:free",
+    "input_tokens": 132,
+    "output_tokens": 412,
+    "est_cost_usd": null,
+    "tool_calls": [],
+    "parsed": {
+      "verdict": "unsupported",
+      "reason": "unsupported: Evidence only mentions a typo fix in 0.4, not a durable checkpointer for interrupts."
+    }
+  },
+  "eval|openrouter:meta/muse-ember-1.1:free|fixture/2026-01-01/e4": {
+    "text": "{\"reason\": \"partly_supported: Evidence mentions removal in the Python package only, not in every language SDK.\" , \"verdict\": \"partly_supported\"}",
+    "model": "meta/muse-ember-1.1:free",
+    "input_tokens": 129,
+    "output_tokens": 369,
+    "est_cost_usd": null,
+    "tool_calls": [],
+    "parsed": {
+      "verdict": "partly_supported",
+      "reason": "partly_supported: Evidence mentions removal in the Python package only, not in every language SDK."
+    }
+  },
+  "eval|openrouter:meta/muse-ember-1.1:free|fixture/2026-01-01/e5": {
+    "text": "{\"reason\": \"partly_supported: Evidence confirms streaming was added, but says nothing about a 2x cold-start speedup.\" , \"verdict\": \"partly_supported\"}",
+    "model": "meta/muse-ember-1.1:free",
+    "input_tokens": 125,
+    "output_tokens": 418,
+    "est_cost_usd": null,
+    "tool_calls": [],
+    "parsed": {
+      "verdict": "partly_supported",
+      "reason": "partly_supported: Evidence confirms streaming was added, but says nothing about a 2x cold-start speedup."
+    }
+  },
+  "eval|openrouter:meta/muse-ember-1.1:free|fixture/2026-01-01/e6": {
+    "text": "{\"reason\": \"unsupported: Evidence states Version 0.9 drops Python 3.9 support, not Version 1.0.\" , \"verdict\": \"unsupported\"}",
+    "model": "meta/muse-ember-1.1:free",
+    "input_tokens": 130,
+    "output_tokens": 506,
+    "est_cost_usd": null,
+    "tool_calls": [],
+    "parsed": {
+      "verdict": "unsupported",
+      "reason": "unsupported: Evidence states Version 0.9 drops Python 3.9 support, not Version 1.0."
+    }
+  }
+}

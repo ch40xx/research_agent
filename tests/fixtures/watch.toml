@@ -1,0 +1,9 @@
+name = "thin"
+topic = "agent frameworks"
+seeds = ["langchain-ai/langgraph"]
+
+[budget]
+searches = 2
+fetches = 4
+discovery_searches = 1
+discovery_fetches = 2
