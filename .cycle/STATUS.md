@@ -1,4 +1,4 @@
-# watch-v1: status (updated 01:27)
+# watch-v1: status (updated 02:25)
 01  skeleton+llm-client    ✅ green     13 bb tests
 02a watch-releases-ports   ✅ green     33 bb tests
 02b thin-e2e-run           ✅ green     31 bb + smoke (guard_rejected=0 of 8), 1 fix round
@@ -12,12 +12,12 @@
 10  record-replay          ✅ green     21 bb tests, 0 fix rounds (Seam 2 skips until fixture recorded)
 11  mcp-server             ✅ green     13 bb tests, 0 fix rounds (1 spec-gap: runs.topic, user picked A)
 12  labelled-set           ✅ green     16 bb tests, 0 fix rounds (1 lint fix)
-13  evals                  ⛔ blocked   needs D10 eval model (user)
+13  evals                  🔨 building  D10 = openrouter:meta/muse-ember-1.1:free
 
 ## breaking now
 - none
 ## needs you
 - 12 sign-off: label strings, split refuses unlabelled rows, passed needs total==30, export refuses overwrite
-- D10 eval model still due before 13
+- add OPENROUTER_BASE_URL + OPENROUTER_API_KEY to .env (before record-eval-fixture)
 - 10 watcher step: `make record-fixture` (Ollama + TAVILY_API_KEY), commit fixture, re-run Seam 2
 - 10 sign-off: ReplayMiss is a BaseException

@@ -7,9 +7,10 @@ import sys
 from datetime import date
 from pathlib import Path
 
+import openai
 from langgraph.errors import GraphRecursionError
 
-from research_agent import labels
+from research_agent import evals, labels
 from research_agent.mcp_server import serve
 from research_agent.ports import LLMPort
 from research_agent.replay import RecordingLLM, RecordingWeb, ReplayLLM, ReplayMiss, ReplayWeb
@@ -42,10 +43,25 @@ def main(argv: list[str] | None = None) -> int:
     agr = lab.add_parser("agree", help="copy human labels in and write audit_result.json")
     agr.add_argument("file", type=Path)
     agr.add_argument("audit", type=Path)
+    ev = sub.add_parser("eval", help="measure the Critic or release coverage").add_subparsers(
+        dest="eval_command", required=True
+    )
+    crit = ev.add_parser("critic", help="false-accept and false-reject rates per model")
+    crit.add_argument("--set", type=Path, required=True, dest="set_path")
+    crit.add_argument("--split", choices=["dev", "holdout"], required=True)
+    crit.add_argument("--models", required=True, help="comma-separated: name or provider:name")
+    crit_tape = crit.add_mutually_exclusive_group()
+    crit_tape.add_argument("--record", type=Path, metavar="DIR")
+    crit_tape.add_argument("--replay", type=Path, metavar="DIR")
+    ev.add_parser("recall", help="release coverage from stored runs").add_argument(
+        "--watch", required=True
+    )
     args = parser.parse_args(argv)
     db_path = Path(os.environ.get("RESEARCH_AGENT_DB", "data/research_agent.sqlite"))
     if args.command in ("export", "labels"):
         return run_labels(args, db_path)
+    if args.command == "eval":
+        return run_eval(args, db_path)
     if args.command == "mcp":
         serve(db_path)  # sets up its own stderr logging
         return 0
@@ -99,4 +115,44 @@ def run_labels(args: argparse.Namespace, db_path: Path) -> int:
     except (labels.LabelError, sqlite3.Error, OSError, json.JSONDecodeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
+    return 0
+
+
+def run_eval(args: argparse.Namespace, db_path: Path) -> int:
+    try:
+        if args.eval_command == "recall":
+            print(evals.run_recall_eval(db_path, args.watch))
+            return 0
+        models = [m.strip() for m in args.models.split(",") if m.strip()]
+        if args.replay:
+            llm = ReplayLLM(args.replay, key=evals.eval_key)
+        else:
+            llm = evals.ModelRouter(models)
+            if args.record:
+                llm = RecordingLLM(llm, args.record, key=evals.eval_key)
+        # a resume file only for live runs: a recorder rewrites its tape from empty, so resuming
+        # a recording would drop the rows already taped
+        live = not (args.record or args.replay)
+        path = evals.run_critic_eval(
+            args.set_path,
+            args.split,
+            models,
+            llm,
+            meta=evals.provenance(models, digests=not args.replay),
+            checkpoint=evals.DEFAULT_RESULTS_DIR / f"critic-{args.split}.checkpoint.jsonl"
+            if live
+            else None,
+        )
+    except (
+        labels.LabelError,
+        ValueError,
+        openai.OpenAIError,
+        ReplayMiss,
+        sqlite3.Error,
+        OSError,
+    ) as exc:
+        # a rate-limited free model lands here; rerunning resumes from the checkpoint
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(path)
     return 0

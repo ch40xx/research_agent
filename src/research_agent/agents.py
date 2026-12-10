@@ -257,18 +257,19 @@ def ask_researcher(
         ]
 
 
+def critic_messages(claim: str, evidence: str) -> list[dict]:
+    # json.dumps keeps a hostile Claim from closing its own delimiter
+    payload = json.dumps({"claim": claim, "evidence": evidence})
+    return [{"role": "system", "content": CRITIC_SYSTEM}, {"role": "user", "content": payload}]
+
+
 def judge(llm: LLM, record: ClaimRecord) -> tuple[Verdict, UsageRecord | None]:
     """A model error or an unparseable reply is an `unsupported` verdict carrying the error."""
-    # json.dumps keeps a hostile Claim from closing its own delimiter
-    payload = json.dumps({"claim": record.text, "evidence": record.evidence})
     try:
         result = llm.chat(
             branch=record.branch,
             role="critic",
-            messages=[
-                {"role": "system", "content": CRITIC_SYSTEM},
-                {"role": "user", "content": payload},
-            ],
+            messages=critic_messages(record.text, record.evidence),
             schema=Verdict,
         )
     except Exception as exc:

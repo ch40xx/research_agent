@@ -112,6 +112,7 @@ class LLMClient:
         thinking: bool = False,
         response_format: dict[str, Any] | None = None,
         schema: type[BaseModel] | None = None,
+        seed: int | None = None,
     ) -> ChatResult:
         model = self.cfg.model
         if schema is not None:
@@ -132,6 +133,8 @@ class LLMClient:
         if not thinking:
             # qwen3.5 thinks by default and can burn the whole max_tokens on it, returning ""
             kwargs["reasoning_effort"] = "none"
+        if seed is not None:
+            kwargs["seed"] = seed
         if tools:
             kwargs["tools"] = tools
         if response_format is not None:

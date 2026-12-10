@@ -3,6 +3,7 @@
 import json
 import threading
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
@@ -65,13 +66,14 @@ class _Turns:
 
 
 class RecordingLLM:
-    def __init__(self, inner: LLM, directory: Path):
+    # `key` lets the Critic eval name calls by model and row instead of branch turn
+    def __init__(self, inner: LLM, directory: Path, key: Callable[[str, str], str] | None = None):
         self._inner = inner
         self._tape = _Recording(directory / "llm.json")
-        self._turns = _Turns()
+        self._key = key or _Turns().key
 
     def chat(self, *, branch, role, messages, tools=None, schema=None) -> ChatResult:
-        key = self._turns.key(branch, role)
+        key = self._key(branch, role)
         try:
             result = self._inner.chat(
                 branch=branch, role=role, messages=messages, tools=tools, schema=schema
@@ -90,12 +92,12 @@ class RecordingLLM:
 
 
 class ReplayLLM:
-    def __init__(self, directory: Path):
+    def __init__(self, directory: Path, key: Callable[[str, str], str] | None = None):
         self._tape = _Tape(directory / "llm.json")
-        self._turns = _Turns()
+        self._key = key or _Turns().key
 
     def chat(self, *, branch, role, messages, tools=None, schema: type[BaseModel] | None = None):
-        item = self._tape.get(self._turns.key(branch, role))
+        item = self._tape.get(self._key(branch, role))
         if "error" in item:
             # a class of the recorded name, so the Report's error kind reads as it did live
             raise type(item["error"]["kind"], (Exception,), {})(item["error"]["message"])
