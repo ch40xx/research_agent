@@ -1,7 +1,7 @@
 # Progress
 
 ## Current milestone
-Ticket 17 (revision turn lists valid release tags) merged to main (PR #2, `4fc5ff4`): build `b0722f7`, bb `75a3f81` (8 bb tests, 537 unit), 0 fix rounds. Next: /harvest, then the candidate tickets below (need the user's OK).
+Critic Details (ADR-0019) on `cycle/critic-details` off `main`: grill done, spec at `.scratch/critic-details/spec.md`. Next: `/egm:egm-review`, then `/to-tickets`, then `/cycle` after the user's OK. Ticket 17 merged (PR #2, `4fc5ff4`).
 
 ## Milestones
 <!-- Filled in during kickoff from docs/ROADMAP.md -->
