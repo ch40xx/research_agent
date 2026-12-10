@@ -13,10 +13,10 @@
 11  mcp-server             ✅ green     13 bb tests, 0 fix rounds (1 spec-gap: runs.topic, user picked A)
 12  labelled-set           ✅ green     16 bb tests, 0 fix rounds (1 lint fix)
 13  evals                  🔨 building  D10 = openrouter:meta/muse-ember-1.1:free
-14  release-title-as-tag   🔨 building  bug from first live recording
+14  release-title-as-tag   ✅ green     8 bb tests, 0 fix rounds (bug from first live recording)
 
 ## breaking now
 - none
 ## needs you
 - 13 blackbox tester (build committed `e63d4bd`)
-- 10 watcher step: `make record-fixture` (Ollama + TAVILY_API_KEY), commit fixture, re-run Seam 2
+- 14 watcher step: re-run `make record-fixture` (old tape predates the title fix), then Claude checks report + commits fixture
