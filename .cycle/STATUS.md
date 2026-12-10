@@ -9,7 +9,7 @@
 07  store-idempotent       ✅ green     14 bb tests, 0 fix rounds (1 lint fix)
 08  highlights-summary     ✅ green     14 bb tests, 0 fix rounds
 09  discovery-branch       ✅ green     15 bb tests, 0 fix rounds
-10  record-replay          ✅ green     21 bb tests, 0 fix rounds (Seam 2 skips until fixture recorded)
+10  record-replay          ✅ green     21 bb tests, 0 fix rounds (Seam 2 passes on recorded fixture)
 11  mcp-server             ✅ green     13 bb tests, 0 fix rounds (1 spec-gap: runs.topic, user picked A)
 12  labelled-set           ✅ green     16 bb tests, 0 fix rounds (1 lint fix)
 13  evals                  🔨 building  D10 = openrouter:meta/muse-ember-1.1:free
@@ -19,4 +19,3 @@
 - none
 ## needs you
 - 13 blackbox tester (build committed `e63d4bd`)
-- 14 watcher step: re-run `make record-fixture` (old tape predates the title fix), then Claude checks report + commits fixture
