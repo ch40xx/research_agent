@@ -356,7 +356,7 @@ Releases could not be fetched (see Failed).
   - `<branch>|<role>|<turn>`, where the turn counts from 1 for each branch and role;
   - eval calls use `eval|<model>|<row id>`.
 - Web keys: `releases|<seed>|<since>`, `fetch|<url>` and `search|<query>`.
-- A missing key raises `ReplayMiss(key)`.
+- A missing key raises `ReplayMiss(key)`, a `BaseException` so branch isolation can't absorb it: the whole run stops, and the CLI prints the error and exits 1 (user sign-off 2026-12-10).
 
 **Labelled set.**
 - One JSONL row per Claim, with these fields:
