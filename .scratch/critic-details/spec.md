@@ -45,7 +45,7 @@ In a single call, the Critic splits the Claim into Details and marks each one as
 25. As an evaluator, I want a reply that doesn't validate to still count as wrong in both rates, so that parse failures can't lower a model's error rates.
 26. As an evaluator, I want to tune on the dev split only, with at most 3 dev runs, so that the holdout stays unseen during tuning and the cap limits overfitting to dev.
 27. As an evaluator, I want every dev and holdout run to write a results file to `evals/results/`, so that every number I quote has a source.
-28. As a Watcher, I want the change to ship only if one holdout run of qwen3.5:9b has false accept ≤ 23/78 and false reject ≤ 2/29, so that the bar can't move after I see the result.
+28. As a Watcher, I want the change to ship only if one holdout run of qwen3.5:9b has false accept ≤ 23/78 and false reject ≤ 3/29, so that the bar can't move after I see the result.
 29. As a Watcher, I want a holdout miss handled exactly as the Ship gate's miss step says, so that a negative result is committed with its numbers.
 30. As a Watcher replaying a recorded run offline, I want the committed fixtures re-recorded only after the gate passes, so that a miss costs no re-recording.
 31. As a Watcher reading the README, I want the Critic section to describe Details and the Verdict rule, with numbers only from `evals/results/`, so that the README stays accurate.
@@ -129,7 +129,7 @@ Watcher steps on the unmerged branch `cycle/critic-details`, in this order. Ever
    - The Watcher reads the recorded replies of the dev false accepts and false rejects, looking for omitted reasons or scope words, project-name Details marked not stated, and rewritten digit words (see Risks).
 3. One holdout run, always, however the dev runs went: `research-agent eval critic --set evals/labelled.jsonl --split holdout --models qwen3.5:9b --record evals/recordings/<run>/`.
    - Before it starts, `src/` is at the same commit as the last dev run. If it differs, the holdout doesn't start until it matches.
-   - The bar reads `results["qwen3.5:9b"]`: false accept ≤ 23/78 and false reject ≤ 2/29 (baseline 43/78 and 0/29). That is at most 30% of 78, about half the baseline, with at most 2 supported Claims lost. The Watcher set it before any run of the Detail Critic.
+   - The bar reads `results["qwen3.5:9b"]`: false accept ≤ 23/78 and false reject ≤ 3/29 (baseline 43/78 and 0/29). That is at most 30% of 78, about half the baseline, with at most 3 supported Claims lost: one row of slack above 2 for the 4 questionable supported labels (Risks > Label noise). The Watcher set it before any run of the Detail Critic.
    - If 2 consecutive attempts, counting the original run, stop on a model error at the same row, it is a miss. The checkpoint's counts so far and the failing row's id stand in for the numbers.
    - No holdout result is re-run.
 4. **On a pass:**
@@ -173,7 +173,7 @@ The options ADR-0019 records:
 - **Summaries dropped more often.** A summary that ties three Claims together can add a word none of them states. Accepted, and not measured by the gate. Summary survival on the re-recorded thin run is noted in the PR.
 - **Label noise, both directions.** The two audits had 16 disagreements (`evals/audit-1_result.json`, `evals/audit_result.json`). The Watcher reviewed all 16 and resolved each to the model's label (commit `cf739cc`).
   - 12 were rows the model labelled not supported and the Watcher first called supported (12 of the 30 audited not-supported rows). The false-accept bar therefore measures agreement with the blind labeller's strictness on the partly-supported boundary, not only better grounding.
-  - 4 were rows the model labelled supported and the Watcher first called not supported (4 of 30). A stricter Critic is the one most likely to reject such rows. With at most 2 false rejects allowed, one or two of them can decide the gate.
+  - 4 were rows the model labelled supported and the Watcher first called not supported (4 of 30). A stricter Critic is the one most likely to reject such rows. The false-reject bar allows 3 (not 2) for this reason (Watcher, 2026-12-10); a stricter Critic rejecting all 4 would still decide the gate.
   - This spec departs from watch-v1 in three ways: watch-v1 says to fix the labeller prompt and relabel after a failed audit; it says the human label wins; and it says no headline number is published below 27/30, while this spec publishes the gate's per-model counts. Those counts appear only with the audit caveat (Ship gate steps 4 and 5).
   - A miss caused by a wrong label is still a miss.
 - **Narrow false-reject margin.** Near the bar, one row decides. Sampling is pinned (temperature 0; seed 0 in the eval), and no holdout result is re-run (Ship gate step 3).
