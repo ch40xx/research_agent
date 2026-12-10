@@ -129,3 +129,10 @@
 - decision: export refuses existing --out | why: re-export would wipe labels
 - bb gap: Discovery claims in export not reachable (bb fakes find nothing); export query has no branch filter, so they are included
 - interview q: why binary agreement (partly = not supported), and why stratify the split per label instead of random?
+
+## 17 revision-valid-tags
+- decision: revision_turn(rejected, releases=()) adds a "- tag (title)" block only when releases is non-empty and a rejected Claim has last_reason == TAG_NOT_IN_WINDOW | why: no-tag-rejection content stays byte-identical; Discovery (releases=[]) needs no special case | rejected: branch flag or a separate prompt builder
+- decision: compare against guard.TAG_NOT_IN_WINDOW, not the reason text | why: a reason-string change breaks tests loudly
+- bb gap: Discovery e2e not reachable (fake Discovery drafts no Claims); covered by the default releases=()
+- shortcut-ish: empty Release title renders "v2 ()"; harmless
+- interview q: why hand the retry the valid options instead of only the rejection reason? (a bare "not in window" gives no way to self-correct; a deterministic guard should also hand over what's needed to pass it)

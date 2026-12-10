@@ -16,3 +16,8 @@ Spec: Interfaces > submit_claims, revision-round bullet (sentence added 2026-12-
 - [ ] Tests (no network): tag rejection → every tag and title appears in the turn; only evidence/critic rejections → content unchanged; Discovery → unchanged. Existing tests stay green.
 
 **Watcher step (outside the checklist):** none required. Replay keys are `branch|role|n`, so committed fixtures still replay; they just predate the new wording.
+
+## Contract
+- `research_agent.agents.revision_turn(rejected: list[ClaimRecord], releases: Sequence[Release] = ()) -> dict`, returning `{"role": "user", "content": str}`.
+- `ClaimRecord` from `research_agent.claims`; `Release` from `research_agent.ports` (`tag`, `name` = title).
+- End-to-end: `run_watch` with fake LLM/Web where the first draft cites a tag not in the window; the Researcher's second call receives a user message containing every Release tag and title.
