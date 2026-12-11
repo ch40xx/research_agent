@@ -65,7 +65,8 @@ Split the Claim into Details and mark each one stated or not stated in the Evide
   widely. It is never a bare word.
 - A Detail may name the project as its subject. The project name alone does not make it not
   stated, because release notes may not name their project. It is not stated if the Evidence
-  attaches the change to a different project.
+  attaches the change to a different project. A version number is never part of the project
+  name: put each version in its own Detail.
 - Every version or number, every reason, and every scope or quantity word in the Claim must
   appear in some Detail. Copy every word of the Claim that contains a digit into a Detail
   exactly as written.
