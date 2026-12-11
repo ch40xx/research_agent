@@ -10,3 +10,9 @@
 - decision: test_evals.py gets a local ruling() returning Verdict (user, 2026-12-11) | why: evals.judge_row stays on Verdict until 03 | rejected: pulling the evals migration into 02
 - gotcha: slice 01's bb file shared a basename with tests/test_verdict_rule.py and broke pytest collection; renamed to test_critic_details_01.py
 - interview q: why does the Verdict rule live in code, not the prompt? which failures does the coverage check close that the model can't?
+
+## 03 eval-verdict-rule
+- decision: judge_row sends CriticReply and scores verdict_from(...).verdict; prompt_sha256 also hashes the CriticReply schema and inspect.getsource(claims, guard) | why: the eval measures the Critic that runs, and a rule change re-scores instead of reusing a stale checkpoint | rejected: hashing only prompt + schema
+- decision: test_evals.py `judged(rid, verdict)` builds a marked reply whose Detail repeats the row's Claim | why: row claims contain digits, so coverage would demote a bare supported reply | rejected: digit-free row claims (changes shared data)
+- gotcha: replay validates a tape's `parsed` against the schema, so the old {"verdict"} eval fixture raises; the xfailed fixture test still reads ["verdict"] and needs a rewrite at re-record
+- interview q: why hash module source into the checkpoint stamp instead of a hand-bumped version string? failure mode of each?
