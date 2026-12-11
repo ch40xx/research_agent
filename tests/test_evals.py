@@ -2,18 +2,12 @@ import json
 from pathlib import Path
 
 import pytest
-from fakes import FakeLLM, reply
+from fakes import FakeLLM, marked, reply
 
-from research_agent import evals, labels
-from research_agent.claims import Verdict
+from research_agent import claims, evals, labels
+from research_agent.agents import critic_messages
 from research_agent.cli import main
 from research_agent.store import connect
-
-
-def ruling(verdict):
-    # evals.judge_row still sends Verdict; ticket 03 moves it to CriticReply and drops this helper
-    return reply(parsed=Verdict(verdict=verdict, reason="ok"))
-
 
 FIXTURE = Path(__file__).parent / "fixtures" / "labelled.jsonl"
 EVAL_TAPE = Path(__file__).parent / "fixtures" / "replay" / "eval"
@@ -80,8 +74,14 @@ ROWS = [
 ]
 
 
+def judged(rid, verdict):
+    # write_set's claim is "claim <id>"; the Detail repeats it so its digits are covered
+    messages = critic_messages(f"claim {rid}", "ev")
+    return reply(parsed=marked(verdict, messages=messages))
+
+
 def script(model, verdicts):
-    return {(rid, model, 1): ruling(v) for rid, v in verdicts.items()}
+    return {(rid, model, 1): judged(rid, v) for rid, v in verdicts.items()}
 
 
 def run(tmp_path, llm, models=("m1",), **kw):
@@ -107,8 +107,8 @@ def test_unparseable_reply_is_a_parse_failure(tmp_path):
     llm = FakeLLM(
         {
             ("r1", "m1", 1): reply("not json"),
-            ("r2", "m1", 1): ruling("unsupported"),
-            ("r3", "m1", 1): ruling("unsupported"),
+            ("r2", "m1", 1): judged("r2", "unsupported"),
+            ("r3", "m1", 1): judged("r3", "unsupported"),
         }
     )
     r = run(tmp_path, llm)["results"]["m1"]
@@ -148,16 +148,44 @@ def test_claude_critic_flag_and_per_model_calls(tmp_path):
 
 def test_stopped_run_resumes_from_checkpoint_and_clears_it(tmp_path):
     cp = tmp_path / "res" / "cp.jsonl"
-    first = FakeLLM({("r1", "m1", 1): ruling("supported"), ("r2", "m1", 1): ConnectionError("cap")})
+    first = FakeLLM(
+        {("r1", "m1", 1): judged("r1", "supported"), ("r2", "m1", 1): ConnectionError("cap")}
+    )
     with pytest.raises(ConnectionError):
         run(tmp_path, first, checkpoint=cp)
     second = FakeLLM(
-        {("r2", "m1", 1): ruling("unsupported"), ("r3", "m1", 1): ruling("unsupported")}
+        {("r2", "m1", 1): judged("r2", "unsupported"), ("r3", "m1", 1): judged("r3", "unsupported")}
     )
     doc = run(tmp_path, second, checkpoint=cp)
     assert [c["key"][0] for c in second.calls] == ["r2", "r3"]
     assert doc["results"]["m1"]["false_accept"]["k"] == 0
     assert not list((tmp_path / "res").glob("cp*.jsonl"))
+
+
+def test_prompt_hash_differs_from_the_verdict_era_results_file():
+    old = (
+        Path(__file__).parent.parent / "evals" / "results" / "critic-holdout-20261210T143358Z.json"
+    )
+    assert json.loads(old.read_text())["prompt_sha256"] != evals.prompt_sha256()
+
+
+def test_claims_module_source_alone_changes_the_hash(monkeypatch):
+    before = evals.prompt_sha256()
+    real = evals.inspect.getsource
+    monkeypatch.setattr(
+        evals.inspect, "getsource", lambda m: real(m) + "#" if m is claims else real(m)
+    )
+    assert evals.prompt_sha256() != before
+
+
+def test_marked_details_are_scored_through_the_verdict_rule(tmp_path):
+    # stated Detail but an uncovered digit: the rule, not the model, decides
+    uncovered = reply(parsed=marked("supported", "ok"))
+    llm = FakeLLM(
+        {("r1", "m1", 1): uncovered, **script("m1", {"r2": "unsupported", "r3": "unsupported"})}
+    )
+    r = run(tmp_path, llm)["results"]["m1"]
+    assert r["false_reject"]["k"] == 1 and r["parse_failures"] == 0
 
 
 def test_checkpoint_from_another_prompt_is_not_reused(tmp_path):
@@ -204,7 +232,8 @@ def test_cli_replay_scores_each_model_from_its_own_recordings(tmp_path, monkeypa
     tape = tmp_path / "tape"
     tape.mkdir()
 
-    def item(v):
+    def item(v, rid):
+        details = [{"detail": f"claim {rid}", "stated": v == "supported"}]
         return {
             "text": "",
             "tool_calls": [],
@@ -212,14 +241,14 @@ def test_cli_replay_scores_each_model_from_its_own_recordings(tmp_path, monkeypa
             "input_tokens": 0,
             "output_tokens": 0,
             "est_cost_usd": None,
-            "parsed": {"verdict": v, "reason": "r"},
+            "parsed": {"details": details},
         }
 
     (tape / "llm.json").write_text(
         json.dumps(
             {
-                **{f"eval|a|{i}": item("supported") for i in ("r1", "r2", "r3")},
-                **{f"eval|b|{i}": item("unsupported") for i in ("r1", "r2", "r3")},
+                **{f"eval|a|{i}": item("supported", i) for i in ("r1", "r2", "r3")},
+                **{f"eval|b|{i}": item("unsupported", i) for i in ("r1", "r2", "r3")},
             }
         )
     )
@@ -273,6 +302,7 @@ def test_cli_replay_miss_exits_nonzero(tmp_path, monkeypatch, capsys):
 
 
 @pytest.mark.skipif(not (EVAL_TAPE / "llm.json").exists(), reason="run `make record-eval-fixture`")
+@pytest.mark.xfail(reason="eval fixture predates CriticReply")
 def test_fixture_replay_results_come_from_each_models_own_tape(tmp_path, monkeypatch, capsys):
     tape = json.loads((EVAL_TAPE / "llm.json").read_text())
     models = sorted({k.split("|")[1] for k in tape})

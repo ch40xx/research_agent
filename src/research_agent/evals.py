@@ -1,6 +1,7 @@
 """Critic eval and recall eval (ADR-0004, ADR-0005, ADR-0011). Every run writes a results file."""
 
 import hashlib
+import inspect
 import json
 import sqlite3
 import subprocess
@@ -13,9 +14,9 @@ from pathlib import Path
 
 import httpx
 
-from research_agent import labels
+from research_agent import claims, guard, labels
 from research_agent.agents import CRITIC_SYSTEM, critic_messages
-from research_agent.claims import Verdict
+from research_agent.claims import CriticReply, verdict_from
 from research_agent.config import LOCAL_BASE_URL, spec_config
 from research_agent.llm.client import LLMClient, client_for_model
 from research_agent.mcp_server import ro_uri
@@ -46,9 +47,14 @@ class ModelRouter:
 
 
 def prompt_sha256() -> str:
-    return hashlib.sha256(
-        (CRITIC_SYSTEM + json.dumps(Verdict.model_json_schema())).encode()
-    ).hexdigest()
+    # the Verdict rule lives in claims and guard: a change there must re-score every row
+    parts = [
+        CRITIC_SYSTEM,
+        json.dumps(CriticReply.model_json_schema()),
+        inspect.getsource(claims),
+        inspect.getsource(guard),
+    ]
+    return hashlib.sha256("\n".join(parts).encode()).hexdigest()
 
 
 def rate(k: int, n: int) -> dict:
@@ -77,9 +83,11 @@ def judge_row(llm, model: str, row: labels.Row) -> str:
         branch=row.id,
         role=model,
         messages=critic_messages(row.claim, row.evidence),
-        schema=Verdict,
+        schema=CriticReply,
     )
-    return result.parsed.verdict if isinstance(result.parsed, Verdict) else PARSE_FAILURE
+    if not isinstance(result.parsed, CriticReply):
+        return PARSE_FAILURE
+    return verdict_from(result.parsed.details, row.claim).verdict
 
 
 def run_rows(

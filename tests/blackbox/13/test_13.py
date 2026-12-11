@@ -45,8 +45,10 @@ def reply(text, parsed):
     }  # fmt: skip
 
 
-def verdict(v):
-    return reply(json.dumps({"verdict": v, "reason": "r"}), {"verdict": v, "reason": "r"})
+def verdict(v, rid):
+    # one marked Detail that repeats the Claim ("claim <rid>"), so its digits are covered
+    parsed = {"details": [{"detail": f"claim {rid}", "stated": v == SUP}]}
+    return reply(json.dumps(parsed), parsed)
 
 
 BAD = reply("this is not json", None)
@@ -139,12 +141,12 @@ def keys(o):
 
 
 def always(v):
-    return lambda m, rid, label: verdict(v)
+    return lambda m, rid, label: verdict(v, rid)
 
 
 def test_rates_as_k_n_rate_per_model(tmp_path):
     def fn(m, rid, label):
-        return verdict(SUP) if m == "alpha" else verdict(UNS)
+        return verdict(SUP, rid) if m == "alpha" else verdict(UNS, rid)
 
     p = run_eval(tmp_path, ["alpha", "beta"], fn)
     assert p.returncode == 0, p.stderr
@@ -169,7 +171,7 @@ def test_dev_split_uses_dev_rows(tmp_path):
 
 def test_fractional_rate(tmp_path):
     def fn(m, rid, label):
-        return verdict(SUP) if rid.split("/")[-1] in ("u0", "u1", "p0") else verdict(UNS)
+        return verdict(SUP, rid) if rid.split("/")[-1] in ("u0", "u1", "p0") else verdict(UNS, rid)
 
     assert run_eval(tmp_path, ["alpha"], fn).returncode == 0
     e = entry(result(tmp_path)[1], "alpha")
@@ -183,7 +185,7 @@ def test_parse_failure_counts_wrong_in_both(tmp_path):
             return BAD
         if rid.endswith("/u0") or rid.endswith("/s0"):
             return BAD
-        return verdict(SUP if label == SUP else UNS)
+        return verdict(SUP if label == SUP else UNS, rid)
 
     p = run_eval(tmp_path, ["allbad", "mixed"], fn)
     assert p.returncode == 0, p.stderr
@@ -257,7 +259,7 @@ def test_replay_missing_key_stops_with_key_named(tmp_path):
 
 def test_replay_models_use_own_recordings(tmp_path):
     def fn(m, rid, label):
-        return verdict(SUP) if m == "alpha" else verdict(UNS)
+        return verdict(SUP, rid) if m == "alpha" else verdict(UNS, rid)
 
     assert run_eval(tmp_path, ["beta", "alpha"], fn).returncode == 0
     res = result(tmp_path)[1]
