@@ -1,7 +1,7 @@
 # Progress
 
 ## Current milestone
-None. Critic Details closed as a gate miss (2026-12-11); next milestone needs the user's pick from Next.
+Fresh labelled set (user picked 2026-12-11) on `cycle/fresh-labelled-set` off `main` (PR #3 merged, `652e532`). Not started: next is the grill. Goal: scrape 2-4 new weeks, blind-label, third audit (sharper labelling rule so it can pass 27/30), giving an unread holdout for the next Critic gate. The old holdout was read for design after the Critic Details miss, so it can't be the next gate's test. After this milestone: the number pre-check (Claim numbers must appear in Evidence), gated on the new holdout.
 
 ## Milestones
 <!-- Filled in during kickoff from docs/ROADMAP.md -->
