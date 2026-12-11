@@ -70,6 +70,8 @@ From `evals/results/critic-holdout-20261210T143358Z.json`: the 107-row holdout (
 
 **Release coverage.** From `evals/results/recall-agent-frameworks-20261210T143412Z.json`: 32 of 77 Releases (42%) got at least one supported Claim across the 4 weeks (44%, 26%, 71%, 50%). `langchain-ai/langchain` ships many package Releases a week, and most of its Releases go uncovered in the Reports.
 
+**Detail Critic (rejected).** A Critic that marks each Detail of a Claim, with code deriving the Verdict (ADR-0019), cut false accepts on this holdout to 10 / 78 but raised false rejects to 6 / 29, missing its 3 / 29 bar (`evals/results/critic-holdout-20261211T120834Z.json`), so it was not merged; the same audit caveat applies.
+
 ### Known limits
 
 - The Researcher sometimes invents or shortens a release tag (`v1.8.2` for `v0.25.0`). The guard rejects those Claims, and the revision message then lists every valid tag and title for the branch. Whether this stops branches from dropping hasn't been measured yet: the recall numbers above predate it.

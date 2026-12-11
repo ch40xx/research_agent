@@ -1,15 +1,17 @@
 # Progress
 
 ## Current milestone
-Ticket 17 (revision turn lists valid release tags) green on `cycle/guard-valid-tags`: build `b0722f7`, bb `75a3f81` (8 bb tests, 537 unit), 0 fix rounds. Two-axis review: no blocking findings. PR open, waiting for the user to merge. Watch v1 merged to main (PR #1, `df3bbdf`).
+None. Critic Details closed as a gate miss (2026-12-11); next milestone needs the user's pick from Next.
 
 ## Milestones
 <!-- Filled in during kickoff from docs/ROADMAP.md -->
 
 ## Done
+- Critic Details (2026-12-11): gate miss, not merged (ADR-0019 rejected). Holdout qwen3.5:9b FA 10/78 (bar 23, baseline 43), FR 6/29 (bar 3, baseline 0). 3 dev runs: dev-1 `5665d7b` FA 4/37 FR 3/14; dev-2 `dc6a10d` (+paraphrase line) FA 7/37 FR 2/14; dev-3 `7bdefff` (+version line) FA 6/37 FR 2/14. All 6 holdout FRs are Critic misreads (4 stated text marked not stated, 2 Details invented from the Evidence). 8/10 FAs are the version leak (version kept inside a stated Detail). Code kept at tag `critic-details-miss`. Learnings `docs/learnings/2026-12-11-critic-details.md`.
 - Watch v1 (2026-12-10): tickets 01-16 green. Weekly cross-checked Report (Send fan-out, guard + Critic + revise loop, Discovery, Highlights), SQLite store, read-only MCP, record/replay, labelled set + Critic/recall evals. Baseline numbers in README from `evals/results/` (headline withheld: both label audits 22/30). ADRs 0016-0018, learnings `docs/learnings/2026-12-10-watch-v1.md`.
 
 ## Next
+- From Critic Details (candidates, need the user's OK): scrape and label fresh rows for a new holdout first (the current holdout was read for design); the deferred number pre-check (Claim numbers must appear in Evidence: on the old holdout it would catch 8/10 FAs and flag 0/29 supported, but that was measured on the read holdout); a stronger local Critic for the Detail prompt (gemma4:12b had FR 0/29 on the one-Verdict prompt).
 - After merge: re-run a backfilled week (e.g. openai-agents) to see if tag drops stop; re-run recall eval before changing README's Known limits.
 - Open (minor, from review): the tag block says `release_tag must be exactly one of these tags`, stricter than the guard (also accepts a unique title since 14); harmless, steers toward tags.
 - Candidate tickets (need the user's OK): Critic leniency on partly-supported Claims (local false-accept ~half, see README); Researcher still states versions; Discovery filter for Seed projects on third-party sites; larger labelled set for a third audit; gitignore eval checkpoints.
