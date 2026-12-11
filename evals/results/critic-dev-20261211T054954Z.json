@@ -1,0 +1,46 @@
+{
+  "kind": "critic",
+  "timestamp": "20261211T054954Z",
+  "split": "dev",
+  "set": "evals/labelled.jsonl",
+  "models": [
+    "qwen3.5:9b"
+  ],
+  "sizes": {
+    "rows": 51,
+    "supported": 14,
+    "not_supported": 37
+  },
+  "label_sources": {
+    "model": 37,
+    "human": 14
+  },
+  "seed": 0,
+  "prompt_sha256": "01937496e3b1ed890e4e79fbd76daf11366bab06f7495cd4a18157adf4e7f6cf",
+  "headline": null,
+  "reason": "label audit failed: 22 of 30 agree, need 27 of 30",
+  "results": {
+    "qwen3.5:9b": {
+      "false_accept": {
+        "k": 4,
+        "n": 37,
+        "rate": 0.10810810810810811
+      },
+      "false_reject": {
+        "k": 3,
+        "n": 14,
+        "rate": 0.21428571428571427
+      },
+      "parse_failures": 0,
+      "claude_critic": false
+    }
+  },
+  "git": {
+    "commit": "5665d7be93e3f1a07de71e09cd0a72a332469265",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "model_digests": {
+    "qwen3.5:9b": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90"
+  }
+}

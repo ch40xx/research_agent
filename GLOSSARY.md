@@ -36,6 +36,10 @@ _Avoid_: TL;DR, top 3, headline
 One factual statement in a Report, resting on a single piece of Evidence.
 _Avoid_: fact, finding, statement
 
+**Detail**:
+One thing a Claim says that the Critic checks on its own against the Evidence; a Claim has one or more.
+_Avoid_: fact, assertion, point, atom
+
 **Draft**:
 Each version of a Claim the Researcher submits, before any check.
 _Avoid_: candidate, attempt

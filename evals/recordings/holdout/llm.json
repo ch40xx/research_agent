@@ -1,0 +1,2362 @@
+{
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/crewAIInc/crewAI-1": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"ChromaDB becomes an optional extra\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"Users can choose their own vector database\",\n            \"stated\": false\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 324,
+    "output_tokens": 67,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "ChromaDB becomes an optional extra",
+          "stated": true
+        },
+        {
+          "detail": "Users can choose their own vector database",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/crewAIInc/crewAI-4": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"Output JSON values are now stored as proper JSON\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"This change prevents date issues in .json files\",\n            \"stated\": false\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 333,
+    "output_tokens": 71,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Output JSON values are now stored as proper JSON",
+          "stated": true
+        },
+        {
+          "detail": "This change prevents date issues in .json files",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/crewAIInc/crewAI-5": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"Each Flow now has its own ID\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"The ID is derived from an initial_state instance\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 324,
+    "output_tokens": 69,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Each Flow now has its own ID",
+          "stated": true
+        },
+        {
+          "detail": "The ID is derived from an initial_state instance",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/crewAIInc/crewAI-6": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"The max_execution_time setting is now honored\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"without waiting for the worker\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 322,
+    "output_tokens": 66,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The max_execution_time setting is now honored",
+          "stated": true
+        },
+        {
+          "detail": "without waiting for the worker",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/crewAIInc/crewAI-8": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"PyMuPDF version changed from an unspecified previous version to 2.x\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"The change was made to ensure compatibility for projects\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 325,
+    "output_tokens": 76,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "PyMuPDF version changed from an unspecified previous version to 2.x",
+          "stated": true
+        },
+        {
+          "detail": "The change was made to ensure compatibility for projects",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/discovery-3": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"The project is Mastra.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Version 1.84.0 is released.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"A workflow recovery loop is added.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Crashed workflows are restarted instead of abandoned.\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 359,
+    "output_tokens": 122,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The project is Mastra.",
+          "stated": true
+        },
+        {
+          "detail": "Version 1.84.0 is released.",
+          "stated": true
+        },
+        {
+          "detail": "A workflow recovery loop is added.",
+          "stated": true
+        },
+        {
+          "detail": "Crashed workflows are restarted instead of abandoned.",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/discovery-4": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"The project is OpenClaw.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"The version number is 2026.11.5.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Restart safety is listed first among the highlights.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Queued messages now survive restarts.\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 358,
+    "output_tokens": 128,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The project is OpenClaw.",
+          "stated": true
+        },
+        {
+          "detail": "The version number is 2026.11.5.",
+          "stated": true
+        },
+        {
+          "detail": "Restart safety is listed first among the highlights.",
+          "stated": true
+        },
+        {
+          "detail": "Queued messages now survive restarts.",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/discovery-5": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"The subject is Agno.\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"Agno 3.2.0 upgrades to version 1.0 of the Agent2Agent protocol.\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"The upgrade lets agents from different systems call each other.\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 368,
+    "output_tokens": 109,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The subject is Agno.",
+          "stated": true
+        },
+        {
+          "detail": "Agno 3.2.0 upgrades to version 1.0 of the Agent2Agent protocol.",
+          "stated": true
+        },
+        {
+          "detail": "The upgrade lets agents from different systems call each other.",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/discovery-6": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"OpenAI Agents SDK is the subject.\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"Version 0.25.0 is specified.\",\n            \"stated\": false\n        },\n        {\n            \"detail\": \"The language/platform Python is specified.\",\n            \"stated\": false\n        },\n        {\n            \"detail\": \"Release notes open with a removal dropping a sandbox provider.\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"Tighter behavior around sessions continues after the removal.\",\n            \"stated\": false\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 358,
+    "output_tokens": 155,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "OpenAI Agents SDK is the subject.",
+          "stated": true
+        },
+        {
+          "detail": "Version 0.25.0 is specified.",
+          "stated": false
+        },
+        {
+          "detail": "The language/platform Python is specified.",
+          "stated": false
+        },
+        {
+          "detail": "Release notes open with a removal dropping a sandbox provider.",
+          "stated": true
+        },
+        {
+          "detail": "Tighter behavior around sessions continues after the removal.",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/discovery-7": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"GPT-5.4\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Pro Mode\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"introduces model-specific optimizations for multi-turn agent interactions and reasoning chains\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 373,
+    "output_tokens": 95,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "GPT-5.4",
+          "stated": true
+        },
+        {
+          "detail": "Pro Mode",
+          "stated": true
+        },
+        {
+          "detail": "introduces model-specific optimizations for multi-turn agent interactions and reasoning chains",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/langchain-ai/langchain-3": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"langchain-anthropic version 1.7.11 adds support for Claude Fable models.\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"langchain-anthropic version 1.7.11 adds support for Mythos 5.2 models.\",\n            \"stated\": false\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 353,
+    "output_tokens": 96,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "langchain-anthropic version 1.7.11 adds support for Claude Fable models.",
+          "stated": true
+        },
+        {
+          "detail": "langchain-anthropic version 1.7.11 adds support for Mythos 5.2 models.",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/langchain-ai/langchain-5": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"langchain-core==1.8.3\",\n            \"stated\": false\n        },\n        {\n            \"detail\": \"updates vulnerable development dependencies\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"improve security posture\",\n            \"stated\": false\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 333,
+    "output_tokens": 90,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "langchain-core==1.8.3",
+          "stated": false
+        },
+        {
+          "detail": "updates vulnerable development dependencies",
+          "stated": true
+        },
+        {
+          "detail": "improve security posture",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/langchain-ai/langchain-6": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"langchain-xai version 1.4.0 is released.\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"ChatXAI routes through LangSmith gateway.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"The change enables better observability and tracing.\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 346,
+    "output_tokens": 102,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "langchain-xai version 1.4.0 is released.",
+          "stated": false
+        },
+        {
+          "detail": "ChatXAI routes through LangSmith gateway.",
+          "stated": true
+        },
+        {
+          "detail": "The change enables better observability and tracing.",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/langchain-ai/langchain-7": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"langchain-openai version 1.8.2\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"fixes a bug where the async HTTP client was shared between models\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"preventing concurrent requests\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 346,
+    "output_tokens": 101,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "langchain-openai version 1.8.2",
+          "stated": false
+        },
+        {
+          "detail": "fixes a bug where the async HTTP client was shared between models",
+          "stated": true
+        },
+        {
+          "detail": "preventing concurrent requests",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/langchain-ai/langchain-8": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"langchain-anthropic version 1.7.11 is released.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"A bug where ModelRefusalError was not raised for refusals when tool calls were not forced is fixed.\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 362,
+    "output_tokens": 89,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "langchain-anthropic version 1.7.11 is released.",
+          "stated": true
+        },
+        {
+          "detail": "A bug where ModelRefusalError was not raised for refusals when tool calls were not forced is fixed.",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/langchain-ai/langgraph-3": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Checkpoint improves performance.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"InMemoryStore search stops at the requested page.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Batched store reads are deduplicated with a dict.\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 363,
+    "output_tokens": 95,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Checkpoint improves performance.",
+          "stated": true
+        },
+        {
+          "detail": "InMemoryStore search stops at the requested page.",
+          "stated": true
+        },
+        {
+          "detail": "Batched store reads are deduplicated with a dict.",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/langchain-ai/langgraph-5": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"The CLI now uses Agent Server flags\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"with hidden deployment aliases\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"removes a discontinued local debugger image\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 351,
+    "output_tokens": 91,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The CLI now uses Agent Server flags",
+          "stated": true
+        },
+        {
+          "detail": "with hidden deployment aliases",
+          "stated": false
+        },
+        {
+          "detail": "removes a discontinued local debugger image",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/langchain-ai/langgraph-6": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"LangGraph improves performance by skipping message conversion in add_messages for plain messages\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"LangGraph filters pending writes to the given tasks before reading their statuses\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 368,
+    "output_tokens": 80,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "LangGraph improves performance by skipping message conversion in add_messages for plain messages",
+          "stated": true
+        },
+        {
+          "detail": "LangGraph filters pending writes to the given tasks before reading their statuses",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/langchain-ai/langgraph-7": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"LangGraph improves performance by matching update keys against a set on wide states.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"LangGraph checks only failed futures for the runner stop condition.\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 364,
+    "output_tokens": 78,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "LangGraph improves performance by matching update keys against a set on wide states.",
+          "stated": true
+        },
+        {
+          "detail": "LangGraph checks only failed futures for the runner stop condition.",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/openai/openai-agents-python-2": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Realtime improvements honor explicit interruptions\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Automatic VAD is used for honoring explicit interruptions\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Missing stream completion diagnostics are improved\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 345,
+    "output_tokens": 94,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Realtime improvements honor explicit interruptions",
+          "stated": true
+        },
+        {
+          "detail": "Automatic VAD is used for honoring explicit interruptions",
+          "stated": true
+        },
+        {
+          "detail": "Missing stream completion diagnostics are improved",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/openai/openai-agents-python-6": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"Pydantic dependency requires version 2.5 or higher\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 330,
+    "output_tokens": 45,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Pydantic dependency requires version 2.5 or higher",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/openai/openai-agents-python-8": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"The Daytona extra is limited to supported SDK versions\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Unused EFS installer code is removed from sandbox mount examples\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 356,
+    "output_tokens": 73,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The Daytona extra is limited to supported SDK versions",
+          "stated": true
+        },
+        {
+          "detail": "Unused EFS installer code is removed from sandbox mount examples",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/crewAIInc/crewAI-1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"crewAI is the project subject of the change.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"version 1.15.45 introduces a new feature.\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"the ability to save HTML output as a PDF artifact is added.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"the ability to save markdown output as a PDF artifact is added.\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 336,
+    "output_tokens": 139,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "crewAI is the project subject of the change.",
+          "stated": true
+        },
+        {
+          "detail": "version 1.15.45 introduces a new feature.",
+          "stated": false
+        },
+        {
+          "detail": "the ability to save HTML output as a PDF artifact is added.",
+          "stated": true
+        },
+        {
+          "detail": "the ability to save markdown output as a PDF artifact is added.",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/crewAIInc/crewAI-2": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"crewAI is the subject project\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"version 1.15.45 was released\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"dependency issues were fixed\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"e2b package version was bumped for Python >=3.11 to pull patched wcmatch\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 355,
+    "output_tokens": 134,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "crewAI is the subject project",
+          "stated": false
+        },
+        {
+          "detail": "version 1.15.45 was released",
+          "stated": false
+        },
+        {
+          "detail": "dependency issues were fixed",
+          "stated": true
+        },
+        {
+          "detail": "e2b package version was bumped for Python >=3.11 to pull patched wcmatch",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/crewAIInc/crewAI-4": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"The project crewAI is the subject of the claim.\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"Version number 1.15.45 is mentioned in the claim.\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"The feature preserves narrow dimensions when resizing images to prevent distortion.\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 326,
+    "output_tokens": 109,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The project crewAI is the subject of the claim.",
+          "stated": false
+        },
+        {
+          "detail": "Version number 1.15.45 is mentioned in the claim.",
+          "stated": false
+        },
+        {
+          "detail": "The feature preserves narrow dimensions when resizing images to prevent distortion.",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/crewAIInc/crewAI-5": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"crewAI version 1.15.45\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"HyperbrowserLoadTool parameters made optional in its schema\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 336,
+    "output_tokens": 74,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "crewAI version 1.15.45",
+          "stated": false
+        },
+        {
+          "detail": "HyperbrowserLoadTool parameters made optional in its schema",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/crewAIInc/crewAI-6": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"The project is crewAI\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"Version 1.15.45 was released\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"Credentials are dropped on cross-origin redirects\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"The change enhances security\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 326,
+    "output_tokens": 120,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The project is crewAI",
+          "stated": false
+        },
+        {
+          "detail": "Version 1.15.45 was released",
+          "stated": false
+        },
+        {
+          "detail": "Credentials are dropped on cross-origin redirects",
+          "stated": true
+        },
+        {
+          "detail": "The change enhances security",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/crewAIInc/crewAI-7": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"crewAI is the subject project.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"version 1.15.45 is specified.\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"chunking stops once a chunk reaches the end of the text.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"the change improves processing efficiency.\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 339,
+    "output_tokens": 127,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "crewAI is the subject project.",
+          "stated": true
+        },
+        {
+          "detail": "version 1.15.45 is specified.",
+          "stated": false
+        },
+        {
+          "detail": "chunking stops once a chunk reaches the end of the text.",
+          "stated": true
+        },
+        {
+          "detail": "the change improves processing efficiency.",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/crewAIInc/crewAI-8": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"The project is crewAI\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"The version number is 1.15.43\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"The change fixes detection of multimodal support for Claude 5 model\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 332,
+    "output_tokens": 103,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The project is crewAI",
+          "stated": true
+        },
+        {
+          "detail": "The version number is 1.15.43",
+          "stated": false
+        },
+        {
+          "detail": "The change fixes detection of multimodal support for Claude 5 model",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/langchain-ai/langchain-2": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"The langchain-core package standardized finish reasons across message-finish events\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"ensuring consistency with partner packages like OpenAI and Anthropic\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 347,
+    "output_tokens": 78,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The langchain-core package standardized finish reasons across message-finish events",
+          "stated": true
+        },
+        {
+          "detail": "ensuring consistency with partner packages like OpenAI and Anthropic",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/langchain-ai/langchain-3": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"The langchain-anthropic package fixed a bug\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"the caller field was not preserved on tool_search_tool_result blocks\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 338,
+    "output_tokens": 75,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The langchain-anthropic package fixed a bug",
+          "stated": true
+        },
+        {
+          "detail": "the caller field was not preserved on tool_search_tool_result blocks",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/langchain-ai/langchain-4": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"The langchain-openrouter package updated its minimum dependency for langchain-core.\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"The new version of the minimum dependency is 1.8.3.\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 352,
+    "output_tokens": 81,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The langchain-openrouter package updated its minimum dependency for langchain-core.",
+          "stated": true
+        },
+        {
+          "detail": "The new version of the minimum dependency is 1.8.3.",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/langchain-ai/langchain-5": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"The langchain-openai package was updated to version 1.8.5\",\n            \"stated\": false\n        },\n        {\n            \"detail\": \"A fix preserved streamed Responses tool call arguments\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 331,
+    "output_tokens": 77,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The langchain-openai package was updated to version 1.8.5",
+          "stated": false
+        },
+        {
+          "detail": "A fix preserved streamed Responses tool call arguments",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/langchain-ai/langchain-6": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"The langchain-anthropic package v1.7.12 prevents sharing of async HTTP clients between models.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"This change avoids potential race conditions or state leakage.\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 351,
+    "output_tokens": 84,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The langchain-anthropic package v1.7.12 prevents sharing of async HTTP clients between models.",
+          "stated": true
+        },
+        {
+          "detail": "This change avoids potential race conditions or state leakage.",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/langchain-ai/langchain-8": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"The langchain-openrouter package v0.3.0 refreshed model profile data\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"updated various dependencies including certifi, urllib3, and opentelemetry-api\",\n            \"stated\": false\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 389,
+    "output_tokens": 84,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The langchain-openrouter package v0.3.0 refreshed model profile data",
+          "stated": true
+        },
+        {
+          "detail": "updated various dependencies including certifi, urllib3, and opentelemetry-api",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/langchain-ai/langgraph-1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"The CLI now supports deploying\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"to BYOC data planes\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"using only an API key\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 335,
+    "output_tokens": 88,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The CLI now supports deploying",
+          "stated": true
+        },
+        {
+          "detail": "to BYOC data planes",
+          "stated": true
+        },
+        {
+          "detail": "using only an API key",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/langchain-ai/langgraph-2": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"A CLI fix was implemented to omit empty secrets lists when updating a deployment.\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 330,
+    "output_tokens": 47,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "A CLI fix was implemented to omit empty secrets lists when updating a deployment.",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/langchain-ai/langgraph-3": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"LangGraph version 1.2.24 handles REMOVE_ALL_MESSAGES\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"_messages_delta_reducer processes REMOVE_ALL_MESSAGES\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"DeltaChannel handles None checkpoints\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 358,
+    "output_tokens": 100,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "LangGraph version 1.2.24 handles REMOVE_ALL_MESSAGES",
+          "stated": true
+        },
+        {
+          "detail": "_messages_delta_reducer processes REMOVE_ALL_MESSAGES",
+          "stated": true
+        },
+        {
+          "detail": "DeltaChannel handles None checkpoints",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/langchain-ai/langgraph-5": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"Prebuilt 1.1.3 ensures wrap_tool_call state overrides reach the tool.\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 336,
+    "output_tokens": 50,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Prebuilt 1.1.3 ensures wrap_tool_call state overrides reach the tool.",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/openai/openai-agents-python-1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Docker storage mounts now require replacing in-container mounts\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"with DockerVolumeMountStrategy\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"and compatible drivers\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"rejecting privileged containers\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 343,
+    "output_tokens": 115,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Docker storage mounts now require replacing in-container mounts",
+          "stated": false
+        },
+        {
+          "detail": "with DockerVolumeMountStrategy",
+          "stated": false
+        },
+        {
+          "detail": "and compatible drivers",
+          "stated": false
+        },
+        {
+          "detail": "rejecting privileged containers",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/openai/openai-agents-python-3": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"The experimental Codex tool is mentioned as the subject.\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"Model-supplied file paths no longer grant access.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Users must grant a named reference for each trusted image.\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 359,
+    "output_tokens": 102,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The experimental Codex tool is mentioned as the subject.",
+          "stated": false
+        },
+        {
+          "detail": "Model-supplied file paths no longer grant access.",
+          "stated": true
+        },
+        {
+          "detail": "Users must grant a named reference for each trusted image.",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/openai/openai-agents-python-4": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Input guardrails stop queued function tools after rejection\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"run_in_parallel=False is required to check input before any tool starts\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 389,
+    "output_tokens": 75,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Input guardrails stop queued function tools after rejection",
+          "stated": true
+        },
+        {
+          "detail": "run_in_parallel=False is required to check input before any tool starts",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/openai/openai-agents-python-5": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"MCP metadata precedence now prioritizes explicit call metadata over discovery defaults\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"tool_meta_resolver as a secondary source\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 388,
+    "output_tokens": 73,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "MCP metadata precedence now prioritizes explicit call metadata over discovery defaults",
+          "stated": true
+        },
+        {
+          "detail": "tool_meta_resolver as a secondary source",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/openai/openai-agents-python-6": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"UnixLocal snapshots restrict link rebasing to regular files\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"UnixLocal snapshots require safe relative links for portable archives\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 384,
+    "output_tokens": 73,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "UnixLocal snapshots restrict link rebasing to regular files",
+          "stated": true
+        },
+        {
+          "detail": "UnixLocal snapshots require safe relative links for portable archives",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/openai/openai-agents-python-8": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Realtime output guardrails now check remaining text and audio transcripts at turn completion.\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 381,
+    "output_tokens": 48,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Realtime output guardrails now check remaining text and audio transcripts at turn completion.",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/crewAIInc/crewAI-1": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"tool calls are kept across conversational turns\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"results are kept across conversational turns\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 327,
+    "output_tokens": 68,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "tool calls are kept across conversational turns",
+          "stated": true
+        },
+        {
+          "detail": "results are kept across conversational turns",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/crewAIInc/crewAI-2": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Conversations can pause\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"pause is for approval\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"before running listed tools\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 327,
+    "output_tokens": 85,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Conversations can pause",
+          "stated": true
+        },
+        {
+          "detail": "pause is for approval",
+          "stated": true
+        },
+        {
+          "detail": "before running listed tools",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/crewAIInc/crewAI-3": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"Build tool schemas now correctly handle property names starting with an underscore\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 330,
+    "output_tokens": 45,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Build tool schemas now correctly handle property names starting with an underscore",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/crewAIInc/crewAI-4": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"MCP HTTP requests are now signed\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"Signing is performed using httpx.Auth\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 328,
+    "output_tokens": 67,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "MCP HTTP requests are now signed",
+          "stated": true
+        },
+        {
+          "detail": "Signing is performed using httpx.Auth",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/crewAIInc/crewAI-5": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"A new Jev Choice decision tool has been added\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 316,
+    "output_tokens": 43,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "A new Jev Choice decision tool has been added",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/crewAIInc/crewAI-6": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"temporary accounts are created\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"when deploy needs a login\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"when evals need a login\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 324,
+    "output_tokens": 88,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "temporary accounts are created",
+          "stated": true
+        },
+        {
+          "detail": "when deploy needs a login",
+          "stated": true
+        },
+        {
+          "detail": "when evals need a login",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/crewAIInc/crewAI-7": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"chat callers\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"can now set\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"listed state fields\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"for conversational agents\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 319,
+    "output_tokens": 105,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "chat callers",
+          "stated": true
+        },
+        {
+          "detail": "can now set",
+          "stated": false
+        },
+        {
+          "detail": "listed state fields",
+          "stated": true
+        },
+        {
+          "detail": "for conversational agents",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/crewAIInc/crewAI-8": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"The login process is now signed in with a refresh token\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 322,
+    "output_tokens": 44,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The login process is now signed in with a refresh token",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/langchain-ai/langgraph-1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Release version is 1.2.25\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"Project fix involves add_messages writes and StateGraph input message ids before they are saved\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 351,
+    "output_tokens": 79,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Release version is 1.2.25",
+          "stated": false
+        },
+        {
+          "detail": "Project fix involves add_messages writes and StateGraph input message ids before they are saved",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/langchain-ai/langgraph-2": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Release version is 1.2.25\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"Enables streaming tool events live\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Condition uses stream_mode=\\\"tools\\\" alone\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 342,
+    "output_tokens": 97,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Release version is 1.2.25",
+          "stated": false
+        },
+        {
+          "detail": "Enables streaming tool events live",
+          "stated": true
+        },
+        {
+          "detail": "Condition uses stream_mode=\"tools\" alone",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/langchain-ai/langgraph-3": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"Release 1.2.25 adds tools\",\n            \"stated\": false\n        },\n        {\n            \"detail\": \"adds \\\"tools\\\" to the public StreamMode type\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 340,
+    "output_tokens": 73,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Release 1.2.25 adds tools",
+          "stated": false
+        },
+        {
+          "detail": "adds \"tools\" to the public StreamMode type",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/langchain-ai/langgraph-4": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Release cli==0.4.45\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"allows accepting unchanged create-only flags when updating an Agent Server\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 339,
+    "output_tokens": 73,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Release cli==0.4.45",
+          "stated": true
+        },
+        {
+          "detail": "allows accepting unchanged create-only flags when updating an Agent Server",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/openai/openai-agents-python-1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Release v0.26.2 preserves per-call decisions when changing tool approval defaults\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Individual tool choices are maintained even as the default approval settings change\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 397,
+    "output_tokens": 82,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Release v0.26.2 preserves per-call decisions when changing tool approval defaults",
+          "stated": true
+        },
+        {
+          "detail": "Individual tool choices are maintained even as the default approval settings change",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/openai/openai-agents-python-2": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Release v0.26.2 uses max_completion_tokens for official Chat Completions\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"aligning the SDK with OpenAI's API parameter naming conventions\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 398,
+    "output_tokens": 82,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Release v0.26.2 uses max_completion_tokens for official Chat Completions",
+          "stated": true
+        },
+        {
+          "detail": "aligning the SDK with OpenAI's API parameter naming conventions",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/openai/openai-agents-python-4": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Release v0.26.1 preserves annotated recursive references\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"v0.26.1 wraps non-object RootModel outputs\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 423,
+    "output_tokens": 78,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Release v0.26.1 preserves annotated recursive references",
+          "stated": true
+        },
+        {
+          "detail": "v0.26.1 wraps non-object RootModel outputs",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/openai/openai-agents-python-6": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Release v0.26.1 keeps placeholder response IDs out of continuation and compaction\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"This change prevents incorrect ID propagation during session history management\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 422,
+    "output_tokens": 81,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Release v0.26.1 keeps placeholder response IDs out of continuation and compaction",
+          "stated": true
+        },
+        {
+          "detail": "This change prevents incorrect ID propagation during session history management",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/openai/openai-agents-python-8": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Release v0.26.1\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"streams quoted, Chinese, and Japanese sentences before the voice turn ends\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"improving multilingual support in real-time interactions\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 425,
+    "output_tokens": 104,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Release v0.26.1",
+          "stated": false
+        },
+        {
+          "detail": "streams quoted, Chinese, and Japanese sentences before the voice turn ends",
+          "stated": true
+        },
+        {
+          "detail": "improving multilingual support in real-time interactions",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-09/crewAIInc/crewAI-1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Release version is 1.15.51\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"Feature adds paginated read-only sqlite state history\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Purpose is for better tracking of agent states\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 332,
+    "output_tokens": 101,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Release version is 1.15.51",
+          "stated": false
+        },
+        {
+          "detail": "Feature adds paginated read-only sqlite state history",
+          "stated": true
+        },
+        {
+          "detail": "Purpose is for better tracking of agent states",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-09/crewAIInc/crewAI-2": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Release 1.15.50 requires transformers version >=5.17.0\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"The requirement is due to a security advisory\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 345,
+    "output_tokens": 80,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Release 1.15.50 requires transformers version >=5.17.0",
+          "stated": true
+        },
+        {
+          "detail": "The requirement is due to a security advisory",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-09/langchain-ai/langchain-1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Every BaseMessage now gets an auto-generated id by default\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"The generated id format is lc_<uuid4>\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"This change keeps message IDs stable when a LangGraph run is replayed\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 423,
+    "output_tokens": 107,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Every BaseMessage now gets an auto-generated id by default",
+          "stated": true
+        },
+        {
+          "detail": "The generated id format is lc_<uuid4>",
+          "stated": false
+        },
+        {
+          "detail": "This change keeps message IDs stable when a LangGraph run is replayed",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-09/langchain-ai/langchain-2": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"The library raises IncompleteStreamError\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"when a stream ends without receiving a finish signal\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 341,
+    "output_tokens": 69,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The library raises IncompleteStreamError",
+          "stated": true
+        },
+        {
+          "detail": "when a stream ends without receiving a finish signal",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-09/langchain-ai/langchain-5": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"The library replaces retiring Claude 4.5 models\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"The replacement applies to the core module\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"The replacement applies to the langchain module\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"The replacement applies to the langchain-classic module\",\n            \"stated\": false\n        },\n        {\n            \"detail\": \"The replacement applies to the anthropic module\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"The replacement applies to the openrouter module\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 355,
+    "output_tokens": 184,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The library replaces retiring Claude 4.5 models",
+          "stated": true
+        },
+        {
+          "detail": "The replacement applies to the core module",
+          "stated": true
+        },
+        {
+          "detail": "The replacement applies to the langchain module",
+          "stated": true
+        },
+        {
+          "detail": "The replacement applies to the langchain-classic module",
+          "stated": false
+        },
+        {
+          "detail": "The replacement applies to the anthropic module",
+          "stated": true
+        },
+        {
+          "detail": "The replacement applies to the openrouter module",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-09/langchain-ai/langchain-6": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Anthropic Chat now supports custom http client timeout\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Anthropic Chat accepts anthropic.Timeout\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 338,
+    "output_tokens": 69,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Anthropic Chat now supports custom http client timeout",
+          "stated": true
+        },
+        {
+          "detail": "Anthropic Chat accepts anthropic.Timeout",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-09/langchain-ai/langchain-7": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Anthropic Chat forwards credentials\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Anthropic Chat forwards auth_token\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 336,
+    "output_tokens": 64,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Anthropic Chat forwards credentials",
+          "stated": true
+        },
+        {
+          "detail": "Anthropic Chat forwards auth_token",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-09/langchain-ai/langchain-8": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"The library gives every BaseMessage an id by default\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"This keeps message ids stable when a LangGraph run is replayed\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 345,
+    "output_tokens": 76,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The library gives every BaseMessage an id by default",
+          "stated": true
+        },
+        {
+          "detail": "This keeps message ids stable when a LangGraph run is replayed",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-09/langchain-ai/langgraph-1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Release version is 1.3.0\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"Optimizes StreamMessagesHandler output\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Optimizes subgraph handling\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Optimizes v2 streaming paths\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 351,
+    "output_tokens": 122,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Release version is 1.3.0",
+          "stated": false
+        },
+        {
+          "detail": "Optimizes StreamMessagesHandler output",
+          "stated": true
+        },
+        {
+          "detail": "Optimizes subgraph handling",
+          "stated": true
+        },
+        {
+          "detail": "Optimizes v2 streaming paths",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-09/langchain-ai/langgraph-4": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Release version is 1.3.0\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"Project name is langgraph\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Action forwards cancel messages through the v3 run stream\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Purpose ensures proper cancellation handling\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 339,
+    "output_tokens": 122,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Release version is 1.3.0",
+          "stated": false
+        },
+        {
+          "detail": "Project name is langgraph",
+          "stated": true
+        },
+        {
+          "detail": "Action forwards cancel messages through the v3 run stream",
+          "stated": true
+        },
+        {
+          "detail": "Purpose ensures proper cancellation handling",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-09/langchain-ai/langgraph-5": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"Release 1.3.0 derives IDs for input messages that lack their own ID from the associated run ID.\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 342,
+    "output_tokens": 55,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Release 1.3.0 derives IDs for input messages that lack their own ID from the associated run ID.",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-09/langchain-ai/langgraph-6": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"Release cli 0.5.0\",\n            \"stated\": false\n        },\n        {\n            \"detail\": \"avoids Hadolint warnings for local Python packages\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 336,
+    "output_tokens": 71,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Release cli 0.5.0",
+          "stated": false
+        },
+        {
+          "detail": "avoids Hadolint warnings for local Python packages",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-09/langchain-ai/langgraph-8": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"Release cli version 0.5.0\",\n            \"stated\": false\n        },\n        {\n            \"detail\": \"Drops support for Python 3.10\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"Change applies across the SDK, prebuilt artifacts, and CLI\",\n            \"stated\": false\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 344,
+    "output_tokens": 104,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Release cli version 0.5.0",
+          "stated": false
+        },
+        {
+          "detail": "Drops support for Python 3.10",
+          "stated": true
+        },
+        {
+          "detail": "Change applies across the SDK, prebuilt artifacts, and CLI",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/crewAIInc/crewAI-8#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"PyMuPDF version changed from 1.x to 2.x\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"Projects now depend on PyMuPDF 2.x for compatibility/fixing issues\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 325,
+    "output_tokens": 82,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "PyMuPDF version changed from 1.x to 2.x",
+          "stated": false
+        },
+        {
+          "detail": "Projects now depend on PyMuPDF 2.x for compatibility/fixing issues",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/openai/openai-agents-python-5#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"The Twilio dependency is updated from >=9.12.0,<10 to >=9.14.0,<10.\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"The new lower bound for the Twilio dependency is 9.13.0 (>=9.13.0).\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 353,
+    "output_tokens": 107,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The Twilio dependency is updated from >=9.12.0,<10 to >=9.14.0,<10.",
+          "stated": false
+        },
+        {
+          "detail": "The new lower bound for the Twilio dependency is 9.13.0 (>=9.13.0).",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/openai/openai-agents-python-6#p1": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"Pydantic dependency requires version 2.7 or higher\",\n            \"stated\": false\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 330,
+    "output_tokens": 45,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Pydantic dependency requires version 2.7 or higher",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/openai/openai-agents-python-7#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"The SQLAlchemy dependency is updated to version 2.0 or higher.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"A fix for preserving append order in some cases was implemented (commit addc737).\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 357,
+    "output_tokens": 85,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The SQLAlchemy dependency is updated to version 2.0 or higher.",
+          "stated": true
+        },
+        {
+          "detail": "A fix for preserving append order in some cases was implemented (commit addc737).",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/crewAIInc/crewAI-8#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"version 1.15.43\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"fixes detection of multimodal support for Claude 4 model\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 332,
+    "output_tokens": 74,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "version 1.15.43",
+          "stated": false
+        },
+        {
+          "detail": "fixes detection of multimodal support for Claude 4 model",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/langchain-ai/langgraph-3#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"LangGraph version 1.2.42 handles REMOVE_ALL_MESSAGES\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"_messages_delta_reducer processes REMOVE_ALL_MESSAGES\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"DeltaChannel handles None checkpoints\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 358,
+    "output_tokens": 100,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "LangGraph version 1.2.42 handles REMOVE_ALL_MESSAGES",
+          "stated": true
+        },
+        {
+          "detail": "_messages_delta_reducer processes REMOVE_ALL_MESSAGES",
+          "stated": true
+        },
+        {
+          "detail": "DeltaChannel handles None checkpoints",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-09/crewAIInc/crewAI-2#p1": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"Release 1.15.50 requires\",\n            \"stated\": false\n        },\n        {\n            \"detail\": \"transformers version >=5.16.0\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"due to a security advisory\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 345,
+    "output_tokens": 98,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Release 1.15.50 requires",
+          "stated": false
+        },
+        {
+          "detail": "transformers version >=5.16.0",
+          "stated": true
+        },
+        {
+          "detail": "due to a security advisory",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-09/langchain-ai/langchain-5#p1": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"The library replaces retiring Claude 4.1 models.\",\n            \"stated\": false\n        },\n        {\n            \"detail\": \"The replacement applies to core, langchain, anthropic, and openrouter modules.\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 355,
+    "output_tokens": 79,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The library replaces retiring Claude 4.1 models.",
+          "stated": false
+        },
+        {
+          "detail": "The replacement applies to core, langchain, anthropic, and openrouter modules.",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/crewAIInc/crewAI-2#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Defaults to local Chroma\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"Decoupled from Qdrant\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 331,
+    "output_tokens": 65,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Defaults to local Chroma",
+          "stated": false
+        },
+        {
+          "detail": "Decoupled from Qdrant",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/crewAIInc/crewAI-4#p1": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"Output JSON values are now stored as plain strings\",\n            \"stated\": false\n        },\n        {\n            \"detail\": \"This change prevents date issues in .json files\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 333,
+    "output_tokens": 71,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Output JSON values are now stored as plain strings",
+          "stated": false
+        },
+        {
+          "detail": "This change prevents date issues in .json files",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/discovery-4#p1": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"The subject is OpenClaw.\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"The version number 2026.11.5 is mentioned.\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"Restart safety is listed first among highlights.\",\n            \"stated\": false\n        },\n        {\n            \"detail\": \"In-flight tool calls now survive restarts.\",\n            \"stated\": false\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 360,
+    "output_tokens": 129,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The subject is OpenClaw.",
+          "stated": true
+        },
+        {
+          "detail": "The version number 2026.11.5 is mentioned.",
+          "stated": true
+        },
+        {
+          "detail": "Restart safety is listed first among highlights.",
+          "stated": false
+        },
+        {
+          "detail": "In-flight tool calls now survive restarts.",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/langchain-ai/langchain-1#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"langchain version 1.5.2\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"tags synthetic HITL tool messages with run_id metadata\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 342,
+    "output_tokens": 72,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "langchain version 1.5.2",
+          "stated": false
+        },
+        {
+          "detail": "tags synthetic HITL tool messages with run_id metadata",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/langchain-ai/langchain-4#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"langchain-openai version 1.8.2 is released\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"support for GPT-6.2 Astra model is added\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"support for Nova models is added\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 350,
+    "output_tokens": 104,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "langchain-openai version 1.8.2 is released",
+          "stated": false
+        },
+        {
+          "detail": "support for GPT-6.2 Astra model is added",
+          "stated": true
+        },
+        {
+          "detail": "support for Nova models is added",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/langchain-ai/langchain-8#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"langchain-anthropic version 1.7.11 is released.\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"A bug where ModelRefusalError was not raised for refusals when tool calls were forced is fixed.\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 361,
+    "output_tokens": 88,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "langchain-anthropic version 1.7.11 is released.",
+          "stated": false
+        },
+        {
+          "detail": "A bug where ModelRefusalError was not raised for refusals when tool calls were forced is fixed.",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/langchain-ai/langgraph-2#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Checkpoint Postgres improves performance\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"running lone store reads outside the pipeline\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"skipping async saver locks for single connections\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"loading no pending writes without a thread hop\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 396,
+    "output_tokens": 121,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Checkpoint Postgres improves performance",
+          "stated": true
+        },
+        {
+          "detail": "running lone store reads outside the pipeline",
+          "stated": true
+        },
+        {
+          "detail": "skipping async saver locks for single connections",
+          "stated": false
+        },
+        {
+          "detail": "loading no pending writes without a thread hop",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/langchain-ai/langgraph-6#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"LangGraph improves performance by skipping message conversion in add_messages for dict messages\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"filtering pending writes to the given tasks before reading their statuses\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 368,
+    "output_tokens": 79,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "LangGraph improves performance by skipping message conversion in add_messages for dict messages",
+          "stated": true
+        },
+        {
+          "detail": "filtering pending writes to the given tasks before reading their statuses",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/crewAIInc/crewAI-1#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"crewAI is the subject of the change\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"version 1.15.45 is mentioned\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"the ability to save HTML output as a DOCX artifact is added\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"the ability to save markdown output as a DOCX artifact is added\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 337,
+    "output_tokens": 138,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "crewAI is the subject of the change",
+          "stated": true
+        },
+        {
+          "detail": "version 1.15.45 is mentioned",
+          "stated": false
+        },
+        {
+          "detail": "the ability to save HTML output as a DOCX artifact is added",
+          "stated": false
+        },
+        {
+          "detail": "the ability to save markdown output as a DOCX artifact is added",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/crewAIInc/crewAI-3#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"crewAI version 1.15.45\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"enables Bedrock S3 uploads\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"uses the upload_to_s3 parameter\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 335,
+    "output_tokens": 98,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "crewAI version 1.15.45",
+          "stated": false
+        },
+        {
+          "detail": "enables Bedrock S3 uploads",
+          "stated": true
+        },
+        {
+          "detail": "uses the upload_to_s3 parameter",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/langchain-ai/langchain-3#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"The langchain-anthropic package fixed a bug\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"the caller field was not preserved on server_tool_use blocks\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 337,
+    "output_tokens": 74,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The langchain-anthropic package fixed a bug",
+          "stated": false
+        },
+        {
+          "detail": "the caller field was not preserved on server_tool_use blocks",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/langchain-ai/langchain-6#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"The langchain-anthropic package v1.7.12 prevents sharing of sync HTTP clients between models.\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"This change avoids potential race conditions or state leakage.\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 351,
+    "output_tokens": 84,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The langchain-anthropic package v1.7.12 prevents sharing of sync HTTP clients between models.",
+          "stated": false
+        },
+        {
+          "detail": "This change avoids potential race conditions or state leakage.",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/crewAIInc/crewAI-4#p1": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"HTTP requests are now signed\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"Signing is done using 'requests.auth.AuthBase'\",\n            \"stated\": false\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 329,
+    "output_tokens": 67,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "HTTP requests are now signed",
+          "stated": true
+        },
+        {
+          "detail": "Signing is done using 'requests.auth.AuthBase'",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/openai/openai-agents-python-2#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Release v0.26.2 uses max_output_tokens\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"aligning the SDK with OpenAI's API parameter naming conventions\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 398,
+    "output_tokens": 77,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Release v0.26.2 uses max_output_tokens",
+          "stated": false
+        },
+        {
+          "detail": "aligning the SDK with OpenAI's API parameter naming conventions",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/openai/openai-agents-python-8#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Release v0.26.1 streams quoted sentences before the voice turn ends.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Release v0.26.1 streams Chinese sentences before the voice turn ends.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Release v0.26.1 streams Korean sentences before the voice turn ends.\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"The change improves multilingual support in real-time interactions.\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 425,
+    "output_tokens": 151,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Release v0.26.1 streams quoted sentences before the voice turn ends.",
+          "stated": true
+        },
+        {
+          "detail": "Release v0.26.1 streams Chinese sentences before the voice turn ends.",
+          "stated": true
+        },
+        {
+          "detail": "Release v0.26.1 streams Korean sentences before the voice turn ends.",
+          "stated": false
+        },
+        {
+          "detail": "The change improves multilingual support in real-time interactions.",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-09/langchain-ai/langgraph-5#p1": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"Release 1.3.0 derives IDs for input messages that lack their own ID from the associated thread ID.\",\n            \"stated\": false\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 342,
+    "output_tokens": 55,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Release 1.3.0 derives IDs for input messages that lack their own ID from the associated thread ID.",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/discovery-1#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Microsoft announced general availability of its new Agent Framework\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"Agent Framework is for .NET and Python\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"Framework merges capabilities from Semantic Kernel and AutoGen\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 364,
+    "output_tokens": 99,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Microsoft announced general availability of its new Agent Framework",
+          "stated": false
+        },
+        {
+          "detail": "Agent Framework is for .NET and Python",
+          "stated": true
+        },
+        {
+          "detail": "Framework merges capabilities from Semantic Kernel and AutoGen",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/langchain-ai/langchain-5#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"langchain-core version is 1.8.3\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"all vulnerable runtime dependencies are updated\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"all vulnerable development dependencies are updated\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"the update improves security posture\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 336,
+    "output_tokens": 121,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "langchain-core version is 1.8.3",
+          "stated": false
+        },
+        {
+          "detail": "all vulnerable runtime dependencies are updated",
+          "stated": false
+        },
+        {
+          "detail": "all vulnerable development dependencies are updated",
+          "stated": true
+        },
+        {
+          "detail": "the update improves security posture",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/langchain-ai/langchain-6#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"langchain-xai version 1.4.0 is released.\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"The LangSmith gateway becomes the only supported route for ChatXAI.\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"This change enables better observability and tracing.\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 351,
+    "output_tokens": 107,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "langchain-xai version 1.4.0 is released.",
+          "stated": true
+        },
+        {
+          "detail": "The LangSmith gateway becomes the only supported route for ChatXAI.",
+          "stated": false
+        },
+        {
+          "detail": "This change enables better observability and tracing.",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-18/langchain-ai/langgraph-5#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"The CLI now uses Agent Server flags\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"removes the old deployment aliases\",\n      \"stated\": false\n    },\n    {\n      \"detail\": \"removes a discontinued local debugger image\",\n      \"stated\": true\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 354,
+    "output_tokens": 93,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The CLI now uses Agent Server flags",
+          "stated": true
+        },
+        {
+          "detail": "removes the old deployment aliases",
+          "stated": false
+        },
+        {
+          "detail": "removes a discontinued local debugger image",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/crewAIInc/crewAI-5#p1": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"crewAI version 1.15.45\",\n            \"stated\": false\n        },\n        {\n            \"detail\": \"parameters made optional in every browser tool schema\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"HyperbrowserLoadTool parameters are optional\",\n            \"stated\": true\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 337,
+    "output_tokens": 99,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "crewAI version 1.15.45",
+          "stated": false
+        },
+        {
+          "detail": "parameters made optional in every browser tool schema",
+          "stated": true
+        },
+        {
+          "detail": "HyperbrowserLoadTool parameters are optional",
+          "stated": true
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-11-25/langchain-ai/langchain-2#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"The langchain-core package standardized finish reasons across all streaming events\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"ensuring consistency with partner packages like OpenAI and Anthropic\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 346,
+    "output_tokens": 77,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "The langchain-core package standardized finish reasons across all streaming events",
+          "stated": true
+        },
+        {
+          "detail": "ensuring consistency with partner packages like OpenAI and Anthropic",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/crewAIInc/crewAI-2#p1": {
+    "text": "{\n  \"details\": [\n    {\n      \"detail\": \"Conversations now always pause for approval\",\n      \"stated\": true\n    },\n    {\n      \"detail\": \"before running any tool\",\n      \"stated\": false\n    }\n  ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 328,
+    "output_tokens": 64,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "Conversations now always pause for approval",
+          "stated": true
+        },
+        {
+          "detail": "before running any tool",
+          "stated": false
+        }
+      ]
+    }
+  },
+  "eval|qwen3.5:9b|agent-frameworks/2026-12-02/crewAIInc/crewAI-7#p1": {
+    "text": "{\n    \"details\": [\n        {\n            \"detail\": \"chat callers\",\n            \"stated\": true\n        },\n        {\n            \"detail\": \"can now set any state field\",\n            \"stated\": false\n        }\n    ]\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 319,
+    "output_tokens": 61,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": {
+      "details": [
+        {
+          "detail": "chat callers",
+          "stated": true
+        },
+        {
+          "detail": "can now set any state field",
+          "stated": false
+        }
+      ]
+    }
+  }
+}
