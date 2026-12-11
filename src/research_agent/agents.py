@@ -70,7 +70,8 @@ Split the Claim into Details and mark each one stated or not stated in the Evide
   appear in some Detail. Copy every word of the Claim that contains a digit into a Detail
   exactly as written.
 - Mark a Detail stated only if the Evidence states it. A Detail the Evidence only implies is
-  not stated."""
+  not stated. The same fact in other words is stated: a release line "Fix X" or "Save X"
+  states that X now works, and "20+" states "more than 20"."""
 
 SUBMIT_CLAIMS_TOOL = {
     "type": "function",
