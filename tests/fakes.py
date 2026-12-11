@@ -1,10 +1,12 @@
 """Scripted ports for tests. They answer from canned data and never touch the network."""
 
+import json
 from collections import Counter
 from datetime import UTC, datetime
 
 from pydantic import BaseModel
 
+from research_agent.claims import CriticReply, MarkedDetail
 from research_agent.ports import ChatResult, Page, Release, ToolCall, WebError
 
 
@@ -20,6 +22,22 @@ def reply(
         tool_calls=tool_calls or [],
         parsed=parsed,
     )
+
+
+def marked(verdict: str = "supported", reason: str = "ok", messages=None) -> CriticReply:
+    """The Critic reply whose marks make the Verdict rule give `verdict`; `reason` is a Detail.
+
+    Pass the Critic `messages` so a supported Detail repeats the Claim: its digits are then
+    covered, or the coverage check would stop the Claim being supported.
+    """
+    stated = verdict == "supported"
+    text = reason
+    if stated and messages:
+        text = f"{reason} {json.loads(messages[-1]['content'])['claim']}"
+    details = [MarkedDetail(detail=text, stated=stated)]
+    if verdict == "partly_supported":
+        details.append(MarkedDetail(detail="ok", stated=True))
+    return CriticReply(details=details)
 
 
 # a script that fails Discovery, for runs where "every Seed and Discovery failed" must hold

@@ -5,8 +5,9 @@ from datetime import UTC, date, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
+from fakes import marked
 
-from research_agent.claims import Verdict
+from research_agent.claims import CriticReply
 from research_agent.guard import evidence_found, normalise
 from research_agent.ports import ChatResult, Release, ToolCall
 from research_agent.run import run_watch
@@ -73,7 +74,7 @@ def claim(text="Async checkpoints", url=None, ev=EV, tag="v1", seed="o/a"):
 class LLM:
     def __init__(self, researcher, critic=None):
         self.researcher = researcher
-        self.critic = critic or (lambda m: Verdict(verdict="supported", reason="ok"))
+        self.critic = critic or (lambda m: marked("supported", "ok", m))
         self.calls = []
         self.turns = {}
 
@@ -245,10 +246,10 @@ def test_critic_invalid_reply_is_unsupported(tmp_path):
 
 @pytest.mark.parametrize("v", ["partly_supported", "unsupported"])
 def test_non_supported_verdicts_not_rendered(tmp_path, v):
-    llm = LLM(once(claim()), lambda m: Verdict(verdict=v, reason="because why"))
+    llm = LLM(once(claim()), lambda m: marked(v, "because why", m))
     r = go(tmp_path, llm, {"o/a": [rel("o/a")]})
     c = r.claims[0]
-    assert c.status != "supported" and c.last_reason == "because why"
+    assert c.status != "supported" and c.last_reason == "not stated in Evidence: because why"
     assert c.checks[0].result == v and c.checks[0].by == "critic"
     assert "Async checkpoints" not in body_of(r)
 
@@ -259,7 +260,7 @@ def test_critic_gets_claim_and_evidence_uses_schema(tmp_path):
     _, _, msgs, _, schema = [c for c in llm.calls if c[1] == "critic"][0]
     s = json.dumps(msgs)
     assert "CLAIM-TXT" in s and EV in s
-    assert schema is Verdict
+    assert schema is CriticReply
 
 
 # ---- researcher loop

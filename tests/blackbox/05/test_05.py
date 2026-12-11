@@ -3,7 +3,8 @@ import subprocess
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-from research_agent.claims import Verdict
+from fakes import marked
+
 from research_agent.ports import ChatResult, Release, ToolCall, WebError
 from research_agent.run import run_watch
 from research_agent.watch import Watch
@@ -81,7 +82,7 @@ class LLM:
         self.calls.append((branch, role))
         if role == "critic":
             r = res()
-            r.parsed = Verdict(verdict="supported", reason="ok")
+            r.parsed = marked("supported", "ok", messages)
             return r
         n = self.turns[branch] = self.turns.get(branch, 0) + 1
         return self.researcher(branch, n)

@@ -3,11 +3,17 @@ from pathlib import Path
 
 import pytest
 from fakes import FakeLLM, reply
-from test_graph import ruling
 
 from research_agent import evals, labels
+from research_agent.claims import Verdict
 from research_agent.cli import main
 from research_agent.store import connect
+
+
+def ruling(verdict):
+    # evals.judge_row still sends Verdict; ticket 03 moves it to CriticReply and drops this helper
+    return reply(parsed=Verdict(verdict=verdict, reason="ok"))
+
 
 FIXTURE = Path(__file__).parent / "fixtures" / "labelled.jsonl"
 EVAL_TAPE = Path(__file__).parent / "fixtures" / "replay" / "eval"

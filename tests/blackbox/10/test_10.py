@@ -70,8 +70,8 @@ DISC_CLAIM = {
     "release_tag": None,
 }
 SUPPORTED = reply(
-    text='{"verdict": "supported", "reason": "ok"}',
-    parsed={"verdict": "supported", "reason": "ok"},
+    text='{"details": [{"detail": "ok", "stated": true}]}',
+    parsed={"details": [{"detail": "ok", "stated": True}]},
 )
 
 

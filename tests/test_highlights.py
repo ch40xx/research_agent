@@ -1,9 +1,8 @@
 from datetime import date
 
 import pytest
-from fakes import FakeLLM, FakeWeb, release, reply
+from fakes import FakeLLM, FakeWeb, marked, release, reply
 
-from research_agent.claims import Verdict
 from research_agent.highlights import Selection, sentence_count
 from research_agent.ports import ToolCall
 from research_agent.run import run_watch
@@ -16,7 +15,8 @@ W = Watch(name="demo", topic="t", seeds=["a/one"])
 
 
 def ok():
-    return reply(parsed=Verdict(verdict="supported", reason="ok"))
+    # the Detail repeats the Claims' digits, or the coverage check leaves them uncovered
+    return reply(parsed=marked("supported", "Claims 1 2 3 4"))
 
 
 def script(n=4, *extra):
@@ -78,7 +78,7 @@ def test_invalid_or_duplicate_ids_mean_no_highlights(tmp_path, ids):
 
 def test_dropped_claim_id_is_invalid(tmp_path):
     s = script(4)
-    s[("a/one", "critic", 4)] = reply(parsed=Verdict(verdict="unsupported", reason="no"))
+    s[("a/one", "critic", 4)] = reply(parsed=marked("unsupported", "no"))
     # an empty resubmit withdraws the rejected Claim
     s[("a/one", "researcher", 2)] = reply(
         tool_calls=[ToolCall("t", "submit_claims", {"claims": []})]
@@ -113,7 +113,7 @@ def test_bad_summary_is_left_out_but_claims_stay(tmp_path, summary_reply):
 
 
 @pytest.mark.parametrize(
-    "critic", [reply(parsed=Verdict(verdict="partly_supported", reason="x")), RuntimeError("down")]
+    "critic", [reply(parsed=marked("partly_supported", "x")), RuntimeError("down")]
 )
 def test_summary_failing_the_critic_is_left_out(tmp_path, critic):
     s = {

@@ -2,8 +2,8 @@ import json
 from datetime import UTC, date, datetime
 
 import pytest
+from fakes import marked
 
-from research_agent.claims import Verdict
 from research_agent.ports import ChatResult, Page, Release, ToolCall, WebError
 from research_agent.run import run_watch
 from research_agent.watch import Share, Watch, split_budget
@@ -101,7 +101,7 @@ class LLM:
         if role == "critic":
             self.k += 1
             r = res(cost=self.cost)
-            r.parsed = Verdict(verdict=self.critic(self.k), reason="why")
+            r.parsed = marked(self.critic(self.k), "why", messages)
             return r
         self.n += 1
         self.seen.append(json.dumps(messages, default=str))

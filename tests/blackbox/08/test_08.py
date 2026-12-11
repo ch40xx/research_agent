@@ -4,9 +4,9 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "06"))
+from fakes import marked  # noqa: E402
 from test_06 import Web, claim, rel, res, submit  # noqa: E402
 
-from research_agent.claims import Verdict  # noqa: E402
 from research_agent.run import run_watch  # noqa: E402
 from research_agent.watch import Watch  # noqa: E402
 
@@ -41,7 +41,7 @@ class LLM:
             if role == "critic":
                 self.critic_msgs.append(json.dumps(messages, default=str))
                 r = res()
-                r.parsed = Verdict(verdict=self.sv, reason="why")
+                r.parsed = marked(self.sv, "why", messages)
                 return r
             if schema is not None:
                 if self.sel_error:
@@ -55,7 +55,7 @@ class LLM:
         if role == "critic":
             self.k += 1
             r = res()
-            r.parsed = Verdict(verdict=self.cv(self.k), reason="why")
+            r.parsed = marked(self.cv(self.k), "why", messages)
             return r
         return submit(*[cl(i) for i in range(1, self.n + 1)])
 

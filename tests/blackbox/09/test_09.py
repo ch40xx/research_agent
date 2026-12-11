@@ -4,9 +4,9 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "06"))
+from fakes import marked  # noqa: E402
 from test_06 import Web, call, claim, fetch, rel, res, search, submit  # noqa: E402
 
-from research_agent.claims import Verdict  # noqa: E402
 from research_agent.run import run_watch  # noqa: E402
 from research_agent.watch import Watch  # noqa: E402
 
@@ -31,7 +31,7 @@ class LLM:
     def chat(self, *, branch, role, messages, tools=None, schema=None):
         if role == "critic":
             r = res()
-            r.parsed = Verdict(verdict="supported", reason="why")
+            r.parsed = marked("supported", "why", messages)
             return r
         if branch == "merge":
             if schema is not None:

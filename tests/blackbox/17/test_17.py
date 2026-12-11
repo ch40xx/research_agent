@@ -1,7 +1,8 @@
 from datetime import UTC, date, datetime
 
+from fakes import marked
+
 from research_agent.agents import revision_turn
-from research_agent.claims import Verdict
 from research_agent.ports import ChatResult, Release, ToolCall
 from research_agent.run import run_watch
 from research_agent.watch import Watch
@@ -73,7 +74,7 @@ class LLM:
     def chat(self, *, branch, role, messages, tools=None, schema=None):
         if role == "critic":
             r = res()
-            r.parsed = Verdict(verdict="supported", reason="ok")
+            r.parsed = marked("supported", "ok", messages)
             return r
         self.calls.setdefault(branch, []).append([dict(m) for m in messages])
         n = len(self.calls[branch])

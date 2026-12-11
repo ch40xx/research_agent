@@ -3,9 +3,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "02b"))
+from fakes import marked  # noqa: E402
 from test_02b import LLM, claim, go, rel, res, submit  # noqa: E402
-
-from research_agent.claims import Verdict  # noqa: E402
 
 RELS = {"o/a": [rel("o/a")]}
 ID = "o/a-1"
@@ -28,7 +27,7 @@ def verdicts(*vs):
 
 
 def always(v, reason):
-    return lambda m: Verdict(verdict=v, reason=reason)
+    return lambda m: marked(v, reason, m)
 
 
 def footer(md):
@@ -41,16 +40,21 @@ def body(md):
 
 def test_rejected_three_times_is_dropped_and_listed(tmp_path):
     llm = LLM(
-        script(submit(claim("T0")), submit(rev(text="T1")), submit(rev(text="T2"))),
+        script(submit(claim("Ta")), submit(rev(text="Tb")), submit(rev(text="Tc"))),
         always("unsupported", "nope"),
     )
     r = go(tmp_path, llm, RELS)
     c = r.claims[0]
-    assert (c.status, c.version, c.last_reason, c.rejected_by) == ("dropped", 3, "nope", "critic")
+    assert (c.status, c.version, c.last_reason, c.rejected_by) == (
+        "dropped",
+        3,
+        "not stated in Evidence: nope",
+        "critic",
+    )
     assert llm.n("critic") == 3
-    assert "T2: nope (critic)" in footer(r.report_md)
+    assert "Tc: not stated in Evidence: nope (critic)" in footer(r.report_md)
     assert "Dropped" in footer(r.report_md)
-    assert "T2" not in body(r.report_md)
+    assert "Tc" not in body(r.report_md)
 
 
 def test_never_more_than_three_checks(tmp_path):
@@ -65,8 +69,8 @@ def test_never_more_than_three_checks(tmp_path):
 
 def test_rejected_once_then_fixed_is_kept_v2(tmp_path):
     v = verdicts(
-        Verdict(verdict="unsupported", reason="too vague"),
-        Verdict(verdict="supported", reason="ok"),
+        marked("unsupported", "too vague"),
+        marked("supported", "ok"),
     )
     llm = LLM(script(submit(claim("old")), submit(rev(text="new"))), v)
     r = go(tmp_path, llm, RELS)
@@ -82,8 +86,8 @@ def test_rejected_once_then_fixed_is_kept_v2(tmp_path):
 
 def test_revision_turn_lists_id_and_reason(tmp_path):
     v = verdicts(
-        Verdict(verdict="unsupported", reason="REASON-XYZ"),
-        Verdict(verdict="supported", reason="ok"),
+        marked("unsupported", "REASON-XYZ"),
+        marked("supported", "ok"),
     )
     llm = LLM(script(submit(claim("old")), submit(rev(text="new"))), v)
     go(tmp_path, llm, RELS)
@@ -134,7 +138,7 @@ def test_partly_supported_is_revised_then_dropped(tmp_path):
     r = go(tmp_path, llm, RELS)
     c = r.claims[0]
     assert c.status == "dropped" and len(c.checks) == 3
-    assert "c: half (critic)" in footer(r.report_md)
+    assert "c: not stated in Evidence: half (critic)" in footer(r.report_md)
     assert "- c (" not in r.report_md
 
 
@@ -144,14 +148,14 @@ def test_omitted_id_is_withdrawn(tmp_path):
     c = r.claims[0]
     assert c.status == "withdrawn" and c.version == 1
     assert llm.n("critic") == 1
-    assert "A: meh (withdrawn)" in footer(r.report_md)
+    assert "A: not stated in Evidence: meh (withdrawn)" in footer(r.report_md)
     assert "- A (" not in r.report_md
 
 
 def test_supported_claim_not_sent_back(tmp_path):
     def critic(m):
         bad = "BAD-ONE" in json.dumps(m)
-        return Verdict(verdict="unsupported" if bad else "supported", reason="r")
+        return marked("unsupported" if bad else "supported", "r", m)
 
     second = submit({**claim("BAD-ONE2"), "id": "o/a-2"})
     llm = LLM(script(submit(claim("GOOD"), claim("BAD-ONE")), second), critic)

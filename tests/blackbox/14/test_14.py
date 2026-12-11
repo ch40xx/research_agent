@@ -1,6 +1,7 @@
 from datetime import UTC, date, datetime
 
-from research_agent.claims import Verdict
+from fakes import marked
+
 from research_agent.ports import ChatResult, Release, ToolCall
 from research_agent.run import run_watch
 from research_agent.watch import Watch
@@ -60,7 +61,7 @@ class LLM:
         if role == "critic":
             self.critic_calls += 1
             r = res()
-            r.parsed = Verdict(verdict="supported", reason="ok")
+            r.parsed = marked("supported", "ok", messages)
             return r
         self.n += 1
         if self.n == 1:
