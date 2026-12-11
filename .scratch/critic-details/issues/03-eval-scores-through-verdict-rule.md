@@ -15,7 +15,7 @@ Spec: Interfaces > Contracts (Eval); Implementation Decisions > Eval; Testing De
   - the test records its own marked-Detail replies in a temp dir and replays them, and they are scored through the Verdict rule;
   - the results file's `prompt_sha256` differs from the hash in `evals/results/critic-holdout-20261210T143358Z.json`;
   - a change to the `claims` module source alone changes the hash, so a resumed run re-scores.
-- [ ] Migrate bb `13` and `test_evals.py` to marked-Detail replies that give the same outcomes.
+- [ ] Migrate bb `13` and `test_evals.py` to marked-Detail replies that give the same outcomes. Delete the local `ruling` shim slice 02 added there.
 - [ ] Mark the `test_evals.py` test that replays the committed `tests/fixtures/replay/eval` fixture expected-fail, with the reason "eval fixture predates CriticReply". Do not re-record any fixture.
 
 **Watcher step (outside the checklist):** the Ship gate (dev runs, holdout, pass or miss) starts after this ticket is green.

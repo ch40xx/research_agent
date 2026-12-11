@@ -29,7 +29,7 @@ Spec: Interfaces > Contracts (`judge`, Error reasons); Implementation Decisions 
 
   Tests that only import these helpers (`test_discovery`, `test_store`, bb `04`, `07`, `11`) must stay green.
 - [ ] Mark `tests/test_replay.py::test_thin_recording_replays_offline` expected-fail with the reason "thin fixture predates CriticReply". Do not re-record any fixture.
-- [ ] Do not change `evals.py` or its tests (ticket 03).
+- [ ] Do not change `evals.py` or its tests (ticket 03), except one local `ruling(verdict) -> Verdict` shim in `tests/test_evals.py` so it stops importing `ruling` from test_graph (user, 2026-12-11; ticket 03 deletes it).
 
 **Watcher step (outside the checklist):** none until the Ship gate.
 
