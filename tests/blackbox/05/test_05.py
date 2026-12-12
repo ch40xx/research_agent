@@ -263,7 +263,7 @@ def test_cli_all_seeds_fail_exits_nonzero(tmp_path):
 
 def test_coverage_and_uncovered_list(tmp_path):
     def researcher(b, n):
-        return submit(claim("only v1", b, "v1")) if n == 1 else res("d")
+        return submit(claim("only the first", b, "v1")) if n == 1 else res("d")
 
     rels = {"o/a": [rel("o/a", "v1"), rel("o/a", "v2")], "o/b": [rel("o/b", "v1")]}
     r = go(tmp_path, LLM(researcher), rels, AB)

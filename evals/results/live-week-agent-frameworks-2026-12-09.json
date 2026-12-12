@@ -1,0 +1,48 @@
+{
+  "kind": "live-week",
+  "watch": "agent-frameworks",
+  "end_date": "2026-12-09",
+  "before": {
+    "code": "stored run from the 2026-12-10 backfill (code before this milestone, no number pre-check), data/research_agent.sqlite",
+    "seed_status": {
+      "supported": 19
+    },
+    "discovery_status": {
+      "supported": 7,
+      "dropped": 1
+    },
+    "guard_reasons": {
+      "evidence not found in source": 2
+    },
+    "critic_checks": 29,
+    "researcher_calls": 14,
+    "max_revision_rounds": 1,
+    "highlights": 3,
+    "uncovered_releases": 9
+  },
+  "after": {
+    "code": "994f6c0ea76b5c8eae71164b862cfaabf8876d92 (number pre-check), run into a store copy",
+    "seed_status": {
+      "withdrawn": 11,
+      "supported": 7
+    },
+    "discovery_status": {
+      "supported": 5
+    },
+    "guard_reasons": {
+      "numbers not in evidence": 15,
+      "evidence not found in source": 1
+    },
+    "critic_checks": 12,
+    "researcher_calls": 15,
+    "max_revision_rounds": 1,
+    "highlights": 0,
+    "uncovered_releases": 14
+  },
+  "notes": [
+    "one live run each; Researcher output varies run to run",
+    "seed_status/discovery_status: latest version of each Claim",
+    "researcher_calls excludes the Highlights calls (branch merge)",
+    "after has no Highlights: the selection call returned an invalid pick (pre-existing behaviour, 12 supported Claims were available)"
+  ]
+}

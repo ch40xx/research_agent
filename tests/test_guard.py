@@ -8,6 +8,7 @@ from research_agent.guard import (
     evidence_found,
     guard_reason,
     match_release,
+    missing_numbers,
     normalise,
 )
 
@@ -121,3 +122,25 @@ def test_empty_title_never_matches():
     rels = [release("v1", "2026-01-06T00:00:00")]
     assert match_release("", rels) is None
     assert guard_reason(rels[0].url, "x", "", rels) == TAG_NOT_IN_WINDOW
+
+
+@pytest.mark.parametrize(
+    "claim,evidence,missing",
+    [
+        ("Fixed in 1.8.", "released 1.8.3", ["1.8"]),  # a prefix is not the whole number
+        ("Adds 3 agents.", "adds 13 agents", ["3"]),
+        ("Shipped 1.8.2.", "tag v1.8.2", []),  # letters before the number don't hide it
+        ("Needs 3.", "1.0.0-alpha.3", []),
+        ("Pinned to 1.8.3.", "langchain-core==1.8.3", []),
+        ("Fixed in 1.6.2.", "fixed in 1.6.2", []),  # sentence-final period is not part of it
+        ("Allows 1,000 items.", "allows 1000 items", []),
+        ("Allows 1000 items.", "allows 1,000 items", []),
+        ("Up to 1,000,000.", "up to 1000", ["1000000"]),
+        ("Adds 2 and 1.8 and 2 and 1.8.", "adds 5", ["2", "1.8"]),  # once each, Claim order
+        ("Streaming is supported.", "streaming is supported", []),
+        ("Streaming is supported.", "added in 1.2", []),
+        ("Uses 10 and 7.", "uses 7", ["10"]),
+    ],
+)
+def test_missing_numbers(claim, evidence, missing):
+    assert missing_numbers(claim, evidence) == missing

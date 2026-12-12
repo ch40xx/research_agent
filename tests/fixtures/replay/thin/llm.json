@@ -7,14 +7,14 @@
     "est_cost_usd": 0.0,
     "tool_calls": [
       {
-        "id": "call_mtxc2oky",
+        "id": "call_47utr3oj",
         "name": "fetch",
         "arguments": {
           "url": "https://github.com/langchain-ai/langgraph/releases/tag/1.2.25"
         }
       },
       {
-        "id": "call_vdjqh5xp",
+        "id": "call_29naqp9k",
         "name": "fetch",
         "arguments": {
           "url": "https://github.com/langchain-ai/langgraph/releases/tag/cli%3D%3D0.4.45"
@@ -31,41 +31,10 @@
     "est_cost_usd": 0.0,
     "tool_calls": [
       {
-        "id": "call_y449i7kx",
+        "id": "call_tknserfd",
         "name": "search",
         "arguments": {
           "query": "agent frameworks new releases announcements past week"
-        }
-      }
-    ],
-    "parsed": null
-  },
-  "discovery|researcher|2": {
-    "text": "",
-    "model": "qwen3.5:9b",
-    "input_tokens": 970,
-    "output_tokens": 142,
-    "est_cost_usd": 0.0,
-    "tool_calls": [
-      {
-        "id": "call_h0w8mnby",
-        "name": "fetch",
-        "arguments": {
-          "url": "https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026"
-        }
-      },
-      {
-        "id": "call_kfjfiv4h",
-        "name": "fetch",
-        "arguments": {
-          "url": "https://jfound.net/spotlight/five-agent-frameworks-ship-and-workos-hands-agents-an-auth-md"
-        }
-      },
-      {
-        "id": "call_h3em252x",
-        "name": "fetch",
-        "arguments": {
-          "url": "https://www.paperclipped.de/en/blog/ai-agent-framework-releases-february-2026"
         }
       }
     ],
@@ -75,11 +44,11 @@
     "text": "",
     "model": "qwen3.5:9b",
     "input_tokens": 2938,
-    "output_tokens": 409,
+    "output_tokens": 520,
     "est_cost_usd": 0.0,
     "tool_calls": [
       {
-        "id": "call_nso8rqle",
+        "id": "call_i9gg3kin",
         "name": "submit_claims",
         "arguments": {
           "claims": [
@@ -87,25 +56,115 @@
               "evidence": "fix(langgraph): give add_messages writes and StateGraph input message ids before they are saved (#9772)",
               "release_tag": "langgraph==1.2.25",
               "source_url": "https://github.com/langchain-ai/langgraph/releases/tag/1.2.25",
-              "text": "langgraph 1.2.25 fixes a bug where add_messages writes and StateGraph input message IDs were not provided before being saved."
+              "text": "The langgraph 1.2.25 release fixes a bug where add_messages writes and StateGraph input message IDs were not provided before being saved."
             },
             {
               "evidence": "fix(langgraph): stream tool events live with stream_mode=\"tools\" alone (#9779)",
               "release_tag": "langgraph==1.2.25",
               "source_url": "https://github.com/langchain-ai/langgraph/releases/tag/1.2.25",
-              "text": "langgraph 1.2.25 enables streaming tool events live when using stream_mode=\"tools\" alone."
+              "text": "The langgraph 1.2.25 release enables streaming tool events live when using stream_mode=\"tools\" alone."
             },
             {
               "evidence": "fix(langgraph): add \"tools\" to the public `StreamMode` type (#9778)",
               "release_tag": "langgraph==1.2.25",
               "source_url": "https://github.com/langchain-ai/langgraph/releases/tag/1.2.25",
-              "text": "langgraph 1.2.25 adds \"tools\" to the public StreamMode type."
+              "text": "The langgraph 1.2.25 release adds \"tools\" to the public StreamMode type."
+            },
+            {
+              "evidence": "refactor(langgraph): name the `__root__` channel with a `ROOT` constant (#9775)",
+              "release_tag": "langgraph==1.2.25",
+              "source_url": "https://github.com/langchain-ai/langgraph/releases/tag/1.2.25",
+              "text": "The langgraph 1.2.25 release refactors code by naming the __root__ channel with a ROOT constant."
             },
             {
               "evidence": "feat(cli): accept unchanged create-only flags when updating an Agent Server (#9943)",
               "release_tag": "cli==0.4.45",
               "source_url": "https://github.com/langchain-ai/langgraph/releases/tag/cli%3D%3D0.4.45",
-              "text": "langgraph-cli 0.4.45 accepts unchanged create-only flags when updating an Agent Server."
+              "text": "The langgraph-cli 0.4.45 release adds support for accepting unchanged create-only flags when updating an Agent Server."
+            }
+          ]
+        }
+      }
+    ],
+    "parsed": null
+  },
+  "discovery|researcher|2": {
+    "text": "",
+    "model": "qwen3.5:9b",
+    "input_tokens": 956,
+    "output_tokens": 161,
+    "est_cost_usd": 0.0,
+    "tool_calls": [
+      {
+        "id": "call_4nhas7gb",
+        "name": "fetch",
+        "arguments": {
+          "url": "https://buttondown.com/ultradune/archive/eval-004-ai-agent-frameworks-langgraph-vs-crewai"
+        }
+      },
+      {
+        "id": "call_gtaqzkmx",
+        "name": "fetch",
+        "arguments": {
+          "url": "https://for.you.com/posts/ai-agent-frameworks-converge-on-mcp-as-2026-sdk-releases-3841d5c4"
+        }
+      },
+      {
+        "id": "call_da1x7ej1",
+        "name": "fetch",
+        "arguments": {
+          "url": "https://www.joineta.org/blog/this-week-in-ai-agents-big-updates-and-releases-you-need-to-know"
+        }
+      }
+    ],
+    "parsed": null
+  },
+  "langchain-ai/langgraph|researcher|3": {
+    "text": "",
+    "model": "qwen3.5:9b",
+    "input_tokens": 4181,
+    "output_tokens": 506,
+    "est_cost_usd": 0.0,
+    "tool_calls": [
+      {
+        "id": "call_7xkljuh9",
+        "name": "submit_claims",
+        "arguments": {
+          "claims": [
+            {
+              "evidence": "fix(langgraph): give add_messages writes and StateGraph input message ids before they are saved (#9772)",
+              "id": "langchain-ai/langgraph-1",
+              "release_tag": null,
+              "source_url": "https://github.com/langchain-ai/langgraph/releases/tag/1.2.25",
+              "text": "The langgraph release fixes a bug where add_messages writes and StateGraph input message IDs were not provided before being saved."
+            },
+            {
+              "evidence": "fix(langgraph): stream tool events live with stream_mode=\"tools\" alone (#9779)",
+              "id": "langchain-ai/langgraph-2",
+              "release_tag": null,
+              "source_url": "https://github.com/langchain-ai/langgraph/releases/tag/1.2.25",
+              "text": "The langgraph release enables streaming tool events live when using stream_mode=\"tools\" alone."
+            },
+            {
+              "evidence": "fix(langgraph): add \"tools\" to the public `StreamMode` type (#9778)",
+              "id": "langchain-ai/langgraph-3",
+              "release_tag": null,
+              "source_url": "https://github.com/langchain-ai/langgraph/releases/tag/1.2.25",
+              "text": "The langgraph release adds \"tools\" to the public StreamMode type."
+            },
+            {
+              "evidence": "refactor(langgraph): name the `__root__` channel with a `ROOT` constant (#9775)",
+              "id": "langchain-ai/langgraph-4",
+              "release_tag": null,
+              "source_url": "https://github.com/langchain-ai/langgraph/releases/tag/1.2.25",
+              "text": "The langgraph release refactors code by naming the __root__ channel with a ROOT constant."
+            },
+            {
+              "evidence": "feat(cli): accept unchanged create-only flags when updating an Agent Server (#9943)",
+              "id": "langchain-ai/langgraph-cli-0",
+              "release_tag": null,
+              "source_url": "https://github.com/langchain-ai/langgraph/releases/tag/cli%3D%3D0.4.45",
+              "text": "The langgraph-cli release adds support for accepting unchanged create-only flags when updating an Agent Server."
             }
           ]
         }
@@ -116,237 +175,188 @@
   "discovery|researcher|3": {
     "text": "",
     "model": "qwen3.5:9b",
-    "input_tokens": 7267,
-    "output_tokens": 922,
+    "input_tokens": 7030,
+    "output_tokens": 958,
     "est_cost_usd": 0.0,
     "tool_calls": [
       {
-        "id": "call_pv8v3kc9",
+        "id": "call_wsblije0",
         "name": "submit_claims",
         "arguments": {
-          "claims": "[{\"text\": \"OpenAI Agents SDK v1.0.0-alpha.3 introduces a new Codex harness as the default agent loop, replacing the previous agents namespace.\", \"source_url\": \"https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026\", \"evidence\": \"OpenAI Agents SDK (Python) v1.0.0-alpha.3 2026-12-02 08:37 Prerelease, GitHub only New openai_agents namespace; v0 code moves to openai_agents.classic\"}, {\"text\": \"CrewAI releases 1.15.46 through 1.15.48 add features including tool approval pauses before MCP requests and a fix for path traversal vulnerabilities.\", \"source_url\": \"https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026\", \"evidence\": \"CrewAI 1.15.46 to 1.15.48 2026-11-30 to 2026-12-02 Features and fixes Tool approval pauses, MCP request signing, a path traversal fix\"}, {\"text\": \"LangGraph v1.2.25 is released with stream_mode=\\\"tools\\\" now streaming tool events on its own when used alone.\", \"source_url\": \"https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026\", \"evidence\": \"LangGraph 1.2.25 2026-12-01 15:43 Fixes stream_mode=\\\"tools\\\" now streams tool events on its own\"}, {\"text\": \"Pydantic AI v2.78.0 introduces compatibility notes for durable execution, where Agent-graph waits go through durable_sleep and affect AWS Lambda behavior.\", \"source_url\": \"https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026\", \"evidence\": \"Pydantic AI v2.78.0 2026-12-02 16:07 Minor, with compatibility notes Agent-graph waits now go through durable_sleep\"}, {\"text\": \"Agno v3.3.0 requires a database migration before serving and changes authorization defaults so token scopes count alongside stored roles.\", \"source_url\": \"https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026\", \"evidence\": \"Agno v3.3.0 2026-12-02 14:15 Breaking, migration required Run the database migration before serving\"}, {\"text\": \"Mastra @mastra/core v1.87.0 introduces breaking changes including cancelQueuedMessages() now returning a promise and stricter createSkill() validation.\", \"source_url\": \"https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026\", \"evidence\": \"@mastra/core 1.87.0 Minor, with breaking changes cancelQueuedMessages() now returns a promise; stricter createSkill()}, {\"text\": \"A2A Python SDK v1.4.0 adds an OpenTelemetry plugin for tracing agent-to-agent calls and fixes client-side SSE stream decoding.\", \"source_url\": \"https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026\", \"evidence\": \"A2A Python SDK v1.4.0 2026-11-30 10:59 Minor OpenTelemetry plugin, client fixes\"}, {\"text\": \"Microsoft Agent Framework Python v1.6.0 includes a built-in Shell tool for Docker-backed execution and enables instrumentation on by default.\", \"source_url\": \"https://jfound.net/spotlight/five-agent-frameworks-ship-and-workos-hands-agents-an-auth-md\", \"evidence\": \"Two days after Python 1.5.0, Microsoft Agent Framework cut 1.6.0 with two things that matter: a built-in Shell tool that can execute locally or against a Docker container\"}]"
+          "claims": [
+            {
+              "evidence": "LangGraph v1.1.2 (Mar 12) \u2014 Remote graph API context support, stream part generic ordering fix.",
+              "source_url": "https://buttondown.com/ultradune/archive/eval-004-ai-agent-frameworks-langgraph-vs-crewai",
+              "text": "LangGraph v1.1.2 released on Mar 12, 2026 with remote graph API context support and stream part generic ordering fix."
+            },
+            {
+              "evidence": "OpenAI Agents SDK v0.12.1 (Mar 13) \u2014 Preserved approval rejection messages across resume flows.",
+              "source_url": "https://buttondown.com/ultradune/archive/eval-004-ai-agent-frameworks-langgraph-vs-crewai",
+              "text": "OpenAI Agents SDK released multiple versions in March 2026 including v0.12.1 on Mar 13 with preserved approval rejection messages across resume flows."
+            },
+            {
+              "evidence": "CrewAI v1.10.1 (Mar 4) \u2014 Gemini GenAI upgrade, A2A Jupyter support, MCP tool loading fixes.",
+              "source_url": "https://buttondown.com/ultradune/archive/eval-004-ai-agent-frameworks-langgraph-vs-crewai",
+              "text": "CrewAI released version 1.10.1 on Mar 4, 2026 with Gemini GenAI upgrades and A2A Jupyter support."
+            },
+            {
+              "evidence": "Microsoft merged AutoGen and Semantic Kernel into Microsoft Agent Framework, released a release candidate on February 19, 2026, and declared 1.0 general availability in early April with native MCP and A2A support for Python and .NET.",
+              "source_url": "https://for.you.com/posts/ai-agent-frameworks-converge-on-mcp-as-2026-sdk-releases-3841d5c4",
+              "text": "Microsoft merged AutoGen and Semantic Kernel into Microsoft Agent Framework with native MCP and A2A support for Python and .NET."
+            },
+            {
+              "evidence": "OpenAI overhauled its Agents SDK in April 2026, adding native sandbox execution, sub-agent patterns, filesystem tools and first-class MCP support.",
+              "source_url": "https://for.you.com/posts/ai-agent-frameworks-converge-on-mcp-as-2026-sdk-releases-3841d5c4",
+              "text": "OpenAI overhauled its Agents SDK in April 2026 adding native sandbox execution, sub-agent patterns, filesystem tools and first-class MCP support."
+            },
+            {
+              "evidence": "Anthropic renamed it from the Claude Code SDK, signalling ambitions beyond coding. Reviewers broadly agree that it treats the agent as a stateful runtime with deep operating-system access.",
+              "source_url": "https://for.you.com/posts/ai-agent-frameworks-converge-on-mcp-as-2026-sdk-releases-3841d5c4",
+              "text": "Anthropic renamed the Claude Code SDK to Claude Agent SDK with deep operating-system access for file operations, Bash running, code searching and web content fetching."
+            },
+            {
+              "evidence": "The MCP 2026-07-28 specification shipped on schedule, and its maintainers describe it as the largest revision since launch. It removes the initialize handshake and the Mcp-Session-Id header.",
+              "source_url": "https://for.you.com/posts/ai-agent-frameworks-converge-on-mcp-as-2026-sdk-releases-3841d5c4",
+              "text": "The MCP 2026-07-28 specification shipped on schedule and removes the initialize handshake and Mcp-Session-Id header for improved infrastructure handling."
+            },
+            {
+              "evidence": "ADK Java 1.0 and Go 1.0 shipped early in the year.",
+              "source_url": "https://for.you.com/posts/ai-agent-frameworks-converge-on-mcp-as-2026-sdk-releases-3841d5c4",
+              "text": "Google ADK Java 1.0 and Go 1.0 shipped early in 2026 with a graph-based workflow runtime that handles routing, fan-out and fan-in, loops and retries."
+            }
+          ]
         }
       }
     ],
     "parsed": null
   },
-  "langchain-ai/langgraph|critic|1": {
-    "text": "{\n  \"verdict\": \"supported\",\n  \"reason\": \"The evidence explicitly mentions fixing 'add_messages writes' and providing 'StateGraph input message ids' in the context of a fix (issue #9772), which directly supports the claim that version 1.2.25 addresses this specific bug.\"\n}",
+  "langchain-ai/langgraph|researcher|4": {
+    "text": "submit_claims: [{\"id\": \"langchain-ai/langgraph-1\", \"text\": \"The langgraph 1.2.25 release fixes a bug where add_messages writes and StateGraph input message IDs were not provided before being saved.\", \"source_url\": \"https://github.com/langchain-ai/langgraph/releases/tag/1.2.25\", \"evidence\": \"fix(langgraph): give add_messages writes and StateGraph input message ids before they are saved (#9772)\", \"release_tag\": \"langgraph==1.2.25\"}, {\"id\": \"langchain-ai/langgraph-2\", \"text\": \"The langgraph 1.2.25 release enables streaming tool events live when using stream_mode=\\\"tools\\\" alone.\", \"source_url\": \"https://github.com/langchain-ai/langgraph/releases/tag/1.2.25\", \"evidence\": \"fix(langgraph): stream tool events live with stream_mode=\\\"tools\\\" alone (#9779)\", \"release_tag\": \"langgraph==1.2.25\"}, {\"id\": \"langchain-ai/langgraph-3\", \"text\": \"The langgraph 1.2.25 release adds \\\"tools\\\" to the public StreamMode type.\", \"source_url\": \"https://github.com/langchain-ai/langgraph/releases/tag/1.2.25\", \"evidence\": \"fix(langgraph): add \\\"tools\\\" to the public `StreamMode` type (#9778)\", \"release_tag\": \"langgraph==1.2.25\"}, {\"id\": \"langchain-ai/langgraph-4\", \"text\": \"The langgraph 1.2.25 release refactors code by naming the __root__ channel with a ROOT constant.\", \"source_url\": \"https://github.com/langchain-ai/langgraph/releases/tag/1.2.25\", \"evidence\": \"refactor(langgraph): name the `__root__` channel with a `ROOT` constant (#9775)\", \"release_tag\": \"langgraph==1.2.25\"}, {\"id\": \"langchain-ai/langgraph-cli-0\", \"text\": \"The langgraph-cli 0.4.45 release adds support for accepting unchanged create-only flags when updating an Agent Server.\", \"source_url\": \"https://github.com/langchain-ai/langgraph/releases/tag/cli%3D%3D0.4.45\", \"evidence\": \"feat(cli): accept unchanged create-only flags when updating an Agent Server (#9943)\", \"release_tag\": \"cli==0.4.45\"}]",
     "model": "qwen3.5:9b",
-    "input_tokens": 168,
-    "output_tokens": 71,
+    "input_tokens": 5214,
+    "output_tokens": 563,
+    "est_cost_usd": 0.0,
+    "tool_calls": [],
+    "parsed": null
+  },
+  "discovery|critic|1": {
+    "text": "{\n  \"verdict\": \"supported\",\n  \"reason\": \"The evidence text is identical to the claim and explicitly states all the features mentioned (native sandbox execution, sub-agent patterns, filesystem tools, and first-class MCP support) were added in April 2026.\"\n}",
+    "model": "qwen3.5:9b",
+    "input_tokens": 180,
+    "output_tokens": 62,
     "est_cost_usd": 0.0,
     "tool_calls": [],
     "parsed": {
       "verdict": "supported",
-      "reason": "The evidence explicitly mentions fixing 'add_messages writes' and providing 'StateGraph input message ids' in the context of a fix (issue #9772), which directly supports the claim that version 1.2.25 addresses this specific bug."
+      "reason": "The evidence text is identical to the claim and explicitly states all the features mentioned (native sandbox execution, sub-agent patterns, filesystem tools, and first-class MCP support) were added in April 2026."
     }
+  },
+  "langchain-ai/langgraph|researcher|5": {
+    "text": "",
+    "model": "qwen3.5:9b",
+    "input_tokens": 5801,
+    "output_tokens": 586,
+    "est_cost_usd": 0.0,
+    "tool_calls": [
+      {
+        "id": "call_bh44numq",
+        "name": "submit_claims",
+        "arguments": {
+          "claims": [
+            {
+              "evidence": "fix(langgraph): give add_messages writes and StateGraph input message ids before they are saved (#9772)",
+              "id": "langchain-ai/langgraph-1",
+              "release_tag": "langgraph==1.2.25",
+              "source_url": "https://github.com/langchain-ai/langgraph/releases/tag/1.2.25",
+              "text": "The langgraph 1.2.25 release fixes a bug where add_messages writes and StateGraph input message IDs were not provided before being saved."
+            },
+            {
+              "evidence": "fix(langgraph): stream tool events live with stream_mode=\"tools\" alone (#9779)",
+              "id": "langchain-ai/langgraph-2",
+              "release_tag": "langgraph==1.2.25",
+              "source_url": "https://github.com/langchain-ai/langgraph/releases/tag/1.2.25",
+              "text": "The langgraph 1.2.25 release enables streaming tool events live when using stream_mode=\"tools\" alone."
+            },
+            {
+              "evidence": "fix(langgraph): add \"tools\" to the public `StreamMode` type (#9778)",
+              "id": "langchain-ai/langgraph-3",
+              "release_tag": "langgraph==1.2.25",
+              "source_url": "https://github.com/langchain-ai/langgraph/releases/tag/1.2.25",
+              "text": "The langgraph 1.2.25 release adds \"tools\" to the public StreamMode type."
+            },
+            {
+              "evidence": "refactor(langgraph): name the `__root__` channel with a `ROOT` constant (#9775)",
+              "id": "langchain-ai/langgraph-4",
+              "release_tag": "langgraph==1.2.25",
+              "source_url": "https://github.com/langchain-ai/langgraph/releases/tag/1.2.25",
+              "text": "The langgraph 1.2.25 release refactors code by naming the __root__ channel with a ROOT constant."
+            },
+            {
+              "evidence": "feat(cli): accept unchanged create-only flags when updating an Agent Server (#9943)",
+              "id": "langchain-ai/langgraph-cli-0",
+              "release_tag": "cli==0.4.45",
+              "source_url": "https://github.com/langchain-ai/langgraph/releases/tag/cli%3D%3D0.4.45",
+              "text": "The langgraph-cli 0.4.45 release adds support for accepting unchanged create-only flags when updating an Agent Server."
+            }
+          ]
+        }
+      }
+    ],
+    "parsed": null
   },
   "discovery|researcher|4": {
     "text": "",
     "model": "qwen3.5:9b",
-    "input_tokens": 7292,
-    "output_tokens": 862,
+    "input_tokens": 6063,
+    "output_tokens": 817,
     "est_cost_usd": 0.0,
     "tool_calls": [
       {
-        "id": "call_lwwjz12c",
+        "id": "call_4fy5qlhd",
         "name": "submit_claims",
         "arguments": {
           "claims": [
             {
-              "evidence": "OpenAI Agents SDK (Python) v1.0.0-alpha.3 2026-12-02 08:37 Prerelease, GitHub only New openai_agents namespace; v0 code moves to openai_agents.classic",
-              "source_url": "https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026",
-              "text": "OpenAI Agents SDK v1.0.0-alpha.3 swaps its default loop for the Codex harness, moving existing Python workflows to openai_agents.classic."
-            },
-            {
-              "evidence": "CrewAI 1.15.46 to 1.15.48 2026-11-30 to 2026-12-02 Features and fixes Tool approval pauses, MCP request signing",
-              "source_url": "https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026",
-              "text": "CrewAI releases 1.15.46 to 1.15.48 add tool approval pauses before tools run and MCP request signing."
-            },
-            {
-              "evidence": "LangGraph 1.2.25 2026-12-01 15:43 Fixes stream_mode=\"tools\" now streams tool events on its own",
-              "source_url": "https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026",
-              "text": "LangGraph 1.2.25 adds stream_mode=\"tools\" which now streams tool events on its own."
-            },
-            {
-              "evidence": "v2.78.0 opens with compatibility notes. The ones with deployment impact: Agent-graph waits now go through durable_sleep, so on AWS Lambda...",
-              "source_url": "https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026",
-              "text": "Pydantic AI v2.78.0 changes durable execution waits to go through durable_sleep, affecting AWS Lambda deployments."
-            },
-            {
-              "evidence": "Required migration. Run MigrationManager(db).up() or the AgentOS database migration endpoint before serving Company",
-              "source_url": "https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026",
-              "text": "Agno v3.3.0 requires a database migration before serving and changes authorization defaults to count token scopes alongside stored roles."
-            },
-            {
-              "evidence": "@mastra/core 1.87.0 Minor, with breaking changes Agent.cancelQueuedMessages() now returns a promise; call sites must await it.",
-              "source_url": "https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026",
-              "text": "Mastra @mastra/core 1.87.0 introduces breaking changes including cancelQueuedMessages() now returning a promise."
-            },
-            {
-              "evidence": "The A2A Python SDK 1.4.0 adds an OpenTelemetry plugin, wrap-call hooks for client and server plugins",
-              "source_url": "https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026",
-              "text": "A2A Python SDK v1.4.0 adds an OpenTelemetry plugin for tracing agent-to-agent calls."
-            },
-            {
-              "evidence": "Two days after Python 1.5.0, Microsoft Agent Framework cut 1.6.0 with two things that matter: a built-in Shell tool that can execute locally or against a Docker container",
-              "source_url": "https://jfound.net/spotlight/five-agent-frameworks-ship-and-workos-hands-agents-an-auth-md",
-              "text": "Microsoft Agent Framework Python 1.6.0 includes a built-in Shell tool that can execute locally or against a Docker container."
-            }
-          ]
-        }
-      }
-    ],
-    "parsed": null
-  },
-  "langchain-ai/langgraph|critic|2": {
-    "text": "{\n  \"verdict\": \"supported\",\n  \"reason\": \"The evidence explicitly states that the fix enables streaming tool events live when using `stream_mode=\" }",
-    "model": "qwen3.5:9b",
-    "input_tokens": 159,
-    "output_tokens": 37,
-    "est_cost_usd": 0.0,
-    "tool_calls": [],
-    "parsed": {
-      "verdict": "supported",
-      "reason": "The evidence explicitly states that the fix enables streaming tool events live when using `stream_mode="
-    }
-  },
-  "discovery|critic|1": {
-    "text": "{\n\"verdict\": \"partly_supported\",\n\"reason\": \"The evidence confirms that in version v1.0.0-alpha.3, the old v0 code moved to `openai_agents.classic` and a new namespace was introduced. However, it does not explicitly state that this change involved 'swapping its default loop for the Codex harness,' which is a specific technical detail missing from the provided text.\"\n}",
-    "model": "qwen3.5:9b",
-    "input_tokens": 204,
-    "output_tokens": 91,
-    "est_cost_usd": 0.0,
-    "tool_calls": [],
-    "parsed": {
-      "verdict": "partly_supported",
-      "reason": "The evidence confirms that in version v1.0.0-alpha.3, the old v0 code moved to `openai_agents.classic` and a new namespace was introduced. However, it does not explicitly state that this change involved 'swapping its default loop for the Codex harness,' which is a specific technical detail missing from the provided text."
-    }
-  },
-  "langchain-ai/langgraph|critic|3": {
-    "text": "{\n    \"verdict\": \"supported\",\n    \"reason\": \"The evidence explicitly states that a fix was made to 'add tools to the public StreamMode type', which directly confirms the claim.\"\n}",
-    "model": "qwen3.5:9b",
-    "input_tokens": 157,
-    "output_tokens": 45,
-    "est_cost_usd": 0.0,
-    "tool_calls": [],
-    "parsed": {
-      "verdict": "supported",
-      "reason": "The evidence explicitly states that a fix was made to 'add tools to the public StreamMode type', which directly confirms the claim."
-    }
-  },
-  "discovery|critic|2": {
-    "text": "{\n  \"verdict\": \"supported\",\n  \"reason\": \"The evidence explicitly lists the version range (1.15.46 to 1.15.48) and confirms that both 'Tool approval pauses' and 'MCP request signing' were included as features in those releases, matching all details of the claim.\"\n}",
-    "model": "qwen3.5:9b",
-    "input_tokens": 201,
-    "output_tokens": 75,
-    "est_cost_usd": 0.0,
-    "tool_calls": [],
-    "parsed": {
-      "verdict": "supported",
-      "reason": "The evidence explicitly lists the version range (1.15.46 to 1.15.48) and confirms that both 'Tool approval pauses' and 'MCP request signing' were included as features in those releases, matching all details of the claim."
-    }
-  },
-  "langchain-ai/langgraph|critic|4": {
-    "text": "{\n    \"verdict\": \"supported\",\n    \"reason\": \"The evidence explicitly states that the feature allows accepting 'unchanged create-only flags' specifically for the action of 'updating an Agent Server', which directly matches the claim.\"\n}",
-    "model": "qwen3.5:9b",
-    "input_tokens": 155,
-    "output_tokens": 52,
-    "est_cost_usd": 0.0,
-    "tool_calls": [],
-    "parsed": {
-      "verdict": "supported",
-      "reason": "The evidence explicitly states that the feature allows accepting 'unchanged create-only flags' specifically for the action of 'updating an Agent Server', which directly matches the claim."
-    }
-  },
-  "discovery|critic|3": {
-    "text": "{\n    \"verdict\": \"supported\",\n    \"reason\": \"The evidence explicitly states that in version 1.2.25, the fix for `stream_mode=\" }",
-    "model": "qwen3.5:9b",
-    "input_tokens": 178,
-    "output_tokens": 41,
-    "est_cost_usd": 0.0,
-    "tool_calls": [],
-    "parsed": {
-      "verdict": "supported",
-      "reason": "The evidence explicitly states that in version 1.2.25, the fix for `stream_mode="
-    }
-  },
-  "discovery|critic|4": {
-    "text": "{\n  \"verdict\": \"unsupported\",\n  \"reason\": \"The evidence confirms a required migration but fails to mention Agno v3.3.0, nor does it state that authorization defaults changed to count token scopes alongside stored roles.\"\n}",
-    "model": "qwen3.5:9b",
-    "input_tokens": 161,
-    "output_tokens": 54,
-    "est_cost_usd": 0.0,
-    "tool_calls": [],
-    "parsed": {
-      "verdict": "unsupported",
-      "reason": "The evidence confirms a required migration but fails to mention Agno v3.3.0, nor does it state that authorization defaults changed to count token scopes alongside stored roles."
-    }
-  },
-  "discovery|critic|5": {
-    "text": "{\n    \"verdict\": \"supported\",\n    \"reason\": \"The evidence explicitly states that version 1.4.0 of the A2A Python SDK includes an 'OpenTelemetry plugin'. While it does not use the exact phrase 'agent-to-agent calls', this is implied by the context of the SDK (Agent-to-Agent) and the mention of client/server plugins, making the claim fully supported.\"\n}",
-    "model": "qwen3.5:9b",
-    "input_tokens": 166,
-    "output_tokens": 88,
-    "est_cost_usd": 0.0,
-    "tool_calls": [],
-    "parsed": {
-      "verdict": "supported",
-      "reason": "The evidence explicitly states that version 1.4.0 of the A2A Python SDK includes an 'OpenTelemetry plugin'. While it does not use the exact phrase 'agent-to-agent calls', this is implied by the context of the SDK (Agent-to-Agent) and the mention of client/server plugins, making the claim fully supported."
-    }
-  },
-  "discovery|critic|6": {
-    "text": "{\n    \"verdict\": \"supported\",\n    \"reason\": \"The evidence explicitly states that version 1.6.0 of the Microsoft Agent Framework includes a built-in Shell tool capable of executing both locally and against a Docker container, which fully matches the claim.\"\n}",
-    "model": "qwen3.5:9b",
-    "input_tokens": 182,
-    "output_tokens": 59,
-    "est_cost_usd": 0.0,
-    "tool_calls": [],
-    "parsed": {
-      "verdict": "supported",
-      "reason": "The evidence explicitly states that version 1.6.0 of the Microsoft Agent Framework includes a built-in Shell tool capable of executing both locally and against a Docker container, which fully matches the claim."
-    }
-  },
-  "discovery|researcher|5": {
-    "text": "",
-    "model": "qwen3.5:9b",
-    "input_tokens": 5269,
-    "output_tokens": 478,
-    "est_cost_usd": 0.0,
-    "tool_calls": [
-      {
-        "id": "call_r6g206vz",
-        "name": "submit_claims",
-        "arguments": {
-          "claims": [
-            {
-              "evidence": "OpenAI Agents SDK (Python) v1.0.0-alpha.3 2026-12-02 08:37 Prerelease, GitHub only New openai_agents namespace; v0 code moves to openai_agents.classic",
+              "evidence": "LangGraph v1.1.2 (Mar 12) \u2014 Remote graph API context support, stream part generic ordering fix.",
               "id": "discovery-1",
               "release_tag": null,
-              "source_url": "https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026",
-              "text": "OpenAI Agents SDK v1.0.0-alpha.3 introduces a new openai_agents namespace and moves the old v0 code to openai_agents.classic."
+              "source_url": "https://buttondown.com/ultradune/archive/eval-004-ai-agent-frameworks-langgraph-vs-crewai",
+              "text": "LangGraph v1.1.2 released on Mar 12 with remote graph API context support and stream part generic ordering fix."
             },
             {
-              "evidence": "v2.78.0 opens with compatibility notes. The ones with deployment impact: Agent-graph waits now go through durable_sleep, so on AWS Lambda...",
-              "id": "discovery-4",
+              "evidence": "OpenAI Agents SDK v0.12.1 (Mar 13) \u2014 Preserved approval rejection messages across resume flows.",
+              "id": "discovery-2",
               "release_tag": null,
-              "source_url": "https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026",
-              "text": "Pydantic AI v2.78.0 changes durable execution waits to go through durable_sleep."
+              "source_url": "https://buttondown.com/ultradune/archive/eval-004-ai-agent-frameworks-langgraph-vs-crewai",
+              "text": "OpenAI Agents SDK released multiple versions in March including v0.12.1 on Mar 13 with preserved approval rejection messages across resume flows."
             },
             {
-              "evidence": "Required migration. Run MigrationManager(db).up() or the AgentOS database migration endpoint before serving Company",
-              "id": "discovery-5",
-              "release_tag": null,
-              "source_url": "https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026",
-              "text": "Agno v3.3.0 requires a database migration before serving."
-            },
-            {
-              "evidence": "@mastra/core 1.87.0 Minor, with breaking changes Agent.cancelQueuedMessages() now returns a promise; call sites must await it.",
+              "evidence": "Anthropic renamed it from the Claude Code SDK, signalling ambitions beyond coding. Reviewers broadly agree that it treats the agent as a stateful runtime with deep operating-system access.",
               "id": "discovery-6",
               "release_tag": null,
-              "source_url": "https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026",
-              "text": "Mastra @mastra/core 1.87.0 introduces breaking changes including cancelQueuedMessages() now returning a promise."
+              "source_url": "https://for.you.com/posts/ai-agent-frameworks-converge-on-mcp-as-2026-sdk-releases-3841d5c4",
+              "text": "Anthropic renamed the Claude Code SDK to Claude Agent SDK with deep operating-system access for file operations, Bash running, code searching and web content fetching."
+            },
+            {
+              "evidence": "The MCP 2026-07-28 specification shipped on schedule, and its maintainers describe it as the largest revision since launch. It removes the initialize handshake and the Mcp-Session-Id header.",
+              "id": "discovery-7",
+              "release_tag": null,
+              "source_url": "https://for.you.com/posts/ai-agent-frameworks-converge-on-mcp-as-2026-sdk-releases-3841d5c4",
+              "text": "The MCP specification shipped on schedule and removes the initialize handshake and Mcp-Session-Id header for improved infrastructure handling."
+            },
+            {
+              "evidence": "Microsoft merged AutoGen and Semantic Kernel into Microsoft Agent Framework, released a release candidate on February 19, 2026, and declared 1.0 general availability in early April with native MCP and A2A support for Python and .NET.",
+              "id": "discovery-4",
+              "release_tag": null,
+              "source_url": "https://for.you.com/posts/ai-agent-frameworks-converge-on-mcp-as-2026-sdk-releases-3841d5c4",
+              "text": "Microsoft merged AutoGen and Semantic Kernel into Microsoft Agent Framework with native MCP and A2A support for Python and .NET, released a release candidate on February 19, 2026, and declared 1.0 general availability in early April."
+            },
+            {
+              "evidence": "ADK Java 1.0 and Go 1.0 shipped early in the year.",
+              "id": "discovery-8",
+              "release_tag": null,
+              "source_url": "https://for.you.com/posts/ai-agent-frameworks-converge-on-mcp-as-2026-sdk-releases-3841d5c4",
+              "text": "Google ADK Java 1.0 and Go 1.0 shipped early in the year with a graph-based workflow runtime that handles routing, fan-out and fan-in, loops and retries."
             }
           ]
         }
@@ -354,82 +364,94 @@
     ],
     "parsed": null
   },
-  "discovery|critic|7": {
-    "text": "{\n  \"verdict\": \"supported\",\n  \"reason\": \"The evidence explicitly states that version 1.0.0-alpha.3 introduces a new 'openai_agents' namespace and moves the old v0 code to 'openai_agents.classic', which directly matches every detail in the claim.\"\n}",
+  "discovery|critic|2": {
+    "text": "{\n  \"verdict\": \"supported\",\n  \"reason\": \"The evidence text explicitly states the version number, release date, and both specific features mentioned in the claim (remote graph API context support and stream part generic ordering fix), confirming that all parts of the claim are directly supported by the provided text.\"\n}",
     "model": "qwen3.5:9b",
-    "input_tokens": 204,
+    "input_tokens": 174,
     "output_tokens": 67,
     "est_cost_usd": 0.0,
     "tool_calls": [],
     "parsed": {
       "verdict": "supported",
-      "reason": "The evidence explicitly states that version 1.0.0-alpha.3 introduces a new 'openai_agents' namespace and moves the old v0 code to 'openai_agents.classic', which directly matches every detail in the claim."
+      "reason": "The evidence text explicitly states the version number, release date, and both specific features mentioned in the claim (remote graph API context support and stream part generic ordering fix), confirming that all parts of the claim are directly supported by the provided text."
     }
   },
-  "discovery|critic|8": {
-    "text": "{\n  \"verdict\": \"supported\",\n  \"reason\": \"The evidence explicitly states that a 'Migration' is required and must be run (via `AgentOS` which implies Agno) before serving, directly supporting the claim.\"\n}",
+  "discovery|critic|3": {
+    "text": "{\n  \"verdict\": \"supported\",\n  \"reason\": \"The evidence explicitly confirms the release of version v0.12.1 on March 13 and states that it includes the feature regarding preserved approval rejection messages, which directly supports the specific details in the claim.\"\n}",
     "model": "qwen3.5:9b",
-    "input_tokens": 150,
-    "output_tokens": 53,
+    "input_tokens": 178,
+    "output_tokens": 62,
     "est_cost_usd": 0.0,
     "tool_calls": [],
     "parsed": {
       "verdict": "supported",
-      "reason": "The evidence explicitly states that a 'Migration' is required and must be run (via `AgentOS` which implies Agno) before serving, directly supporting the claim."
+      "reason": "The evidence explicitly confirms the release of version v0.12.1 on March 13 and states that it includes the feature regarding preserved approval rejection messages, which directly supports the specific details in the claim."
     }
   },
-  "discovery|researcher|6": {
-    "text": "submit_claims: [{\"id\": \"discovery-4\", \"text\": \"Pydantic AI v2.78.0 changes durable execution waits to go through durable_sleep.\", \"source_url\": \"https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026\", \"evidence\": \"v2.78.0 opens with compatibility notes. The ones with deployment impact: Agent-graph waits now go through durable_sleep, so on AWS Lambda...\", \"release_tag\": null}, {\"id\": \"discovery-6\", \"text\": \"Mastra @mastra/core 1.87.0 introduces breaking changes including cancelQueuedMessages() now returning a promise.\", \"source_url\": \"https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026\", \"evidence\": \"@mastra/core 1.87.0 Minor, with breaking changes Agent.cancelQueuedMessages() now returns a promise; call sites must await it.\", \"release_tag\": null}]",
+  "discovery|critic|4": {
+    "text": "{\n\"verdict\": \"partly_supported\",\n\"reason\": \"The evidence confirms that ADK Java 1.0 and Go 1.0 shipped, but it does not mention any of the specific features listed in the claim (graph-based workflow runtime, routing, fan-out/fan-in, loops, or retries).\"\n}",
     "model": "qwen3.5:9b",
-    "input_tokens": 6023,
-    "output_tokens": 223,
+    "input_tokens": 173,
+    "output_tokens": 71,
     "est_cost_usd": 0.0,
     "tool_calls": [],
-    "parsed": null
+    "parsed": {
+      "verdict": "partly_supported",
+      "reason": "The evidence confirms that ADK Java 1.0 and Go 1.0 shipped, but it does not mention any of the specific features listed in the claim (graph-based workflow runtime, routing, fan-out/fan-in, loops, or retries)."
+    }
   },
-  "discovery|researcher|7": {
-    "text": "submit_claims: [{\"id\": \"discovery-4\", \"text\": \"Pydantic AI v2.78.0 changes durable execution waits to go through durable_sleep.\", \"source_url\": \"https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026\", \"evidence\": \"v2.78.0 opens with compatibility notes. The ones with deployment impact: Agent-graph waits now go through durable_sleep, so on AWS Lambda...\", \"release_tag\": null}, {\"id\": \"discovery-6\", \"text\": \"Mastra @mastra/core 1.87.0 introduces breaking changes including cancelQueuedMessages() now returning a promise.\", \"source_url\": \"https://agxmart.com/blog/open-source-ai-agent-framework-releases-december-2026\", \"evidence\": \"@mastra/core 1.87.0 Minor, with breaking changes Agent.cancelQueuedMessages() now returns a promise; call sites must await it.\", \"release_tag\": null}]",
+  "discovery|researcher|5": {
+    "text": "",
     "model": "qwen3.5:9b",
-    "input_tokens": 6270,
-    "output_tokens": 223,
+    "input_tokens": 7594,
+    "output_tokens": 390,
     "est_cost_usd": 0.0,
-    "tool_calls": [],
+    "tool_calls": [
+      {
+        "id": "call_j2gnmkou",
+        "name": "submit_claims",
+        "arguments": {
+          "claims": [
+            {
+              "evidence": "LangGraph v1.1.2 (Mar 12) \u2014 Remote graph API context support, stream part generic ordering fix.",
+              "id": "discovery-1",
+              "release_tag": null,
+              "source_url": "https://buttondown.com/ultradune/archive/eval-004-ai-agent-frameworks-langgraph-vs-crewai",
+              "text": "LangGraph v1.1.2 released on Mar 12 with remote graph API context support and stream part generic ordering fix."
+            },
+            {
+              "evidence": "OpenAI Agents SDK v0.12.1 (Mar 13) \u2014 Preserved approval rejection messages across resume flows.",
+              "id": "discovery-2",
+              "release_tag": null,
+              "source_url": "https://buttondown.com/ultradune/archive/eval-004-ai-agent-frameworks-langgraph-vs-crewai",
+              "text": "OpenAI Agents SDK released multiple versions in March including v0.12.1 on Mar 13 with preserved approval rejection messages across resume flows."
+            },
+            {
+              "evidence": "The MCP 2026-07-28 specification shipped on schedule, and its maintainers describe it as the largest revision since launch. It removes the initialize handshake and the Mcp-Session-Id header.",
+              "id": "discovery-7",
+              "release_tag": null,
+              "source_url": "https://for.you.com/posts/ai-agent-frameworks-converge-on-mcp-as-2026-sdk-releases-3841d5c4",
+              "text": "The MCP specification shipped on schedule and removes the initialize handshake and Mcp-Session-Id header for improved infrastructure handling."
+            }
+          ]
+        }
+      }
+    ],
     "parsed": null
   },
   "merge|researcher|1": {
-    "text": "{\"ids\":[\"langchain-ai/langgraph-2\",\"discovery-7\",\"discovery-5\"]}",
+    "text": "{\"ids\": [\"discovery-3\", \"discovery-4\", \"discovery-5\"]}",
     "model": "qwen3.5:9b",
-    "input_tokens": 479,
-    "output_tokens": 23,
+    "input_tokens": 206,
+    "output_tokens": 22,
     "est_cost_usd": 0.0,
     "tool_calls": [],
     "parsed": {
       "ids": [
-        "langchain-ai/langgraph-2",
-        "discovery-7",
+        "discovery-3",
+        "discovery-4",
         "discovery-5"
       ]
-    }
-  },
-  "merge|researcher|2": {
-    "text": "LangGraph 1.2.25 enables live streaming of tool events when using stream_mode=\"tools\" alone, while the A2A Python SDK v1.4.0 introduces an OpenTelemetry plugin for tracing agent-to-agent calls. Additionally, Agno v3.3.0 requires a database migration before serving.",
-    "model": "qwen3.5:9b",
-    "input_tokens": 122,
-    "output_tokens": 68,
-    "est_cost_usd": 0.0,
-    "tool_calls": [],
-    "parsed": null
-  },
-  "merge|critic|1": {
-    "text": "{\n  \"verdict\": \"supported\",\n  \"reason\": \"The evidence text is identical to the claim, confirming that all three statements regarding LangGraph, A2A Python SDK, and Agno are explicitly stated in the provided passage.\"\n}",
-    "model": "qwen3.5:9b",
-    "input_tokens": 246,
-    "output_tokens": 54,
-    "est_cost_usd": 0.0,
-    "tool_calls": [],
-    "parsed": {
-      "verdict": "supported",
-      "reason": "The evidence text is identical to the claim, confirming that all three statements regarding LangGraph, A2A Python SDK, and Agno are explicitly stated in the provided passage."
     }
   }
 }

@@ -22,9 +22,12 @@ B = {"discovery_searches": 0, "discovery_fetches": 0}
 
 
 def seed(db, rdir, name, topic, end, claims_text, critic=None, n_rel=1):
-    cs = [{**claim("v1"), "text": t} for t in claims_text]
+    # the release states every number a Claim text may carry (number pre-check)
+    nums = " ".join(str(i) for i in range(25))
+    cs = [{**claim("v1"), "text": t, "evidence": nums} for t in claims_text]
     w = Watch(name=name, topic=topic, seeds=["o/a"], budget=B)
     r = rel("o/a", "v1")
+    r.body = nums + " " + r.body
     r.published_at = datetime.combine(end - timedelta(days=2), datetime.min.time(), tzinfo=UTC)
     web = Web({"o/a": [r]})
     run_watch(

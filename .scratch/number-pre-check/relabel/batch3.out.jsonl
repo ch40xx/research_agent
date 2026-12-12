@@ -1,0 +1,25 @@
+{"key": "f2db41b6", "label": "supported", "not_stated": "none"}
+{"key": "9d0d8355", "label": "partly_supported", "not_stated": "reason: improve security against attacks"}
+{"key": "c10b29f2", "label": "partly_supported", "not_stated": "adds TypeSafeModel (evidence only lets it fill tool args); new realtime session features (vague)"}
+{"key": "ad9b6259", "label": "supported", "not_stated": "none"}
+{"key": "527693d5", "label": "supported", "not_stated": "none"}
+{"key": "47c111db", "label": "supported", "not_stated": "none"}
+{"key": "29e6ab6b", "label": "partly_supported", "not_stated": "reason: prevent data loss"}
+{"key": "6523d0f1", "label": "partly_supported", "not_stated": "effect: enhancing workflow reliability"}
+{"key": "5082a022", "label": "supported", "not_stated": "none"}
+{"key": "30f68a64", "label": "partly_supported", "not_stated": "package name langgraph-cli (tag and evidence say cli)"}
+{"key": "b8dda301", "label": "supported", "not_stated": "none"}
+{"key": "3e7998f7", "label": "supported", "not_stated": "none"}
+{"key": "6d1ade24", "label": "supported", "not_stated": "none"}
+{"key": "62f05fe3", "label": "partly_supported", "not_stated": "name CrewAI"}
+{"key": "44a1c124", "label": "partly_supported", "not_stated": "tool-call arguments; backward-compatible; must"}
+{"key": "2b638d77", "label": "supported", "not_stated": "none"}
+{"key": "c1935487", "label": "partly_supported", "not_stated": "effect: connect with Oracle databases for data processing"}
+{"key": "707d4339", "label": "supported", "not_stated": "none"}
+{"key": "70611568", "label": "supported", "not_stated": "none"}
+{"key": "992a2fd3", "label": "supported", "not_stated": "none"}
+{"key": "0abb7469", "label": "supported", "not_stated": "none"}
+{"key": "8f1415f7", "label": "partly_supported", "not_stated": "name CrewAI"}
+{"key": "2fb54181", "label": "partly_supported", "not_stated": "reason: up-to-date info about models and capabilities"}
+{"key": "6e359d2d", "label": "supported", "not_stated": "none"}
+{"key": "2a1ca2b7", "label": "supported", "not_stated": "none"}

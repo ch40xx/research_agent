@@ -8,8 +8,8 @@ from research_agent.ports import ChatResult, Page, Release, ToolCall, WebError
 from research_agent.run import run_watch
 from research_agent.watch import Share, Watch, split_budget
 
-BODY = "Added async support for checkpoints. Fixed a bug in the router."
-EV = "Added async support for checkpoints"
+BODY = "Added async support for checkpoints in v1. Fixed a bug in the router."
+EV = "Added async support for checkpoints in v1"
 MSG = "budget reached: submit your Claims now"
 
 

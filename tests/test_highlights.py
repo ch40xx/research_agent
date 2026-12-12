@@ -10,7 +10,8 @@ from research_agent.run import run_watch
 from research_agent.watch import Watch
 
 END = date(2026, 1, 8)
-BODY = "One.\nTwo.\nThree.\nFour."
+# digits in the body so each Claim's number is stated by its Evidence (number pre-check)
+BODY = "One 1.\nTwo 2.\nThree 3.\nFour 4."
 REL = release("v1", "2026-01-06T00:00:00", body=BODY)
 W = Watch(name="demo", topic="t", seeds=["a/one"])
 
@@ -22,7 +23,7 @@ def ok():
 def script(n=4, *extra):
     claims = [
         {"text": f"Claim {i}.", "source_url": REL.url, "evidence": w, "release_tag": "v1"}
-        for i, w in zip(range(1, n + 1), ["One.", "Two.", "Three.", "Four."], strict=False)
+        for i, w in zip(range(1, n + 1), ["One 1.", "Two 2.", "Three 3.", "Four 4."], strict=False)
     ]
     s = {
         ("a/one", "researcher", 1): reply(

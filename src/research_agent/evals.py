@@ -17,6 +17,7 @@ from research_agent import labels
 from research_agent.agents import CRITIC_SYSTEM, critic_messages
 from research_agent.claims import Verdict
 from research_agent.config import LOCAL_BASE_URL, spec_config
+from research_agent.guard import missing_numbers
 from research_agent.llm.client import LLMClient, client_for_model
 from research_agent.mcp_server import ro_uri
 
@@ -202,17 +203,27 @@ def run_critic_eval(
         raise EvalError(f"{len(unlabelled)} {split} rows have no label, e.g. {unlabelled[0]}")
     by_id = {r.id: r for r in rows}
     stamp = prompt_sha256()
+    # the pipeline's guard runs this rule before the Critic (ADR-0022); failing rows skip the
+    # checkpointed loop, which is why the checkpoint stamp needs no change
+    rejected = {r.id for r in rows if missing_numbers(r.claim, r.evidence)}
+    judged = [r.id for r in rows if r.id not in rejected]
+    pre_check = {
+        "rejected": len(rejected),
+        "rejected_supported": sum(r.id in rejected and r.label == "supported" for r in rows),
+    }
     per_model = {}
     for model in models:
-        outcomes = run_rows(
-            [r.id for r in rows],
+        done = run_rows(
+            judged,
             lambda key, m=model: {"outcome": judge_row(llm, m, by_id[key])},
             checkpoint_for(checkpoint, model),
             stamp,
             f"critic {model}",
         )
+        by_key = {o["key"]: o["outcome"] for o in done}
+        outcomes = ["unsupported" if r.id in rejected else by_key[r.id] for r in rows]
         per_model[model] = {
-            **score([(r.label, o["outcome"]) for r, o in zip(rows, outcomes, strict=True)]),
+            **score([(r.label, o) for r, o in zip(rows, outcomes, strict=True)]),
             # ADR-0005: a Claude Critic grading Claude-written text overstates agreement
             "claude_critic": "claude" in model.lower(),
         }
@@ -230,6 +241,7 @@ def run_critic_eval(
             "not_supported": len(rows) - supported,
         },
         "label_sources": dict(Counter(r.label_source for r in rows)),
+        "pre_check": pre_check,
         "seed": SEED,
         "prompt_sha256": stamp,
         # false-accept first: leniency is the failure that lets false Claims into Reports

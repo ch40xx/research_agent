@@ -1,0 +1,25 @@
+{"key": "2af3390b", "label": "supported", "not_stated": "none"}
+{"key": "dd3df98f", "label": "supported", "not_stated": "none"}
+{"key": "56247dab", "label": "supported", "not_stated": "none"}
+{"key": "26714eb5", "label": "partly_supported", "not_stated": "effect: consistent personas"}
+{"key": "84aa555b", "label": "partly_supported", "not_stated": "name CrewAI"}
+{"key": "fc9f83b2", "label": "supported", "not_stated": "none"}
+{"key": "730b64d4", "label": "partly_supported", "not_stated": "name langgraph-cli (evidence says cli)"}
+{"key": "7fc57474", "label": "supported", "not_stated": "none"}
+{"key": "d4404b96", "label": "supported", "not_stated": "none"}
+{"key": "9b4b9c75", "label": "supported", "not_stated": "none"}
+{"key": "d6d810e6", "label": "supported", "not_stated": "none"}
+{"key": "afd4bf48", "label": "partly_supported", "not_stated": "effect: custom summarization logic"}
+{"key": "bcf1d7c9", "label": "supported", "not_stated": "none"}
+{"key": "407b7cc4", "label": "supported", "not_stated": "none"}
+{"key": "dc0df9ad", "label": "partly_supported", "not_stated": "count four (evidence lists two)"}
+{"key": "b830196b", "label": "partly_supported", "not_stated": "name CrewAI"}
+{"key": "149cbc6c", "label": "partly_supported", "not_stated": "action adds (evidence: fix serialize)"}
+{"key": "567fd4c1", "label": "supported", "not_stated": "none"}
+{"key": "52df9185", "label": "partly_supported", "not_stated": "effect: better schema handling"}
+{"key": "8905e637", "label": "supported", "not_stated": "none"}
+{"key": "01bd9bf8", "label": "supported", "not_stated": "none"}
+{"key": "d0c5121c", "label": "supported", "not_stated": "none"}
+{"key": "ce2af91c", "label": "partly_supported", "not_stated": "name CrewAI"}
+{"key": "0e7bdcb4", "label": "supported", "not_stated": "none"}
+{"key": "c030ef72", "label": "partly_supported", "not_stated": "name crewAI; effect: expanding model capabilities"}

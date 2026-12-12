@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "02b"))
-from test_02b import LLM, claim, go, rel, res, submit  # noqa: E402
+from test_02b import BODY, EV, LLM, claim, go, rel, res, submit  # noqa: E402
 
 from research_agent.claims import Verdict  # noqa: E402
 
@@ -40,11 +40,17 @@ def body(md):
 
 
 def test_rejected_three_times_is_dropped_and_listed(tmp_path):
+    # the Claim texts carry digits, so the release states them for the number pre-check
+    ev = "T0 T1 T2 " + EV
     llm = LLM(
-        script(submit(claim("T0")), submit(rev(text="T1")), submit(rev(text="T2"))),
+        script(
+            submit(claim("T0", ev=ev)),
+            submit(rev(text="T1", ev=ev)),
+            submit(rev(text="T2", ev=ev)),
+        ),
         always("unsupported", "nope"),
     )
-    r = go(tmp_path, llm, RELS)
+    r = go(tmp_path, llm, {"o/a": [rel("o/a", body="T0 T1 T2 " + BODY)]})
     c = r.claims[0]
     assert (c.status, c.version, c.last_reason, c.rejected_by) == ("dropped", 3, "nope", "critic")
     assert llm.n("critic") == 3
@@ -55,7 +61,7 @@ def test_rejected_three_times_is_dropped_and_listed(tmp_path):
 
 def test_never_more_than_three_checks(tmp_path):
     llm = LLM(
-        lambda b, n: submit(claim("X")) if n == 1 else submit(rev(text=f"X{n}")),
+        lambda b, n: submit(claim("X")) if n == 1 else submit(rev(text="X" + "!" * n)),
         always("unsupported", "nope"),
     )
     r = go(tmp_path, llm, RELS)
