@@ -1,7 +1,7 @@
 # Progress
 
 ## Current milestone
-Fresh labelled set done on `cycle/fresh-labelled-set`; PR pending the user's merge. Next (needs the user's OK): the number pre-check (Claim numbers must appear in Evidence), gated on the new holdout (190 rows: 147 not / 43 supported). Candidate ticket from this milestone: shuffle rows in `write_audit` (it lists model-supported rows first, a blindness leak in every audit so far).
+None. Fresh labelled set merged 2026-12-12 (PR #4, `dda14b6`), harvested (Vault `600735d`). Next (needs the user's OK): the number pre-check (Claim numbers must appear in Evidence), gated on the new holdout (190 rows: 147 not / 43 supported). Candidate ticket from this milestone: shuffle rows in `write_audit` (it lists model-supported rows first, a blindness leak in every audit so far).
 
 ## Milestones
 <!-- Filled in during kickoff from docs/ROADMAP.md -->
