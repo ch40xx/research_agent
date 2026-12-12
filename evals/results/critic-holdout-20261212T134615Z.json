@@ -1,0 +1,104 @@
+{
+  "kind": "critic",
+  "timestamp": "20261212T134615Z",
+  "split": "holdout",
+  "set": "evals/labelled.jsonl",
+  "models": [
+    "qwen3.5:9b",
+    "gemma4:12b",
+    "openrouter:meta/muse-ember-1.1:free"
+  ],
+  "sizes": {
+    "rows": 190,
+    "supported": 110,
+    "not_supported": 80
+  },
+  "label_sources": {
+    "model": 134,
+    "human": 56
+  },
+  "pre_check": {
+    "rejected": 6,
+    "rejected_supported": 0
+  },
+  "seed": 0,
+  "prompt_sha256": "0b6a49b3fc6b0512e8bbad20119868b15f6e64ed9b79a0bdc0092495eb72a9c7",
+  "headline": {
+    "qwen3.5:9b": {
+      "false_accept": {
+        "k": 62,
+        "n": 80,
+        "rate": 0.775
+      }
+    },
+    "gemma4:12b": {
+      "false_accept": {
+        "k": 55,
+        "n": 80,
+        "rate": 0.6875
+      }
+    },
+    "openrouter:meta/muse-ember-1.1:free": {
+      "false_accept": {
+        "k": 15,
+        "n": 80,
+        "rate": 0.1875
+      }
+    }
+  },
+  "reason": null,
+  "results": {
+    "qwen3.5:9b": {
+      "false_accept": {
+        "k": 62,
+        "n": 80,
+        "rate": 0.775
+      },
+      "false_reject": {
+        "k": 4,
+        "n": 110,
+        "rate": 0.03636363636363636
+      },
+      "parse_failures": 0,
+      "claude_critic": false
+    },
+    "gemma4:12b": {
+      "false_accept": {
+        "k": 55,
+        "n": 80,
+        "rate": 0.6875
+      },
+      "false_reject": {
+        "k": 2,
+        "n": 110,
+        "rate": 0.01818181818181818
+      },
+      "parse_failures": 0,
+      "claude_critic": false
+    },
+    "openrouter:meta/muse-ember-1.1:free": {
+      "false_accept": {
+        "k": 15,
+        "n": 80,
+        "rate": 0.1875
+      },
+      "false_reject": {
+        "k": 67,
+        "n": 110,
+        "rate": 0.6090909090909091
+      },
+      "parse_failures": 11,
+      "claude_critic": false
+    }
+  },
+  "git": {
+    "commit": "8ccba5dda8fb56fb21f433803e18d521f5b99243",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "model_digests": {
+    "qwen3.5:9b": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+    "gemma4:12b": "4eb23ef187e2c5462566d6a1d3bbbc2f1346d0b4327cbb66d58fffbcc9b2b05c",
+    "openrouter:meta/muse-ember-1.1:free": null
+  }
+}
