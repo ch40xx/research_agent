@@ -31,7 +31,7 @@ A Detail that is not stated is either **missing** (the Evidence says nothing abo
 
 ## Worked examples
 
-Rows 1-16 are where the first two audits disagreed; rows 17-21 are where the 2026-12-12 calibration disagreed (all now dev). "Kept" is the label the Watcher kept after review.
+Rows 1-16 are where the first two audits disagreed; rows 17-21 are where the 2026-12-12 calibration disagreed; rows 22-25 are where the third audit disagreed (all now dev). "Kept" is the label the Watcher kept after review.
 
 | # | Claim (short) | Evidence (short) | Not stated | Label | Kept |
 |---|---|---|---|---|---|
@@ -56,5 +56,9 @@ Rows 1-16 are where the first two audits disagreed; rows 17-21 are where the 202
 | 19 | The Daytona extra is **removed entirely**; unused EFS installer code removed from sandbox mount examples | **Limited** the daytona extra to supported sdk version; Removed unused efs_installer.py from sandbox_mount example | Daytona action (contradicted) | unsupported | same |
 | 20 | Microsoft **announced** a preview of its new Agent Framework for .NET and Python merging Semantic Kernel and AutoGen | Microsoft **released** a preview of the Agent Framework ... merges capabilities from Semantic Kernel and AutoGen | announced (missing: verb changed) | partly_supported | same |
 | 21 | The login process **is now signed in** with a refresh token | **Keep** the crewai login signed in with a refresh token | is now signed in (missing: verb changed) | partly_supported | same |
+| 22 | The langgraph **1.2.19** release fixes trace_policy incorrectly rewriting streamed node payloads | `fix(langgraph): keep trace_policy from rewriting streamed node payloads` | version 1.2.19 | partly_supported | supported |
+| 23 | The CLI now logs in with the registry username returned by the control plane | `feat(cli): log in with the registry username the control plane returns` | none (`feat` states a change, so `now` is stated) | supported | partly_supported |
+| 24 | **A bug fix** ensures `LocalFileStore` refuses a root owned by another user | Refuse a LocalFileStore root another user owns ... (no `fix`) | bug fix (missing: no fix prefix or word) | partly_supported | supported |
+| 25 | The CLI adds `langgraph deploy listeners list` **for listing deployed listeners** | `feat(cli): add 'langgraph deploy listeners list'` | purpose "listing deployed listeners" (missing: inferred from the command name) | partly_supported | same |
 
-Rows 2 and 10 are where this rubric disagrees with the kept label: row 2 has a contradicted language, row 10's package name is not in the Evidence. Their human labels stay as they are (the human label wins); the rubric governs new labels.
+Rows 2, 10, 22, 23 and 24 are where this rubric disagrees with the kept label: row 2 has a contradicted language, row 10's package name and row 22's version are not in the Evidence, row 23 is a direct paraphrase, row 24's Evidence never says fix. Their human labels stay as they are (the human label wins); the rubric governs new labels.
