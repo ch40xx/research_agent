@@ -1,6 +1,6 @@
 # A read holdout becomes dev; every fresh labelled row is holdout
 
-The holdout was read for design after the Critic Details gate missed (ADR-0019), so it can no longer test a prompt change honestly. Its 107 rows are rewritten to `split: dev` in a one-time data edit. Every row from the fresh labelled set gets `split: holdout`, and none goes to dev. This amends ADR-0005's split of one third dev and two thirds holdout for new rows: dev already has 158 rows, so every new label is spent where it is scarce.
+The holdout was read for design after the Critic Details gate missed (ADR-0019), so it can no longer test a prompt change honestly. Its 107 rows are rewritten to `split: dev` in a one-time data edit. Every row from the fresh labelled set gets `split: holdout`, and none goes to dev. This amends ADR-0005's split of one third dev and two thirds holdout for new rows: dev has 158 rows after this rewrite, so every new label is spent where it is scarce.
 
 The fresh rows are real Researcher drafts only, with no perturbed copies. Real drafts are already mostly not supported (65 of 108 in the first set), and the "wrong version" perturbation is exactly what the next gate's number pre-check catches, so perturbed rows would inflate its false-accept score. Discovery Claims are left out too: backfilled weeks run Discovery on today's web, so they would repeat Claims already in dev.
 
