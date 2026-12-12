@@ -60,3 +60,29 @@ if len(kept) < 60:
     sys.exit("fewer than 60 rows kept: ask the Watcher before labelling")
 labels.write_rows(set_path, old + kept)
 ```
+
+## Calibration draw (once only)
+
+Step 6 of the fresh-labelled-set spec: 10 model-supported and 10 model-not-supported dev rows with no human label, into `evals/calibration.jsonl` for the Watcher to label blind under `evals/LABELLING.md`.
+
+```python
+import json
+import random
+from pathlib import Path
+
+from research_agent import labels
+
+rows = labels.read_rows(Path("evals/labelled.jsonl"))
+pool = sorted((r for r in rows if r.split == "dev" and not r.human_label), key=lambda r: r.id)
+sup = [r for r in pool if r.model_label == "supported"]
+nsup = [r for r in pool if r.model_label in ("partly_supported", "unsupported")]
+assert len(sup) >= 10 and len(nsup) >= 10, (len(sup), len(nsup))
+rng = random.Random(0)
+picked = rng.sample(sup, 10) + rng.sample(nsup, 10)
+rng.shuffle(picked)  # mixed order, so position doesn't reveal the model label
+assert len({r.id for r in picked}) == 20
+out = Path("evals/calibration.jsonl")
+assert not out.exists(), "calibration is drawn once only"
+out.write_text("".join(json.dumps({"id": r.id, "claim": r.claim, "evidence": r.evidence, "human_label": None}) + "\n" for r in picked))
+print(f"wrote 20 rows to {out} (pool: {len(sup)} supported, {len(nsup)} not)")
+```
