@@ -16,3 +16,11 @@
 - 27 existing tests failed: their fakes paired Claims with digits and Evidence without. Only fake data changed; one black-box test (bb 03 revision cap) silently moved from Critic rejections to guard rejections and needed digit-free texts to keep testing what it meant to.
 - The first draft of the boundary rule (lookbehind on `.`) would have missed `alpha.3`; caught by checking it against the recorded fixture before the spec, then replaced by the tokenizer from the reverted Critic Details code.
 - The live rerun had no Highlights: the selection call returned an invalid pick. Pre-existing, but the shorter Claim list makes the Report look emptier.
+
+## Follow-up: own Release version allowance (rejected)
+- Asked why live Claims kept failing: all 15 live number rejections were the Claim's own Release version, true and already verified by the guard. The Researcher isn't inventing numbers; changelog lines just don't repeat the version.
+- Built the allowance (ticket 03: matched tag/title numbers count as stated, only when the Evidence came from that Release's notes), amended the rubric, relabelled 107 holdout rows blind (85 subagents, 22 the Watcher). 50 + 17 rows moved partly → supported.
+- Gate 2 missed: qwen FA 62/80 (77.5%, bar 43.5%), FR 4/110. The number check had been a proxy: Claims with the version often also carry an unstated reason or scope word, and with the version allowed they reach a Critic that passes them.
+- The hosted Critic's FR rose to 67/110 because the Critic never sees the tag. Any future allowance must also show the Critic the tag.
+- Labellers split on whether the package name in the tag counts; settled with the Watcher before the human relabel (whole tag counts). A rubric line written for one case (version) gets read for its neighbour (name) at once.
+- Reverted per the pre-registered miss path; code, rubric and labels kept at tag `own-release-version-miss`.

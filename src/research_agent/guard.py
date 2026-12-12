@@ -42,12 +42,9 @@ def _numbers(text: str) -> list[str]:
 
 # shortcut: numbers written as words ("three") are not checked,
 # add a word map if live runs show them
-def missing_numbers(claim: str, evidence: str, release: str = "") -> list[str]:
-    """Numbers written in digits in the Claim that the Evidence doesn't state (ADR-0022).
-
-    `release` is the matched Release's tag and title; its numbers count as stated (ADR-0023).
-    """
-    stated = set(_numbers(evidence)) | set(_numbers(release))
+def missing_numbers(claim: str, evidence: str) -> list[str]:
+    """Numbers written in digits in the Claim that the Evidence doesn't state (ADR-0022)."""
+    stated = set(_numbers(evidence))
     return list(dict.fromkeys(n for n in _numbers(claim) if n not in stated))
 
 
@@ -74,17 +71,6 @@ def match_release(release_tag: str | None, releases: list[Release]) -> Release |
     # an empty title is no name, and a shared title can't say which Release was meant
     titled = [r for r in releases if r.name and r.name == release_tag]
     return titled[0] if len(titled) == 1 else None
-
-
-def own_release_text(source_url: str, release_tag: str | None, releases: list[Release]) -> str:
-    """Tag and title of the Release the Claim's Evidence was checked against, else "" (ADR-0023).
-
-    Only a Claim sourced from a Release page has one; Discovery and other pages get nothing.
-    """
-    matched = match_release(release_tag, releases)
-    if matched is None or url_key(source_url) not in {url_key(r.url) for r in releases}:
-        return ""
-    return f"{matched.tag} {matched.name}"
 
 
 def guard_reason(

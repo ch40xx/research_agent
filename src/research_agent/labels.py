@@ -12,7 +12,6 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from research_agent.claims import DISCOVERY
 from research_agent.mcp_server import ro_uri
 
 SEED = 0
@@ -40,10 +39,6 @@ class Row(BaseModel):
     label_source: Literal["model", "human"] | None = None
     perturbed: bool = False
     split: Literal["dev", "holdout"] | None = None
-    # ADR-0023: the Release the Claim was filed under, and whether its Evidence is from that
-    # Release's notes; rows made before this have neither and get no version allowance
-    release_tag: str | None = None
-    from_release_notes: bool = False
 
 
 def read_rows(path: Path) -> list[Row]:
@@ -78,8 +73,7 @@ def export_drafts(db_path: Path, watch: str, out: Path, n: int = 100) -> int:
     conn = sqlite3.connect(ro_uri(db_path), uri=True)
     try:
         found = conn.execute(
-            "SELECT r.watch || '/' || r.end_date || '/' || c.claim_id, c.text, c.evidence, "
-            "c.release_tag, c.source_url, c.branch "
+            "SELECT r.watch || '/' || r.end_date || '/' || c.claim_id, c.text, c.evidence "
             "FROM claims c JOIN runs r ON r.id = c.run "
             "WHERE r.watch = ? AND c.version = 1 ORDER BY 1",
             (watch,),
@@ -89,21 +83,7 @@ def export_drafts(db_path: Path, watch: str, out: Path, n: int = 100) -> int:
     if not found:
         raise LabelError(f"no stored claims for watch {watch!r}")
     picked = sorted(random.Random(SEED).sample(found, min(n, len(found))))
-    # the store keeps no Release title, so the tag alone stands for the Release; a Seed Claim
-    # sourced from a Release page had its Evidence checked against that Release's notes
-    write_rows(
-        out,
-        [
-            Row(
-                id=i,
-                claim=c,
-                evidence=e,
-                release_tag=tag,
-                from_release_notes=branch != DISCOVERY and "/releases/tag/" in url,
-            )
-            for i, c, e, tag, url, branch in picked
-        ],
-    )
+    write_rows(out, [Row(id=i, claim=c, evidence=e) for i, c, e in picked])
     return len(picked)
 
 

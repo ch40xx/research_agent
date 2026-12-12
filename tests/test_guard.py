@@ -10,7 +10,6 @@ from research_agent.guard import (
     match_release,
     missing_numbers,
     normalise,
-    own_release_text,
 )
 
 
@@ -145,18 +144,3 @@ def test_empty_title_never_matches():
 )
 def test_missing_numbers(claim, evidence, missing):
     assert missing_numbers(claim, evidence) == missing
-
-
-def test_release_numbers_count_as_stated_and_nothing_else_does():
-    assert missing_numbers("1.3.0 drops 3.10 and 7.", "drops 3.10", "langgraph==1.3.0 v1") == ["7"]
-    assert missing_numbers("Shipped 1.3.0.", "nothing") == ["1.3.0"]
-    assert missing_numbers("Shipped 1.3.", "nothing", "langgraph==1.3.0") == ["1.3"]
-
-
-def test_own_release_text_only_for_a_seed_claim_from_its_release_page():
-    rel = release("v1.3.0", "2026-01-06T00:00:00", name="T")
-    rels = [rel, release("v1.2.0", "2026-01-05T00:00:00")]
-    assert own_release_text(rel.url, "v1.3.0", rels) == "v1.3.0 T"
-    assert own_release_text(rel.url, "T", rels) == "v1.3.0 T"  # named by title
-    assert own_release_text(rel.url, "v9", rels) == ""  # invented tag
-    assert own_release_text("https://docs.example/p", "v1.3.0", rels) == ""

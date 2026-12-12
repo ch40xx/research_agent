@@ -22,7 +22,7 @@ A Detail that is not stated is either **missing** (the Evidence says nothing abo
 - `now` is stated when the Evidence describes a change in this release (any changelog line does). `by default` needs the Evidence to say default.
 - Numbers are judged on value, not format. A `v` prefix or `==` does not matter: `v1.2.25` = `1.2.25` = `pkg==1.2.25`. A shortened version is a different version: `1.2` ≠ `1.2.25`. For versions, `2` ≠ `2.0`. For plain quantities, `2 retries` = `2.0 retries`.
 - A changed verb is not a direct paraphrase: `released a preview` does not state `announced`; `keep ... signed in` does not state `is now signed in`.
-- A name or version in the Claim that does not appear in the Evidence is missing, even if it is surely right. One exception (ADR-0023): when the row shows a Release tag and says its Evidence is from that Release's notes, everything in that tag (or the Release's title) counts as stated: the package name and the version. Any other name, version or number still has to be in the Evidence.
+- A name or version in the Claim that does not appear in the Evidence is missing, even if it is surely right (e.g. the release's own version number when the Evidence is only the changelog line).
 
 ## 3. Map to a label
 
@@ -62,11 +62,3 @@ Rows 1-16 are where the first two audits disagreed; rows 17-21 are where the 202
 | 25 | The CLI adds `langgraph deploy listeners list` **for listing deployed listeners** | `feat(cli): add 'langgraph deploy listeners list'` | purpose "listing deployed listeners" (missing: inferred from the command name) | partly_supported | same |
 
 Rows 2, 10, 22, 23 and 24 are where this rubric disagrees with the kept label: row 2 has a contradicted language, row 10's package name and row 22's version are not in the Evidence, row 23 is a direct paraphrase, row 24's Evidence never says fix. Their human labels stay as they are (the human label wins); the rubric governs new labels.
-
-**Own Release version (ADR-0023, 2026-12-12).** Rows 1, 5 and 7 above show no Release tag, so their version stays missing. When a row shows `release_tag` and `from_release_notes: true`, the package name and version in that tag count as stated:
-
-| # | Claim (short) | Evidence (short) | Release tag | Not stated | Label |
-|---|---|---|---|---|---|
-| 26 | Release 1.3.0 drops support for Python 3.10 across sdk-py, prebuilt and cli | `chore: drop python 3.10 support (sdk-py, prebuilt, cli)` | `langgraph==1.3.0`, from its notes | none | supported |
-| 27 | Release 1.15.50 requires transformers >=5.17.0 due to a security advisory | `bump transformers to >=5.17.0` | `1.15.50`, from its notes | reason "security advisory" | partly_supported |
-| 28 | Release 1.2.25 fixes add_messages ids | `fix: add_messages ids` | `langgraph==1.3.0`, from its notes | version 1.2.25 (not this Release's) | partly_supported |

@@ -36,7 +36,6 @@ from research_agent.guard import (
     in_seed_repo,
     match_release,
     missing_numbers,
-    own_release_text,
 )
 from research_agent.ports import LLM, Release, Web
 from research_agent.watch import Budget, Share, split_budget
@@ -227,12 +226,7 @@ def build_branch_graph(llm: LLM, web: Web, revisions: int = MAX_REVISIONS):
                 discovery,
             )
             # after the other checks, so each rejection carries one reason and theirs come first
-            own = (
-                ""
-                if discovery
-                else own_release_text(r.source_url, r.release_tag, state["releases"])
-            )
-            if reason is None and (missing := missing_numbers(r.text, r.evidence, own)):
+            if reason is None and (missing := missing_numbers(r.text, r.evidence)):
                 reason = f"{NUMBERS_NOT_IN_EVIDENCE}: {', '.join(missing)}"
             if reason is None:
                 # a Claim that named its Release by title is stored under the real tag

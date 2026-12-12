@@ -771,51 +771,12 @@ def test_the_revision_turn_shows_the_missing_numbers_and_a_fixed_claim_reaches_t
     assert [c["key"] for c in llm.calls if c["key"][1] == "critic"] == [("a/one", "critic", 1)]
 
 
-def test_a_claim_naming_its_own_release_version_passes_the_number_check(tmp_path):
+def test_a_claim_naming_its_release_tag_the_evidence_lacks_is_rejected(tmp_path):
     script = {
         ("a/one", "researcher", 1): submit(numbered("v1.8.2 added 3 agents.", "Added 3 agents.")),
-        ("a/one", "critic", 1): ruling(),
-    }
-    res, _ = run(tmp_path, script, {"a/one": [NUM]})
-    assert [c.status for c in res.claims] == ["supported"]
-
-
-def test_the_release_title_counts_when_the_tag_does_not_carry_the_version(tmp_path):
-    rel = release("v1", "2026-01-06T00:00:00", body="Added 3 agents.", name="Release 1.8.2")
-    script = {
-        ("a/one", "researcher", 1): submit(claim("1.8.2 added 3 agents.", "Added 3 agents.", rel)),
-        ("a/one", "critic", 1): ruling(),
-    }
-    res, _ = run(tmp_path, script, {"a/one": [rel]})
-    assert [c.status for c in res.claims] == ["supported"]
-
-
-def test_another_release_version_or_another_number_still_fails(tmp_path):
-    other = release("v1.9.0", "2026-01-07T00:00:00", body="Added 3 agents.")
-    script = {
-        ("a/one", "researcher", 1): submit(
-            numbered("Needs >=5.17.0 since 1.8.2.", "Added 3 agents."),
-            numbered("Came after 1.9.0.", "Added 3 agents."),
-        ),
         ("a/one", "researcher", 2): submit(),
     }
-    res, _ = run(tmp_path, script, {"a/one": [NUM, other]})
-    assert [c.last_reason for c in res.claims] == [
-        "numbers not in evidence: 5.17.0",
-        "numbers not in evidence: 1.9.0",
-    ]
-
-
-def test_a_claim_from_a_non_release_page_gets_no_allowance(tmp_path):
-    rel = release("v1.8.2", "2026-01-06T00:00:00", body="Added 3 agents.")
-    script = {
-        ("a/one", "researcher", 1): call("fetch", url=PAGE_URL),
-        ("a/one", "researcher", 2): submit(
-            claim("1.8.2 matters.", "users see answers sooner", rel, source_url=PAGE_URL)
-        ),
-        ("a/one", "researcher", 3): submit(),
-    }
-    res, _ = run(tmp_path, script, {"a/one": [rel]}, pages={PAGE_URL: PAGE})
+    res, _ = run(tmp_path, script, {"a/one": [NUM]})
     assert res.claims[0].last_reason == "numbers not in evidence: 1.8.2"
 
 

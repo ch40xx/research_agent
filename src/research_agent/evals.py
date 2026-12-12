@@ -205,14 +205,7 @@ def run_critic_eval(
     stamp = prompt_sha256()
     # the pipeline's guard runs this rule before the Critic (ADR-0022); failing rows skip the
     # checkpointed loop, which is why the checkpoint stamp needs no change
-    # a row gets its Release's version only when its Evidence is from those notes (ADR-0023)
-    rejected = {
-        r.id
-        for r in rows
-        if missing_numbers(
-            r.claim, r.evidence, (r.release_tag or "") if r.from_release_notes else ""
-        )
-    }
+    rejected = {r.id for r in rows if missing_numbers(r.claim, r.evidence)}
     judged = [r.id for r in rows if r.id not in rejected]
     pre_check = {
         "rejected": len(rejected),
