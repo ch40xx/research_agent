@@ -22,7 +22,7 @@ A Detail that is not stated is either **missing** (the Evidence says nothing abo
 - `now` is stated when the Evidence describes a change in this release (any changelog line does). `by default` needs the Evidence to say default.
 - Numbers are judged on value, not format. A `v` prefix or `==` does not matter: `v1.2.25` = `1.2.25` = `pkg==1.2.25`. A shortened version is a different version: `1.2` ≠ `1.2.25`. For versions, `2` ≠ `2.0`. For plain quantities, `2 retries` = `2.0 retries`.
 - A changed verb is not a direct paraphrase: `released a preview` does not state `announced`; `keep ... signed in` does not state `is now signed in`.
-- A name or version in the Claim that does not appear in the Evidence is missing, even if it is surely right (e.g. the release's own version number when the Evidence is only the changelog line).
+- A name or version in the Claim that does not appear in the Evidence is missing, even if it is surely right. One exception (ADR-0023): when the row shows a Release tag and says its Evidence is from that Release's notes, the version in that tag (or the Release's title) counts as stated. Any other version or number still has to be in the Evidence.
 
 ## 3. Map to a label
 

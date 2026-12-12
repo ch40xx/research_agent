@@ -118,3 +118,12 @@ The code stays only if the gate passes. On a pass, one live backfilled week show
 ## Further Notes
 
 - The live week makes real Researcher calls (Ollama) and web calls (GitHub, Tavily). The Watcher gave the OK for the whole milestone on 2026-12-12.
+
+## Addendum (2026-12-12): the Claim's own Release version counts as stated
+
+Decision: [ADR-0023](../../docs/adr/0023-own-release-version-counts-as-stated.md). The live week showed all 15 number rejections were the Claim's own Release version, which the guard already verifies.
+
+- **The rule** gains the matched Release: a Claim number that is one of the tokens of the matched Release's tag or title counts as stated, but only when the Evidence was checked against that Release's notes (the Claim's Source is one of the branch's Release pages). Otherwise nothing changes: an invented tag is rejected first (tag not in window), Discovery gets no allowance, and every other number must be in the Evidence.
+- **Labelled rows** gain two optional fields: `release_tag` (with the Release's title alongside, if the tag alone doesn't carry the version) and `from_release_notes` (bool). Export fills them for new rows; existing rows are backfilled from the store by Claude. The eval passes them to the rule; a row without them gets no allowance.
+- **Rubric**: one line in `evals/LABELLING.md` (ADR-0023). Every holdout row whose only unstated number was its own tag version is relabelled blind under it: 85 model rows by fresh labelling subagents (≤ 25 per subagent, opaque keys, shuffled), 22 by the Watcher.
+- **Gate 2** (set before the run): one holdout run of qwen3.5:9b on the relabelled holdout, false-accept rate ≤ 43.5% and false-reject rate ≤ 7.0%. On a miss, revert only ticket 03 and mark ADR-0023 rejected. On a pass, re-record the thin fixture if its test breaks, rerun the live week the same way as before, and update README, ADR-0023, learnings, PROGRESS.
