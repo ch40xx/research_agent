@@ -169,3 +169,21 @@ def test_the_discovery_guard_skips_the_tag_check_but_still_needs_a_shown_page():
     assert guard_reason("https://x.io/b", "page text", None, [], pages, True) == SOURCE_NOT_SHOWN
     # a Seed Claim with no tag still fails
     assert guard_reason("https://x.io/a", "page text", None, [], pages) == TAG_NOT_IN_WINDOW
+
+
+def test_a_discovery_claim_with_a_number_its_evidence_lacks_is_rejected(tmp_path):
+    script = {
+        ("discovery", "researcher", 1): fetch(NEW),
+        ("discovery", "researcher", 2): submit(
+            found(NEW, "It runs agents offline.", "It runs 5 agents offline.")
+        ),
+        ("discovery", "researcher", 3): submit(),
+    }
+    res, llm = discover(tmp_path, script)
+    (c,) = res.claims
+    assert (c.status, c.rejected_by, c.last_reason) == (
+        "withdrawn",
+        "guard",
+        "numbers not in evidence: 5",
+    )
+    assert [k for k in llm.calls if k["key"][:2] == ("discovery", "critic")] == []

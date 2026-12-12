@@ -731,3 +731,59 @@ def test_the_revision_after_an_invented_tag_gets_the_real_tags(tmp_path):
     assert [c.status for c in res.claims] == ["supported"]
     turn = [c for c in llm.calls if c["key"][1] == "researcher"][1]["messages"][-1]
     assert "- v1 (Crash fix)" in turn["content"]
+
+
+NUM = release("v1.8.2", "2026-01-06T00:00:00", body="Fixed a crash in 1.8.2.\nAdded 3 agents.")
+
+
+def numbered(text, evidence="Fixed a crash in 1.8.2.", **kw):
+    return claim(text, evidence, rel=NUM, **kw)
+
+
+def test_a_claim_with_numbers_the_evidence_lacks_is_rejected_before_the_critic(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): submit(numbered("Fixed in 1.9 for 10 users.")),
+        ("a/one", "researcher", 2): submit(),
+    }
+    res, llm = run(tmp_path, script, {"a/one": [NUM]})
+    assert [c["key"] for c in llm.calls if c["key"][1] == "critic"] == []
+    (c,) = res.claims
+    assert (c.status, c.rejected_by, c.last_reason) == (
+        "withdrawn",
+        "guard",
+        "numbers not in evidence: 1.9, 10",
+    )
+    assert [(k.by, k.result) for k in c.checks] == [("guard", "unsupported")]
+
+
+def test_the_revision_turn_shows_the_missing_numbers_and_a_fixed_claim_reaches_the_critic(
+    tmp_path,
+):
+    script = {
+        ("a/one", "researcher", 1): submit(numbered("Fixed in 1.9.")),
+        ("a/one", "researcher", 2): submit(numbered("Fixed a crash.", id="a/one-1")),
+        ("a/one", "critic", 1): ruling(),
+    }
+    res, llm = run(tmp_path, script, {"a/one": [NUM]})
+    turn = [c for c in llm.calls if c["key"][1] == "researcher"][1]["messages"][-1]
+    assert "numbers not in evidence: 1.9" in turn["content"]
+    assert [c.status for c in res.claims] == ["supported"]
+    assert [c["key"] for c in llm.calls if c["key"][1] == "critic"] == [("a/one", "critic", 1)]
+
+
+def test_a_claim_naming_its_release_tag_the_evidence_lacks_is_rejected(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): submit(numbered("v1.8.2 added 3 agents.", "Added 3 agents.")),
+        ("a/one", "researcher", 2): submit(),
+    }
+    res, _ = run(tmp_path, script, {"a/one": [NUM]})
+    assert res.claims[0].last_reason == "numbers not in evidence: 1.8.2"
+
+
+def test_evidence_not_found_keeps_its_own_reason_over_the_number_rule(tmp_path):
+    script = {
+        ("a/one", "researcher", 1): submit(numbered("Fixed in 1.9.", "Added telepathy.")),
+        ("a/one", "researcher", 2): submit(),
+    }
+    res, _ = run(tmp_path, script, {"a/one": [NUM]})
+    assert res.claims[0].last_reason == "evidence not found in source"

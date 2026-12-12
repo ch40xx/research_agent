@@ -29,6 +29,22 @@ def evidence_found(evidence: str, text: str) -> bool:
     return bool(needle) and needle in normalise(text)
 
 
+# a comma between digits is a thousands separator; keep `1,000` and `1000` the same number
+_DIGIT_COMMA = re.compile(r"(?<=\d),(?=\d)")
+# maximal runs, so `1.8` is never found inside `1.8.3` and a trailing `.` is left out
+_NUMBER = re.compile(r"\d+(?:\.\d+)*")
+
+
+def _numbers(text: str) -> list[str]:
+    return _NUMBER.findall(_DIGIT_COMMA.sub("", normalise(text)))
+
+
+def missing_numbers(claim: str, evidence: str) -> list[str]:
+    """Numbers written in digits in the Claim that the Evidence doesn't state (ADR-0022)."""
+    stated = set(_numbers(evidence))
+    return list(dict.fromkeys(n for n in _numbers(claim) if n not in stated))
+
+
 def url_key(url: str) -> str:
     return url.split("#", 1)[0].rstrip("/")
 

@@ -1,5 +1,6 @@
 import json
 import sys
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
@@ -13,8 +14,12 @@ from research_agent.watch import Watch  # noqa: E402
 B = {"discovery_searches": 0, "discovery_fetches": 0}
 
 
+# the release states the numbers in the Claim texts (number pre-check)
+NUMS = " ".join(str(i) for i in range(1, 10))
+
+
 def cl(n):
-    return {**claim("v1"), "text": f"claim-text-{n}"}
+    return {**claim("v1"), "text": f"claim-text-{n}", "evidence": NUMS}
 
 
 class LLM:
@@ -65,7 +70,7 @@ def go(tmp_path, llm):
     return run_watch(
         w,
         llm=llm,
-        web=Web({"o/a": [rel("o/a", "v1")]}),
+        web=Web({"o/a": [replace(rel("o/a", "v1"), body=NUMS)]}),
         reports_dir=tmp_path / "r",
         end_date=date(2026, 12, 6),
     )
