@@ -1,0 +1,11 @@
+{
+  "agreed": 26,
+  "total": 30,
+  "passed": false,
+  "disagreements": [
+    "agent-frameworks/2026-10-07/pydantic/pydantic-ai-7",
+    "agent-frameworks/2026-10-07/langchain-ai/langgraph-2",
+    "agent-frameworks/2026-10-14/langchain-ai/langgraph-2",
+    "agent-frameworks/2026-11-04/langchain-ai/langgraph-3"
+  ]
+}
