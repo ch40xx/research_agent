@@ -205,6 +205,15 @@ def test_export_samples_version_1_drafts_with_null_labels(tmp_path, monkeypatch)
     ) * 4 + (False,)
 
 
+def test_export_fills_the_release_fields_from_the_store(tmp_path, monkeypatch):
+    go(tmp_path)
+    monkeypatch.setenv("RESEARCH_AGENT_DB", str(tmp_path / "data" / "r.sqlite"))
+    out = tmp_path / "set.jsonl"
+    assert main(["export", "--watch", "demo", "--out", str(out)]) == 0
+    (row,) = labels.read_rows(out)
+    assert (row.release_tag, row.from_release_notes) == ("v1", True)
+
+
 def test_export_refuses_to_overwrite_and_names_an_unknown_watch(tmp_path, monkeypatch, capsys):
     go(tmp_path)
     monkeypatch.setenv("RESEARCH_AGENT_DB", str(tmp_path / "data" / "r.sqlite"))

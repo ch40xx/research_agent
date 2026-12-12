@@ -96,13 +96,13 @@ def test_evidence_not_found_gets_only_that_reason(tmp_path):
     assert "numbers" not in json.dumps([k.reason for k in c.checks])
 
 
-def test_claim_naming_tag_evidence_lacks_is_rejected(tmp_path):
-    # EV states no "1"; the Claim names its Release tag v1
-    assert "1" not in EV and "1" not in BODY.split("in the")[0]
-    llm = LLM(script(submit(claim("Async support landed in v1"))))
+def test_claim_naming_a_tag_number_evidence_lacks_is_rejected(tmp_path):
+    # ADR-0023 lets a Claim name its own Release's tag (v1 here); another number is still checked
+    assert "2" not in EV and "2" not in BODY.split("in the")[0]
+    llm = LLM(script(submit(claim("Async support landed in v2"))))
     r = go(tmp_path, llm, {"o/a": [rel("o/a")]})
     c = r.claims[0]
-    assert c.rejected_by == "guard" and c.last_reason == PREFIX + "1"
+    assert c.rejected_by == "guard" and c.last_reason == PREFIX + "2"
     assert llm.n("critic") == 0
 
 

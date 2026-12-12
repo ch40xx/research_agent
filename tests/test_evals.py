@@ -111,6 +111,28 @@ def test_row_failing_the_pre_check_scores_unsupported_without_a_model_call(tmp_p
     assert doc["results"]["m1"]["false_accept"] == {"k": 1, "n": 2, "rate": 0.5}
 
 
+def test_release_version_counts_only_for_a_row_from_release_notes(tmp_path):
+    path = write_set(tmp_path, ROWS, {r: "nothing" for r in ("r1", "r2", "r3", "r4")})
+    rows = labels.read_rows(path)
+    for r, notes in zip(rows, (True, False, True, False), strict=True):
+        r.claim, r.release_tag, r.from_release_notes = "v1.8.2 shipped", "v1.8.2", notes
+    rows[2].claim = "v1.9.0 shipped"  # another Release's version still fails
+    labels.write_rows(path, rows)
+    llm = FakeLLM(script("m1", {"r1": "supported"}))
+    doc = json.loads(
+        evals.run_critic_eval(path, "holdout", ["m1"], llm, tmp_path / "res").read_text()
+    )
+    assert [c["key"][0] for c in llm.calls] == ["r1"]
+    assert doc["pre_check"] == {"rejected": 2, "rejected_supported": 0}
+
+
+def test_row_without_the_release_fields_still_reads_and_gets_no_allowance(tmp_path):
+    p = tmp_path / "old.jsonl"
+    p.write_text('{"id": "x", "claim": "c", "evidence": "e"}\n')
+    (r,) = labels.read_rows(p)
+    assert (r.release_tag, r.from_release_notes) == (None, False)
+
+
 def test_pre_check_rejecting_a_not_supported_row_is_a_correct_reject(tmp_path):
     llm = FakeLLM(script("m1", {"r1": "supported", "r3": "unsupported"}))
     doc = run(tmp_path, llm, evidence={"r2": "nothing"})
