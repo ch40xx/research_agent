@@ -8,6 +8,7 @@ from research_agent.ports import Release
 EVIDENCE_NOT_FOUND = "evidence not found in source"
 SOURCE_NOT_SHOWN = "source not shown in this branch"
 TAG_NOT_IN_WINDOW = "release tag not in window"
+NUMBERS_NOT_IN_EVIDENCE = "numbers not in evidence"
 
 _QUOTES = str.maketrans({c: "'" for c in "‘’‚‛′"} | {c: '"' for c in "“”„″"})
 _DASHES = str.maketrans({c: "-" for c in "–—‒−"})
@@ -39,6 +40,8 @@ def _numbers(text: str) -> list[str]:
     return _NUMBER.findall(_DIGIT_COMMA.sub("", normalise(text)))
 
 
+# shortcut: numbers written as words ("three") are not checked,
+# add a word map if live runs show them
 def missing_numbers(claim: str, evidence: str) -> list[str]:
     """Numbers written in digits in the Claim that the Evidence doesn't state (ADR-0022)."""
     stated = set(_numbers(evidence))

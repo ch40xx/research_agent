@@ -30,7 +30,13 @@ from research_agent.claims import (
     Failure,
     UsageRecord,
 )
-from research_agent.guard import guard_reason, in_seed_repo, match_release, missing_numbers
+from research_agent.guard import (
+    NUMBERS_NOT_IN_EVIDENCE,
+    guard_reason,
+    in_seed_repo,
+    match_release,
+    missing_numbers,
+)
 from research_agent.ports import LLM, Release, Web
 from research_agent.watch import Budget, Share, split_budget
 
@@ -221,7 +227,7 @@ def build_branch_graph(llm: LLM, web: Web, revisions: int = MAX_REVISIONS):
             )
             # after the other checks, so each rejection carries one reason and theirs come first
             if reason is None and (missing := missing_numbers(r.text, r.evidence)):
-                reason = f"numbers not in evidence: {', '.join(missing)}"
+                reason = f"{NUMBERS_NOT_IN_EVIDENCE}: {', '.join(missing)}"
             if reason is None:
                 # a Claim that named its Release by title is stored under the real tag
                 matched = None if discovery else match_release(r.release_tag, state["releases"])

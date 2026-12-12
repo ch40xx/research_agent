@@ -221,7 +221,7 @@ def run_critic_eval(
             f"critic {model}",
         )
         by_key = {o["key"]: o["outcome"] for o in done}
-        outcomes = [by_key.get(r.id, "unsupported") for r in rows]
+        outcomes = ["unsupported" if r.id in rejected else by_key[r.id] for r in rows]
         per_model[model] = {
             **score([(r.label, o) for r, o in zip(rows, outcomes, strict=True)]),
             # ADR-0005: a Claude Critic grading Claude-written text overstates agreement
