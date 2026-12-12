@@ -90,6 +90,12 @@ rng.shuffle(picked)  # mixed order, so position doesn't reveal the model label
 assert len({r.id for r in picked}) == 20
 out = Path("evals/calibration.jsonl")
 assert not out.exists(), "calibration is drawn once only"
-out.write_text("".join(json.dumps({"id": r.id, "claim": r.claim, "evidence": r.evidence, "human_label": None}) + "\n" for r in picked))
+out.write_text(
+    "".join(
+        json.dumps({"id": r.id, "claim": r.claim, "evidence": r.evidence, "human_label": None})
+        + "\n"
+        for r in picked
+    )
+)
 print(f"wrote 20 rows to {out} (pool: {len(sup)} supported, {len(nsup)} not)")
 ```
