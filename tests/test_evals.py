@@ -7,6 +7,7 @@ from test_graph import ruling
 
 from research_agent import evals, labels
 from research_agent.cli import main
+from research_agent.guard import missing_numbers
 from research_agent.store import connect
 
 FIXTURE = Path(__file__).parent / "fixtures" / "labelled.jsonl"
@@ -48,7 +49,9 @@ def test_score_empty_class_has_no_rate():
     }
 
 
-def write_set(tmp_path, rows):
+# evidence defaults to the claim's own digits so the number pre-check passes the row
+def write_set(tmp_path, rows, evidence=None):
+    evidence = evidence or {}
     path = tmp_path / "set.jsonl"
     labels.write_rows(
         path,
@@ -56,7 +59,7 @@ def write_set(tmp_path, rows):
             labels.Row(
                 id=i,
                 claim=f"claim {i}",
-                evidence="ev",
+                evidence=evidence.get(i, f"ev {i}"),
                 human_label=label,
                 split=split,
             )
@@ -78,9 +81,9 @@ def script(model, verdicts):
     return {(rid, model, 1): ruling(v) for rid, v in verdicts.items()}
 
 
-def run(tmp_path, llm, models=("m1",), **kw):
+def run(tmp_path, llm, models=("m1",), evidence=None, **kw):
     path = evals.run_critic_eval(
-        write_set(tmp_path, ROWS), "holdout", list(models), llm, tmp_path / "res", **kw
+        write_set(tmp_path, ROWS, evidence), "holdout", list(models), llm, tmp_path / "res", **kw
     )
     return json.loads(path.read_text())
 
@@ -95,6 +98,30 @@ def test_critic_eval_scores_only_the_split_and_has_no_headline_without_audit(tmp
     assert doc["headline"] is None and "audit_result.json" in doc["reason"]
     assert doc["seed"] == 0 and len(doc["prompt_sha256"]) == 64
     assert [c["key"][0] for c in llm.calls] == ["r1", "r2", "r3"]
+
+
+def test_row_failing_the_pre_check_scores_unsupported_without_a_model_call(tmp_path):
+    # r1 is labelled supported but its Claim's number is not in its Evidence; r2 is a not-supported
+    # row the Critic would have accepted
+    llm = FakeLLM(script("m1", {"r2": "supported", "r3": "unsupported"}))
+    doc = run(tmp_path, llm, evidence={"r1": "nothing"}, checkpoint=tmp_path / "cp.jsonl")
+    assert [c["key"][0] for c in llm.calls] == ["r2", "r3"]
+    assert doc["pre_check"] == {"rejected": 1, "rejected_supported": 1}
+    assert doc["results"]["m1"]["false_reject"] == {"k": 1, "n": 1, "rate": 1.0}
+    assert doc["results"]["m1"]["false_accept"] == {"k": 1, "n": 2, "rate": 0.5}
+
+
+def test_pre_check_rejecting_a_not_supported_row_is_a_correct_reject(tmp_path):
+    llm = FakeLLM(script("m1", {"r1": "supported", "r3": "unsupported"}))
+    doc = run(tmp_path, llm, evidence={"r2": "nothing"})
+    assert doc["pre_check"] == {"rejected": 1, "rejected_supported": 0}
+    assert doc["results"]["m1"]["false_accept"]["k"] == 0
+    assert "r2" not in [c["key"][0] for c in llm.calls]
+
+
+def test_pre_check_counts_are_zero_when_nothing_fails(tmp_path):
+    llm = FakeLLM(script("m1", {"r1": "supported", "r2": "unsupported", "r3": "unsupported"}))
+    assert run(tmp_path, llm)["pre_check"] == {"rejected": 0, "rejected_supported": 0}
 
 
 def test_unparseable_reply_is_a_parse_failure(tmp_path):
@@ -288,7 +315,9 @@ def test_fixture_replay_results_come_from_each_models_own_tape(tmp_path, monkeyp
         outcomes = [
             (
                 r.label,
-                (tape[f"eval|{m}|{r.id}"]["parsed"] or {}).get("verdict", evals.PARSE_FAILURE),
+                "unsupported"
+                if missing_numbers(r.claim, r.evidence)
+                else (tape[f"eval|{m}|{r.id}"]["parsed"] or {}).get("verdict", evals.PARSE_FAILURE),
             )
             for r in rows
         ]
