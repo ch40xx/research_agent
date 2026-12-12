@@ -61,7 +61,7 @@ def test_rejected_three_times_is_dropped_and_listed(tmp_path):
 
 def test_never_more_than_three_checks(tmp_path):
     llm = LLM(
-        lambda b, n: submit(claim("X")) if n == 1 else submit(rev(text=f"X{n}")),
+        lambda b, n: submit(claim("X")) if n == 1 else submit(rev(text="X" + "!" * n)),
         always("unsupported", "nope"),
     )
     r = go(tmp_path, llm, RELS)
