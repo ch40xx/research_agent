@@ -186,10 +186,6 @@ def test_record_and_replay_are_mutually_exclusive(tmp_path):
 @pytest.mark.skipif(
     not THIN.exists(), reason="run `make record-fixture` to record tests/fixtures/replay/thin"
 )
-@pytest.mark.xfail(
-    reason="number pre-check rejects recorded Claims, so a revision call is missing from the "
-    "recording; re-record in Ship gate step 4 (number-pre-check spec)"
-)
 def test_thin_recording_replays_offline(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("RESEARCH_AGENT_DB", str(tmp_path / "db.sqlite"))
