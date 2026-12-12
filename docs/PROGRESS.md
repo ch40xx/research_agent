@@ -1,7 +1,7 @@
 # Progress
 
 ## Current milestone
-None. Number pre-check done on `cycle/number-pre-check`; PR pending the user's merge. **Project 2 is done** once it merges (definition settled 2026-12-12: this milestone merged with its holdout result in README, pass or miss). Open problems are in README Known limits.
+None. **Project 2 is done** (PR #5 merged 2026-12-12; definition: last milestone merged with its holdout result in README, pass or miss). Repo prepared for public release on `cycle/public-release`: MIT license, CI, newcomer README, detail moved to `docs/results.md`. Lead candidate for any follow-up: Claims state only what the source says, and a "why" only when quoted from the linked PR (fetch it as second Evidence); see README Known limits.
 
 ## Milestones
 <!-- Filled in during kickoff from docs/ROADMAP.md -->
