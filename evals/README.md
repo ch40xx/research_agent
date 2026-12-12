@@ -16,3 +16,47 @@ Run these in order. Each step reads the file the one before wrote. Row fields: `
 6. **The Watcher labels `audit.jsonl`** by filling `human_label`, without looking at `model_label`.
 7. **Agree**: `uv run research-agent labels agree evals/labelled.jsonl audit.jsonl`
    Human labels go into the set (`label_source: human`) and `evals/audit_result.json` is written. If `passed` is false (under 27 of 30), no headline number is published: fix the labeller prompt and relabel from step 3, then audit again from step 5: the repeat draws 30 fresh rows, never a relabel of the ones already seen.
+
+## Adding fresh rows (ADR-0020)
+
+Selection recipe (step 4 of the fresh-labelled-set spec). Export to a new file, then run this with that file and the comma-separated new end dates. It keeps real first Drafts from those weeks only, drops Discovery rows and exact duplicate Claims, marks the rest `holdout`, and appends them.
+
+```sh
+uv run research-agent export --watch agent-frameworks --out FRESH --n 100000
+uv run python select.py FRESH 2026-10-21,2026-10-28,2026-11-04,2026-11-11
+```
+
+```python
+import sys
+from pathlib import Path
+
+from research_agent import labels
+
+fresh_path, dates = Path(sys.argv[1]), set(sys.argv[2].split(","))
+set_path = Path("evals/labelled.jsonl")
+old = labels.read_rows(set_path)
+old_ids, seen = {r.id for r in old}, {r.claim for r in old}
+kept, dropped = [], {"other_date": 0, "discovery": 0, "dup_claim": 0}
+for r in sorted(labels.read_rows(fresh_path), key=lambda r: r.id):
+    _, end, claim_id = r.id.split("/", 2)
+    if end not in dates:
+        dropped["other_date"] += 1
+    elif claim_id.startswith("discovery-"):
+        dropped["discovery"] += 1
+    elif r.claim in seen:
+        dropped["dup_claim"] += 1
+    else:
+        seen.add(r.claim)
+        kept.append(r.model_copy(update={"split": "holdout", "perturbed": False}))
+assert not {r.id for r in kept} & old_ids, "id collision"
+assert not any(r.id.split("/", 2)[2].startswith("discovery-") for r in kept)
+assert all(r.split == "holdout" for r in kept)
+assert len({r.claim for r in kept}) == len(kept)
+assert not {r.claim for r in kept} & {r.claim for r in old}
+print(f"kept={len(kept)} dropped={dropped}")
+for d in sorted(dates):
+    print(d, sum(r.id.split("/")[1] == d for r in kept))
+if len(kept) < 60:
+    sys.exit("fewer than 60 rows kept: ask the Watcher before labelling")
+labels.write_rows(set_path, old + kept)
+```
