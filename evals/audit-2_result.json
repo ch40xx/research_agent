@@ -1,0 +1,15 @@
+{
+  "agreed": 22,
+  "total": 30,
+  "passed": false,
+  "disagreements": [
+    "agent-frameworks/2026-11-18/crewAIInc/crewAI-3",
+    "agent-frameworks/2026-11-25/langchain-ai/langchain-4",
+    "agent-frameworks/2026-11-18/discovery-5",
+    "agent-frameworks/2026-12-09/langchain-ai/langchain-1",
+    "agent-frameworks/2026-11-25/langchain-ai/langchain-3#p1",
+    "agent-frameworks/2026-12-09/langchain-ai/langgraph-5#p1",
+    "agent-frameworks/2026-11-25/langchain-ai/langchain-6#p1",
+    "agent-frameworks/2026-11-18/openai/openai-agents-python-4"
+  ]
+}

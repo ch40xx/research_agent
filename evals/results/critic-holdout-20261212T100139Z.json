@@ -1,0 +1,103 @@
+{
+  "kind": "critic",
+  "timestamp": "20261212T100139Z",
+  "split": "holdout",
+  "set": "evals/labelled.jsonl",
+  "models": [
+    "qwen3.5:9b",
+    "gemma4:12b",
+    "openrouter:meta/muse-ember-1.1:free"
+  ],
+  "sizes": {
+    "rows": 190,
+    "supported": 43,
+    "not_supported": 147
+  },
+  "label_sources": {
+    "model": 134,
+    "human": 56
+  },
+  "seed": 0,
+  "prompt_sha256": "0b6a49b3fc6b0512e8bbad20119868b15f6e64ed9b79a0bdc0092495eb72a9c7",
+  "headline": {
+    "qwen3.5:9b": {
+      "false_accept": {
+        "k": 129,
+        "n": 147,
+        "rate": 0.8775510204081632
+      }
+    },
+    "gemma4:12b": {
+      "false_accept": {
+        "k": 124,
+        "n": 147,
+        "rate": 0.8435374149659864
+      }
+    },
+    "openrouter:meta/muse-ember-1.1:free": {
+      "false_accept": {
+        "k": 16,
+        "n": 147,
+        "rate": 0.10884353741496598
+      }
+    }
+  },
+  "reason": null,
+  "results": {
+    "qwen3.5:9b": {
+      "false_accept": {
+        "k": 129,
+        "n": 147,
+        "rate": 0.8775510204081632
+      },
+      "false_reject": {
+        "k": 0,
+        "n": 43,
+        "rate": 0.0
+      },
+      "parse_failures": 0,
+      "claude_critic": false
+    },
+    "gemma4:12b": {
+      "false_accept": {
+        "k": 124,
+        "n": 147,
+        "rate": 0.8435374149659864
+      },
+      "false_reject": {
+        "k": 0,
+        "n": 43,
+        "rate": 0.0
+      },
+      "parse_failures": 0,
+      "claude_critic": false
+    },
+    "openrouter:meta/muse-ember-1.1:free": {
+      "false_accept": {
+        "k": 16,
+        "n": 147,
+        "rate": 0.10884353741496598
+      },
+      "false_reject": {
+        "k": 1,
+        "n": 43,
+        "rate": 0.023255813953488372
+      },
+      "parse_failures": 7,
+      "claude_critic": false
+    }
+  },
+  "git": {
+    "commit": "9d84515fdbde0373d31f52e4480d4d64750eea37",
+    "dirty": true,
+    "dirty_files": [
+      "evals/results/critic-holdout.checkpoint-gemma4_12b.jsonl",
+      "evals/results/critic-holdout.checkpoint-qwen3.5_9b.jsonl"
+    ]
+  },
+  "model_digests": {
+    "qwen3.5:9b": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+    "gemma4:12b": "4eb23ef187e2c5462566d6a1d3bbbc2f1346d0b4327cbb66d58fffbcc9b2b05c",
+    "openrouter:meta/muse-ember-1.1:free": null
+  }
+}

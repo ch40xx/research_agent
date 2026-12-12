@@ -112,12 +112,14 @@ def assign_splits(rows: list[Row]) -> None:
             r.split = "dev" if i < len(todo) // 3 else "holdout"
 
 
-def audit_sample(rows: list[Row]) -> list[Row]:
+def audit_sample(rows: list[Row], split: Literal["dev", "holdout"] | None = None) -> list[Row]:
     """15 rows the model called supported and 15 it did not, by model label alone.
 
     Rows with a human label are out of the pool: a repeat audit after a failed one must be blind.
+    With a split, only rows in it are drawn, so the audit certifies the rows a gate is scored on.
     """
-    rows = [r for r in rows if not r.human_label]
+    rows = [r for r in rows if not r.human_label and (split is None or r.split == split)]
+    where = f"the {split} split" if split else "the set"
     picked = []
     for name, in_class in (
         ("supported", lambda r: r.model_label == "supported"),
@@ -127,7 +129,7 @@ def audit_sample(rows: list[Row]) -> list[Row]:
         if len(pool) < AUDIT_PER_CLASS:
             raise LabelError(
                 f"audit needs {AUDIT_PER_CLASS} rows the model labelled {name}; "
-                f"the set has {len(pool)}"
+                f"{where} has {len(pool)}"
             )
         picked += random.Random(SEED).sample(pool, AUDIT_PER_CLASS)
     return picked

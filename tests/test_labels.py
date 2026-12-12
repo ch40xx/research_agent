@@ -86,6 +86,30 @@ def test_audit_refuses_naming_the_short_class():
         labels.audit_sample(rows_of(supported=3, unsupported=40))
 
 
+def split_rows(split, **counts):
+    rows = rows_of(**counts)
+    for r in rows:
+        r.id = f"{split}-{r.id}"
+        r.split = split
+    return rows
+
+
+def test_audit_with_a_split_draws_only_from_that_split_and_skips_unsplit_rows():
+    rows = split_rows("dev", supported=20, unsupported=20)
+    rows += split_rows("holdout", supported=16, unsupported=16)
+    rows += rows_of(supported=20, unsupported=20)  # no split
+    picked = labels.audit_sample(rows, "holdout")
+    assert len(picked) == 30
+    assert all(r.split == "holdout" for r in picked)
+
+
+def test_audit_short_class_in_a_split_names_the_split():
+    rows = split_rows("dev", supported=20, unsupported=20)
+    rows += split_rows("holdout", supported=20, unsupported=9)
+    with pytest.raises(LabelError, match="not supported; the holdout split has 9"):
+        labels.audit_sample(rows, "holdout")
+
+
 def test_agreement_counts_partly_supported_as_not_supported():
     pairs = [("a", "supported", "supported"), ("b", "partly_supported", "unsupported")]
     assert labels.agreement(pairs)["agreed"] == 2

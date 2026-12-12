@@ -1,5 +1,7 @@
 # Two failed label audits: no headline number, disagreements resolved by review
 
+Amended 2026-12-12 (ADR-0020): a third audit is drawn from the fresh holdout. It failed 26/30; the one allowed re-audit passed 29/30.
+
 ADR-0005 publishes a headline only if the Watcher's blind 30-row audit agrees with the model labels on at least 27 rows. Both audits came out at 22 of 30. Every disagreement was reviewed afterwards: the Watcher's misses under the agreed rules (a version, reason or scope word the Evidence doesn't state makes a Claim partly supported; ADR-0015), including deliberately broken Claims passed as supported. The Watcher kept the model's label for each. The results file stays at `headline: null` and the README shows the rates with this caveat.
 
 A repeat audit samples only rows with no human label, so the Watcher never re-audits rows already seen next to the model's labels.
