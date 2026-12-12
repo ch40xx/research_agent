@@ -13,3 +13,8 @@
 - [ ] Existing tests whose fake Claim/Evidence trip the rule (e.g. black-box 06's `claim-v<tag>` Claims) get only their fake data changed, never assertions.
 - [ ] If the thin-run replay test breaks, it is marked as an expected failure with a reason pointing to Ship gate step 4; the fixture is not edited.
 - [ ] Check passes: `uv run ruff check . && uv run ruff format --check . && uv run pytest -q`.
+
+## Contract
+- `research_agent.guard.missing_numbers(claim: str, evidence: str) -> list[str]`: numbers in the Claim the Evidence doesn't state; `[]` means pass.
+- `research_agent.graph.build_branch_graph(llm, web, revisions=2)`: driven with scripted fake LLM/web as in the existing black-box graph tests; observe stored records (status, rejected_by, last_reason, checks), Critic calls, and the revision turn's content.
+- Rejection reason: `numbers not in evidence: ` + missing numbers joined by `, `.

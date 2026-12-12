@@ -13,3 +13,7 @@
 - [ ] The eval tests' labelled-set helper (`claim r<i>` with Evidence `ev`) gets fake data that still passes the rule, so existing tests keep testing what they did; assertions unchanged.
 - [ ] The eval replay fixture test computes expected scores by applying the pre-check first; the fixture is not re-recorded.
 - [ ] Check passes: `uv run ruff check . && uv run ruff format --check . && uv run pytest -q`.
+
+## Contract
+- CLI: `research-agent eval critic --set <labelled.jsonl> --split dev|holdout --models <m1,m2>` (with `--replay DIR` for offline runs); or `research_agent.evals.run_critic_eval(set_path, split, models, llm, results_dir)` with a fake LLM.
+- Observe: which rows reach the LLM, per-model `false_accept`/`false_reject` in the results JSON, and its top-level `pre_check: {"rejected": k, "rejected_supported": m}`.
