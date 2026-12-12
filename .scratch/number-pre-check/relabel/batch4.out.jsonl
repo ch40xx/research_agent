@@ -1,0 +1,10 @@
+{"key": "8235810f", "label": "supported", "not_stated": "none"}
+{"key": "1abb366e", "label": "supported", "not_stated": "none"}
+{"key": "117322b0", "label": "partly_supported", "not_stated": "effect: improving user experience during training"}
+{"key": "c7c85cd0", "label": "supported", "not_stated": "none"}
+{"key": "1922ff45", "label": "partly_supported", "not_stated": "instead of block-delta snapshots"}
+{"key": "32ee7194", "label": "partly_supported", "not_stated": "reason: centralizing for better maintainability"}
+{"key": "8857814b", "label": "supported", "not_stated": "none"}
+{"key": "7b30fd15", "label": "supported", "not_stated": "none"}
+{"key": "f3b12491", "label": "partly_supported", "not_stated": "adds support (verb changed: Evidence is a fix)"}
+{"key": "2d83753e", "label": "supported", "not_stated": "none"}

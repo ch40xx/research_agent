@@ -1,0 +1,25 @@
+{"key": "5a9e745c", "label": "supported", "not_stated": "none"}
+{"key": "bb2aaa2a", "label": "partly_supported", "not_stated": "Bedrock conversational outputs (Evidence names the converse API, v1 output)"}
+{"key": "25362a70", "label": "supported", "not_stated": "none"}
+{"key": "7afbfbd9", "label": "partly_supported", "not_stated": "effect: flexibility in model selection during evaluation"}
+{"key": "9a2e8170", "label": "partly_supported", "not_stated": "effect: finer-grained control over HITL"}
+{"key": "c5a0c360", "label": "partly_supported", "not_stated": "effect: improving security posture"}
+{"key": "4dd6d6ec", "label": "supported", "not_stated": "none"}
+{"key": "ea69dc20", "label": "partly_supported", "not_stated": "package name langgraph-cli (Evidence/tag say cli only)"}
+{"key": "63df5e60", "label": "partly_supported", "not_stated": "reason: ensure accurate configuration behavior"}
+{"key": "5daca3c0", "label": "partly_supported", "not_stated": "bug fix (no fix word in Evidence)"}
+{"key": "28e57735", "label": "partly_supported", "not_stated": "name CrewAI"}
+{"key": "76c780e0", "label": "supported", "not_stated": "none"}
+{"key": "97861fe1", "label": "supported", "not_stated": "none"}
+{"key": "145a2b04", "label": "supported", "not_stated": "none"}
+{"key": "72c2b748", "label": "supported", "not_stated": "none"}
+{"key": "d281cc73", "label": "supported", "not_stated": "none"}
+{"key": "477d13bf", "label": "supported", "not_stated": "none"}
+{"key": "5326946b", "label": "supported", "not_stated": "none"}
+{"key": "0644fcdd", "label": "supported", "not_stated": "none"}
+{"key": "e149bc7a", "label": "supported", "not_stated": "none"}
+{"key": "7694619b", "label": "unsupported", "not_stated": "action patch (contradicted: Evidence is a revert of the patch); reason security concerns"}
+{"key": "20b50770", "label": "partly_supported", "not_stated": "effect: improve observability of model outputs"}
+{"key": "66530e46", "label": "supported", "not_stated": "none"}
+{"key": "b555368a", "label": "partly_supported", "not_stated": "effect: clearer feedback on evaluation failures"}
+{"key": "ca83fc74", "label": "supported", "not_stated": "none"}
