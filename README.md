@@ -53,24 +53,25 @@ Branches run in parallel in the graph, but model calls queue in the client behin
 - `make eval` runs the Critic eval on the holdout split of `evals/labelled.jsonl` with `EVAL_MODELS` (`qwen3.5:9b`, `gemma4:12b`, `openrouter:meta/muse-ember-1.1:free`).
 - Every eval writes a results file to `evals/results/`. Without a passed audit (`audit_result.json`) the file has `headline: null` and says why.
 
-#### Results (baseline, 2026-12-10)
+#### Results (baseline, 2026-12-12)
 
-From `evals/results/critic-holdout-20261210T143358Z.json`: the 107-row holdout (78 not supported, 29 supported) of a 158-row labelled set. The set is 108 real Researcher drafts from 4 backfilled weeks plus 50 deliberately broken copies (wrong version, swapped feature, overstated scope), labelled blind by a separate model.
+From `evals/results/critic-holdout-20261212T100139Z.json`: the 190-row holdout (147 not supported, 43 supported) of a 352-row labelled set. The holdout is 194 real Researcher first Drafts from 9 backfilled weeks (2026-09-16 to 2026-11-11), Discovery excluded, minus the 4 rows moved to dev after the failed third audit. Nobody designing the Critic has read them. The 162 dev rows are the earlier 158-row set (including its 50 broken copies) plus those 4. Every row is labelled blind under one written rubric (`evals/LABELLING.md`); 56 holdout labels are mine from the audits, the rest are the labelling model's.
 
 | Critic model | False accept | False reject | Parse failures |
 |---|---|---|---|
-| `qwen3.5:9b` (local, the run default) | 43 / 78 (55%) | 0 / 29 (0%) | 0 |
-| `gemma4:12b` (local) | 35 / 78 (45%) | 0 / 29 (0%) | 0 |
-| `meta/muse-ember-1.1:free` (OpenRouter) | 6 / 78 (8%) | 4 / 29 (14%) | 6 |
+| `qwen3.5:9b` (local, the run default) | 129 / 147 (88%) | 0 / 43 (0%) | 0 |
+| `gemma4:12b` (local) | 124 / 147 (84%) | 0 / 43 (0%) | 0 |
+| `meta/muse-ember-1.1:free` (OpenRouter) | 16 / 147 (11%) | 1 / 43 (2%) | 7 |
 
-- The local Critics pass about half of the Claims the labels call not supported. The labels count "partly supported" (the Claim adds a version, a reason or a scope word the Evidence doesn't state) as not supported.
-- The hosted model reasons before answering; 6 replies hit the 2048-token cap with no verdict and count as wrong in both rates.
+- The labels count "partly supported" as not supported. Under the rubric a Detail the Evidence doesn't state (a version, a reason, a scope word) makes a Claim partly supported, and the local Critics pass most of those.
+- The hosted model reasons before answering; 7 replies hit the 2048-token cap with no verdict and count as wrong in both rates.
+- Earlier baseline, on the old holdout (now dev) under the old one-line labelling rule: `evals/results/critic-holdout-20261210T143358Z.json`. Its rates aren't comparable with these.
 
-**Label check.** I audited the labels twice, blind, on 30 fresh rows each time: 22 of 30 agreement both times, against a bar of 27. Most disagreements were my own misses under the agreed rules, including broken Claims I passed; I reviewed each one and kept the model's label. Because the bar wasn't met, the results file publishes no headline number, by design (ADR-0005). Both audits and every disagreement are in `evals/`.
+**Label check.** Passed on the second try. The first two audits (on the old set) agreed with the model labels on 22 of 30 each, against a bar of 27, so I wrote a shared rubric with worked examples and calibrated it on 20 dev rows first (15 of 20). The third audit, on the fresh holdout, agreed on 26 of 30. Its 4 disagreements were opened, those rows moved to dev, and the rubric gained them as examples with no rule change. The re-audit, on 30 fresh holdout rows, agreed on 29 of 30, and its disagreement was left unopened (ADR-0005, ADR-0020). All audits are in `evals/`.
 
 **Release coverage.** From `evals/results/recall-agent-frameworks-20261210T143412Z.json`: 32 of 77 Releases (42%) got at least one supported Claim across the 4 weeks (44%, 26%, 71%, 50%). `langchain-ai/langchain` ships many package Releases a week, and most of its Releases go uncovered in the Reports.
 
-**Detail Critic (rejected).** A Critic that marks each Detail of a Claim, with code deriving the Verdict (ADR-0019), cut false accepts on this holdout to 10 / 78 but raised false rejects to 6 / 29, missing its 3 / 29 bar (`evals/results/critic-holdout-20261211T120834Z.json`), so it was not merged; the same audit caveat applies.
+**Detail Critic (rejected).** A Critic that marks each Detail of a Claim, with code deriving the Verdict (ADR-0019), cut false accepts on the old holdout (now dev) to 10 / 78 but raised false rejects to 6 / 29, missing its 3 / 29 bar (`evals/results/critic-holdout-20261211T120834Z.json`), so it was not merged. That holdout was read for design afterwards, which is why the set above has a fresh one.
 
 ### Known limits
 

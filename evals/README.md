@@ -19,6 +19,13 @@ Run these in order. Each step reads the file the one before wrote. Row fields: `
 
 ## Adding fresh rows (ADR-0020)
 
+Steps 2-5 above built the first set. For new rows they change:
+
+- **No perturbed copies.** Fresh rows are real Researcher first Drafts only, Discovery excluded (it searches today's web, so backfilled weeks repeat its Claims).
+- **Split at selection.** Every fresh row is `holdout`, set by the recipe below; `labels split` then moves nothing.
+- **Blind labels under the rubric.** The labeller gets `evals/LABELLING.md`, and fresh rows mixed with unaudited dev rows under opaque keys, never ids. If the rubric's rule text changes, every row with no human label is relabelled.
+- **Audit the holdout only:** `uv run research-agent labels audit evals/labelled.jsonl --split holdout --out evals/audit.jsonl`. Shuffle its lines before labelling: it lists the 15 model-supported rows first. Keep earlier audits as `audit-N.jsonl` / `audit-N_result.json` so `agree` doesn't overwrite them.
+
 Selection recipe (step 4 of the fresh-labelled-set spec). Export to a new file, then run this with that file and the comma-separated new end dates. It keeps real first Drafts from those weeks only, drops Discovery rows and exact duplicate Claims, marks the rest `holdout`, and appends them.
 
 ```sh
