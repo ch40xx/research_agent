@@ -18,7 +18,7 @@ The current set is also a weak test for the number pre-check. 50 of its 115 not-
 2. Write a rubric (`evals/LABELLING.md`) that both the blind labeller and the Watcher use. It makes the existing rule explicit ("a version, reason or scope word the Evidence doesn't state makes a Claim partly supported") and extends it to numbers and named features or APIs.
 3. Backfill 4 older weeks of the agent-frameworks Watch. Keep only first Drafts of Seed Claims (no Discovery) whose text isn't already in the file, and make every one a holdout row.
 4. The blind labeller labels the fresh rows and relabels dev's model-labelled rows under the rubric.
-5. A third audit samples only the holdout. If it fails, the rubric gets at most one fix and there is at most one re-audit. The milestone continues either way.
+5. The Watcher calibrates on 20 dev rows first. A third audit then samples only the holdout. If it fails, the rubric gets at most one fix and there is at most one re-audit. The milestone continues either way.
 6. One baseline `make eval` on the new holdout. Only its aggregate false-accept (FA) and false-reject (FR) counts are read. They inform the bar that the number pre-check milestone sets.
 
 The only package change is a `--split` flag (an optional argument) on `labels audit`. The selection recipe is a self-checked snippet in `evals/README.md`. Every other step is a data step with its own check.
@@ -53,13 +53,14 @@ The only package change is a `--split` flag (an optional argument) on `labels au
 26. As a Watcher, I want a passing audit's disagreements left unopened, so that no holdout row becomes read. My human label wins on them anyway.
 27. As a Watcher, I want a failed audit's disagreements opened, so that the rubric is fixed for a reason I can name.
 28. As a Watcher, I want only the opened disagreement rows moved from holdout to dev, so that rows I only labelled blind stay unread holdout with my human labels.
-29. As a Watcher, I want the relabel after a failed audit to run only if the labeller (not I) got a disagreement wrong, so that a failed audit caused by my misses (as in ADR-0018) doesn't shrink the pool for the re-audit.
+29. As a Watcher, I want the relabel after a failed audit to run if and only if the rubric's rule text changed, so that the decision rests on what was edited, not on a judgement of whose label was wrong made after seeing both, and a fix to examples alone doesn't shrink the re-audit pool.
 30. As a Watcher, I want at most one re-audit, so that labelling stays bounded.
 31. As a Watcher, I want the milestone to go ahead after a second failed audit with the headline withheld and the outcome written up, so that labelling can't stall the next milestone.
 32. As a Watcher, I want one baseline `make eval` on the new holdout with only the aggregate FA/FR counts read, so that the number pre-check milestone can set its bar before any of its own runs.
 33. As a Watcher, I want the per-row baseline outcomes never opened, so that the baseline doesn't make the holdout read. They exist only in the eval checkpoint while a run is interrupted, and the eval deletes it when the run completes.
 34. As an interviewer reading the README, I want the labelled set's description and its numbers to match the new composition and come from `evals/results/`, so that the README is accurate.
 35. As a future reader, I want ADR-0018 to point to ADR-0020, so that its "no third audit possible" line isn't taken as the last word.
+36. As a Watcher, I want to calibrate on 20 dev rows under the signed-off rubric before the holdout audit, so that the rubric is tested where reading disagreements costs nothing, not first on the holdout.
 
 ## Implementation Decisions
 
@@ -86,13 +87,13 @@ Row ids are `<watch>/<end_date>/<claim_id>` (`labels.py:76`), and a `claim_id` i
   - modify `tests/test_labels.py` (unit cases)
   - create `tests/blackbox/fresh-labelled-set-01/` (CLI cases, written by the black-box tester)
   - modify `README.md` (the `labels audit FILE --out AUDIT` line in "Labelled set" gains `[--split dev|holdout]`)
-- The ticket must be green on the branch before step 9.
+- The ticket must be green on the branch before step 10.
 
 ### Data steps (in order)
-Commit after every step that writes a file, so that step 12's results file names a commit that pins the exact set.
+Commit after every step that writes a file, so that step 13's results file names a commit that pins the exact set.
 
 1. **Old holdout to dev** (orchestrator). Load with `read_rows`, set every `split: holdout` row to `dev`, write with `write_rows`. Check: 158 rows, all dev, and `git diff` changes only `split` values, on 107 lines. Commit.
-2. **Rubric** (orchestrator drafts, Watcher signs off). Write `evals/LABELLING.md`: the Detail checklist (story 12), the stated-or-directly-paraphrased rule (story 13), the Details-to-label mapping (story 14), and worked examples from the 16 rows listed in `evals/audit-1_result.json` and `evals/audit_result.json`. A number counts as stated when the Evidence gives the same value in any written form (`v2.0` and `2.0` are the same version). Nothing is labelled before sign-off. Commit. After step 11 the rubric is frozen: the number pre-check milestone doesn't edit it.
+2. **Rubric** (orchestrator drafts, Watcher signs off). Write `evals/LABELLING.md`: the Detail checklist (story 12), the stated-or-directly-paraphrased rule (story 13), the Details-to-label mapping (story 14), and worked examples from the 16 rows listed in `evals/audit-1_result.json` and `evals/audit_result.json`. Numbers are judged on value, not format: a `v` prefix or `==` doesn't matter (`v1.2.25` = `1.2.25` = `pkg==1.2.25`), but a shortened version is a different version (`1.2` ≠ `1.2.25`). For versions `2` ≠ `2.0`; for plain quantities (`2 retries`, `2.0 retries`) they are the same. Nothing is labelled before sign-off. Commit. After step 12 the rubric is frozen: the number pre-check milestone doesn't edit it.
 3. **Backfill** (Watcher). For D in 2026-10-21, 2026-10-28, 2026-11-04, 2026-11-11: `uv run --env-file .env research-agent run watches/agent-frameworks.toml --end-date D`, on this branch. The ticket doesn't touch `run`, so the Researcher is `main` at `652e532` (after tickets 14 and 17). Check: each run exits 0 and its Report has no `### Failed` section. A run can exit 0 with some Seeds failed (`cli.py:91-96`). If one has failed, rerun that date.
 4. **Select** (orchestrator). Steps:
    - Export with `uv run research-agent export --watch agent-frameworks --out <scratch>/fresh-1.jsonl --n 100000`. Export takes first Drafts only (`labels.py:78`) and refuses an existing `--out`, so every export uses a new file name.
@@ -111,35 +112,40 @@ Commit after every step that writes a file, so that step 12's results file names
    - The orchestrator writes `model_label` back by id with `write_rows`.
    - Flip count: compare dev's new `model_label`s with the step-4 commit (`git show HEAD:evals/labelled.jsonl`, before step 5 is committed), supported-vs-not and three-way. Report it in chat, and later in the learnings note.
    - Commit.
-6. **Pool check** (orchestrator). Count fresh holdout rows with no `human_label` by model label: supported and not supported must each be at least 30.
+6. **Calibration** (orchestrator draws, Watcher labels; once only).
+   - A snippet in `evals/README.md` draws 10 model-supported and 10 model-not-supported dev rows with no human label (fixed seed) into `evals/calibration.jsonl` (`id`, `claim`, `evidence`, `human_label: null`). Not `labels audit --split dev`: dev has only 13 unaudited model-supported rows (ADR-0018), short of its 15.
+   - The Watcher fills `human_label` blind under the rubric.
+   - The orchestrator compares with `model_label` openly (dev is already read). It doesn't use `labels agree`, which would overwrite `evals/audit_result.json`. Calibration labels stay in `evals/calibration.jsonl` and aren't copied into the set.
+   - The orchestrator revises the rubric for each disagreement, and the Watcher signs off. If the rule text changed, step 5 reruns.
+   - Report agreement (N of 20) in chat and the learnings note. Commit.
+7. **Pool check** (orchestrator). Count fresh holdout rows with no `human_label` by model label: supported and not supported must each be at least 30.
    - If either is short, the Watcher backfills 2026-10-14 (step 3), and the orchestrator repeats steps 4-5 for that date only (`fresh-2.jsonl`).
    - If a class is still short, stop and ask the Watcher.
-7. **Label check** (orchestrator). `uv run research-agent labels split evals/labelled.jsonl` moves no row (all have a split). It refuses if any row has no label, which is the check. Expect `split N rows: 158 dev`, where N is the total row count. Commit if `label`/`label_source` changed.
-8. **Keep old audits** (orchestrator). `git mv evals/audit.jsonl evals/audit-2.jsonl` and `git mv evals/audit_result.json evals/audit-2_result.json`, matching the `audit-1` names. Commit.
-9. **Audit** (orchestrator runs, Watcher labels).
+8. **Label check** (orchestrator). `uv run research-agent labels split evals/labelled.jsonl` moves no row (all have a split). It refuses if any row has no label, which is the check. Expect `split N rows: 158 dev`, where N is the total row count. Commit if `label`/`label_source` changed.
+9. **Keep old audits** (orchestrator). `git mv evals/audit.jsonl evals/audit-2.jsonl` and `git mv evals/audit_result.json evals/audit-2_result.json`, matching the `audit-1` names. Commit.
+10. **Audit** (orchestrator runs, Watcher labels).
    - Run `uv run research-agent labels audit evals/labelled.jsonl --split holdout --out evals/audit.jsonl`.
    - The Watcher fills `human_label` from `claim` and `evidence` only, not looking at `model_label`.
    - Then run `uv run research-agent labels agree evals/labelled.jsonl evals/audit.jsonl`. Read pass or fail only from its printed line, `agreed N of 30: passed=…`. Don't open `evals/audit_result.json`: it lists the disagreeing ids.
    - Commit.
-10. **If passed (≥27/30)**: don't open the disagreements. Go to step 12.
-11. **If failed** (orchestrator and Watcher, once only):
+11. **If passed (≥27/30)**: don't open the disagreements. Go to step 13.
+12. **If failed** (orchestrator and Watcher, once only):
     - Open `evals/audit_result.json`. Move exactly the disagreement rows to `split: dev`.
-    - For each disagreement, the Watcher decides under the rubric whose label was wrong.
-    - If the labeller got any wrong, the orchestrator revises the rubric's rules, the Watcher signs off, and step 5 reruns on every row with no human label (with an updated flip count).
-    - If every miss was the Watcher's, revise only the rubric's worked examples, with no relabel.
+    - The orchestrator revises the rubric for each disagreement, and the Watcher signs off.
+    - Relabel if and only if the rubric's rule text changed: step 5 reruns on every row with no human label (with an updated flip count). If only worked examples changed, no relabel.
     - `git mv` the third audit's files to `evals/audit-3.jsonl` and `evals/audit-3_result.json`.
-    - Re-run the pool check (step 6) with a bar of 15 per class. A short pool counts as the second failed audit.
-    - Otherwise re-audit as in step 9.
-    - If the re-audit fails too, or the pool was short, the orchestrator writes `docs/adr/0021-third-label-audit-outcome.md` in ADR-0018's form (headline withheld). Then go to step 12.
-12. **Baseline** (Watcher).
+    - Re-run the pool check (step 7) with a bar of 15 per class. A short pool counts as the second failed audit.
+    - Otherwise re-audit as in step 10.
+    - If the re-audit fails too, or the pool was short, the orchestrator writes `docs/adr/0021-third-label-audit-outcome.md` in ADR-0018's form (headline withheld). Then go to step 13.
+13. **Baseline** (Watcher).
     - `git status --porcelain` must be empty. Then run `make eval`, which runs every model in `EVAL_MODELS` on the holdout.
     - If a free OpenRouter daily cap stops it, run `make eval` again the next day. It resumes from `evals/results/critic-holdout.checkpoint-<model>.jsonl`.
     - Never open those checkpoint files: they hold per-row outcomes.
     - When the run completes, the eval deletes them and writes `evals/results/critic-holdout-<timestamp>.json`, which holds only aggregates.
     - Read FA/FR from its `results.<model>.false_accept` and `false_reject` (`{k, n, rate}`). Commit it.
-13. **Close** (orchestrator).
+14. **Close** (orchestrator).
     - `README.md` "Results":
-      - a new baseline table from step 12's results file;
+      - a new baseline table from step 13's results file;
       - the set description (holdout: fresh real Drafts from the backfilled weeks; dev: 158 plus any moved rows);
       - the "Label check" paragraph with the third audit's outcome;
       - one line keeping the 2026-12-10 table's results file as the earlier baseline on the old holdout (now dev);
@@ -167,16 +173,16 @@ Commit after every step that writes a file, so that step 12's results file names
 
 - **Pre-filter a holdout-only file and run `labels audit` on it**, with no code change (`labels agree` takes the main set as its file). Rejected: it's a hand step that every later audit repeats. The flag is a few lines, matches `eval critic --split`, and is tested.
 - **Fix only the labeller prompt, no shared rubric.** Rejected: ADR-0018 found the misses on the Watcher's side, so the Watcher needs the same text.
-- **A calibration round on dev before the holdout audit.** Rejected for now: it adds a labelling round and a sign-off, and step 11 already gives one bounded fix.
-- **Backfill 2026-10-14 up front.** Rejected: it spends a run and labelling on a contingency. Step 6 adds it only when needed.
+- **No calibration, rely on step 12's one fix.** Rejected: both earlier audits failed on the Watcher's side, and a failed holdout audit costs the headline and moves rows out of holdout. Calibration on dev costs 20 labels and no holdout rows. Its limit: dev rows come from the older Researcher.
+- **Backfill 2026-10-14 up front.** Rejected: it spends a run and labelling on a contingency. Step 7 adds it only when needed.
 - **Move per-row eval outcomes out of the repo after the baseline.** Not needed: the results file is aggregate-only, and the eval deletes the checkpoint when the run completes.
 - **A code-computed count of fresh rows with a number missing from their Evidence.** Rejected: it would run the gated change on the holdout before its bar is set.
 
 ## Risks & Mitigations
 
-- **October weeks have fewer releases, so there are fewer rows.** Step 4 stops under 60 rows; step 6 adds 2026-10-14 when a class is short.
-- **The third audit fails like the first two.** The shared rubric (step 2) targets the cause. Step 11 allows one fix, relabelling only when the labeller was wrong, and the milestone continues either way (story 31).
-- **The re-audit pool comes up short.** Step 11 re-checks the pool and counts a short pool as the second failed audit.
+- **October weeks have fewer releases, so there are fewer rows.** Step 4 stops under 60 rows; step 7 adds 2026-10-14 when a class is short.
+- **The third audit fails like the first two.** The shared rubric (step 2) targets the cause, and step 6 tests it on dev first. Step 12 allows one fix, relabelling only when the rule text changes, and the milestone continues either way (story 31).
+- **The re-audit pool comes up short.** Step 12 re-checks the pool and counts a short pool as the second failed audit.
 - **Someone reads holdout outcomes by accident.** Read pass/fail only from the `labels agree` printed line, read FA/FR only from the aggregate results file, and never open checkpoint files.
 - **The labeller infers the split from the id.** It never sees ids (step 5).
 - **A free OpenRouter daily cap splits the baseline over two days.** The checkpoint resumes, and the clean-tree check stops a dirty-tree baseline.
