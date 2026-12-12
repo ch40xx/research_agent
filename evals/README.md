@@ -2,7 +2,7 @@
 
 ## Building the labelled set (ADR-0005)
 
-Run these in order. Each step reads the file the one before wrote. Row fields: `.scratch/watch-v1/spec.md` > Interfaces > Labelled set.
+Run these in order. Each step reads the file the one before wrote. This is how the first set was built; for new rows, steps 2-5 change as in "Adding fresh rows" below. Row fields: `.scratch/watch-v1/spec.md` > Interfaces > Labelled set.
 
 1. **Export** first drafts from the store (Discovery included, seed 0, before any Critic Verdict):
    `uv run research-agent export --watch NAME --out evals/labelled.jsonl [--n 100]`
@@ -26,11 +26,11 @@ Steps 2-5 above built the first set. For new rows they change:
 - **Blind labels under the rubric.** The labeller gets `evals/LABELLING.md`, and fresh rows mixed with unaudited dev rows under opaque keys, never ids. If the rubric's rule text changes, every row with no human label is relabelled.
 - **Audit the holdout only:** `uv run research-agent labels audit evals/labelled.jsonl --split holdout --out evals/audit.jsonl`. Shuffle its lines before labelling: it lists the 15 model-supported rows first. Keep earlier audits as `audit-N.jsonl` / `audit-N_result.json` so `agree` doesn't overwrite them.
 
-Selection recipe (step 4 of the fresh-labelled-set spec). Export to a new file, then run this with that file and the comma-separated new end dates. It keeps real first Drafts from those weeks only, drops Discovery rows and exact duplicate Claims, marks the rest `holdout`, and appends them.
+Selection recipe (step 4 of the fresh-labelled-set spec). Save the block below as `select_fresh.py` (not `select.py`: that name shadows the stdlib `select` module). Export to a new file, then run it with that file and the comma-separated new end dates. It keeps real first Drafts from those weeks only, drops Discovery rows and exact duplicate Claims, marks the rest `holdout`, and appends them.
 
 ```sh
 uv run research-agent export --watch agent-frameworks --out FRESH --n 100000
-uv run python select.py FRESH 2026-10-21,2026-10-28,2026-11-04,2026-11-11
+uv run python select_fresh.py FRESH 2026-10-21,2026-10-28,2026-11-04,2026-11-11
 ```
 
 ```python

@@ -65,6 +65,7 @@ From `evals/results/critic-holdout-20261212T100139Z.json`: the 190-row holdout (
 
 - The labels count "partly supported" as not supported. Under the rubric a Detail the Evidence doesn't state (a version, a reason, a scope word) makes a Claim partly supported, and the local Critics pass most of those.
 - The hosted model reasons before answering; 7 replies hit the 2048-token cap with no verdict and count as wrong in both rates.
+- The results file marks the tree dirty: the run was resumed after Ollama was OOM-killed, and the only dirty files are the eval's own checkpoints. The set is pinned by the recorded commit.
 - Earlier baseline, on the old holdout (now dev) under the old one-line labelling rule: `evals/results/critic-holdout-20261210T143358Z.json`. Its rates aren't comparable with these.
 
 **Label check.** Passed on the second try. The first two audits (on the old set) agreed with the model labels on 22 of 30 each, against a bar of 27, so I wrote a shared rubric with worked examples and calibrated it on 20 dev rows first (15 of 20). The third audit, on the fresh holdout, agreed on 26 of 30. Its 4 disagreements were opened, those rows moved to dev, and the rubric gained them as examples with no rule change. The re-audit, on 30 fresh holdout rows, agreed on 29 of 30, and its disagreement was left unopened (ADR-0005, ADR-0020). All audits are in `evals/`.
