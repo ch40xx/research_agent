@@ -118,6 +118,7 @@ Commit after every step that writes a file, so that step 13's results file names
    - The orchestrator compares with `model_label` openly (dev is already read). It doesn't use `labels agree`, which would overwrite `evals/audit_result.json`. Calibration labels stay in `evals/calibration.jsonl` and aren't copied into the set.
    - The orchestrator revises the rubric for each disagreement, and the Watcher signs off. If the rule text changed, step 5 reruns.
    - Report agreement (N of 20) in chat and the learnings note. Commit.
+   - Done 2026-12-12: 15 of 20 three-way, 18 of 20 supported-vs-not. Rule text changed (user signed off): any contradicted Detail → unsupported, replacing the core rule; verb-shift examples added. So step 5 reruns on all rows with no human label.
 7. **Pool check** (orchestrator). Count fresh holdout rows with no `human_label` by model label: supported and not supported must each be at least 30.
    - If either is short, the Watcher backfills 2026-10-14 (step 3), and the orchestrator repeats steps 4-5 for that date only (`fresh-2.jsonl`).
    - Amended 2026-12-12 (user): the first pool came back 14 supported / 67 not, because the current Researcher states a version that isn't in the Evidence in 68% of fresh Claims. So the Watcher backfills 2026-10-14, 10-07, 09-30, 09-23 and 09-16, and steps 4-5 run once for those dates (`fresh-2.jsonl`). If a class is still under 30 after that, stop and ask.
