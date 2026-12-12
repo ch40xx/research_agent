@@ -1,123 +1,268 @@
 # Research agent with cross-checking
 
-A weekly Watch over an ecosystem (here: agent frameworks). For each tracked project, a Researcher agent drafts Claims from its Release notes, code checks each Claim against the quoted Evidence, and a separate Critic agent rules on what passes. The Report cites only the Claims that survive. Runs on a local model by default; every model call is logged with tokens, latency and cost. The Critic has its own labelled eval with a blind-label audit.
+[![check](https://github.com/ch40xx/research_agent/actions/workflows/check.yml/badge.svg)](https://github.com/ch40xx/research_agent/actions/workflows/check.yml)
+
+Point it at a few GitHub projects. Once a week it reads their new releases and writes you a short Markdown report of what changed. Each line of the report quotes the release note it came from, and is checked twice before it gets in: once by plain code, once by a second AI model acting as a critic. Anything that can't be backed by the source is left out, and listed at the bottom so you can see what was dropped and why.
+
+It runs on your own machine with a free local model ([Ollama](https://ollama.com)) by default. You can also point it at any OpenAI-compatible hosted model.
+
+An excerpt of a real Report (shortened):
+
+```text
+# agent-frameworks: week ending 2026-12-09
+
+## langchain-ai/langchain
+### langchain==1.5.3
+- The library now raises IncompleteStreamError when a stream ends without receiving a finish signal. ([source](https://github.com/langchain-ai/langchain/releases/tag/...))
+- The library now times out stalled MCP calls and returns failures to the model. ([source](...))
+
+## Found this week
+- ... news about the topic from outside the tracked projects ...
+
+---
+### Dropped
+- <a claim that failed a check>: numbers not in evidence: 1.3.0 (guard)
+### Uncovered Releases
+- langchain-ai/langgraph 1.3.0
+### Cost
+- researcher: qwen3.5:9b, 41897 in / 4645 out, $0.0000
+```
+
+## Contents
+
+- [How it works](#how-it-works)
+- [Try it in two minutes (no setup)](#try-it-in-two-minutes-no-setup)
+- [Run it for real](#run-it-for-real)
+- [Track your own projects](#track-your-own-projects)
+- [Reading a Report](#reading-a-report)
+- [Run it every week](#run-it-every-week)
+- [Use a hosted model instead of Ollama](#use-a-hosted-model-instead-of-ollama)
+- [Ask questions about past Reports (MCP)](#ask-questions-about-past-reports-mcp)
+- [Settings](#settings)
+- [Troubleshooting](#troubleshooting)
+- [How well does it work?](#how-well-does-it-work)
+- [For developers](#for-developers)
+
+## How it works
+
+You describe what to track in a small file called a **Watch**: a topic and a list of GitHub repos (the **Seeds**). For one week of releases:
+
+1. **Gather.** For each Seed, the agent fetches that week's GitHub Releases. A separate **Discovery** step searches the web for news on the topic that none of the Seeds cover.
+2. **Draft.** A **Researcher** model reads the release notes (and can fetch pages or search) and writes short **Claims**. Each Claim quotes the exact passage it rests on (its **Evidence**).
+3. **Check with code.** A guard checks that the quoted Evidence really appears in the source, that the release is a real one from that week, and that every number in the Claim appears in the Evidence.
+4. **Check with a critic.** A second model call, the **Critic**, judges each remaining Claim against its Evidence: supported, partly supported or unsupported.
+5. **Revise.** Rejected Claims go back to the Researcher with the reason, at most twice. Claims it can't fix are dropped.
+6. **Report.** Only supported Claims go in the Report, plus three **Highlights** at the top and a footer of what was dropped, what failed and what it cost. Every run is also saved to a local SQLite database.
 
 ```mermaid
 flowchart LR
-  W[Watch file] --> F{fan-out}
-  F --> S1[Seed branch] & S2[Seed branch] & D[Discovery branch]
-  S1 --> R[Researcher] --> G[guard: Evidence in Source, tag in window, numbers in Evidence] --> C[Critic]
-  C -- rejected --> R
+  W[Watch file] --> F{one branch per repo}
+  F --> S1[repo branch] & S2[repo branch] & D[Discovery branch]
+  S1 --> R[Researcher] --> G[code guard] --> C[Critic]
   G -- rejected --> R
-  C --> M[merge: Highlights + Report] --> DB[(SQLite)] --> MCP[read-only MCP]
+  C -- rejected --> R
+  C --> M[Highlights + Report] --> DB[(SQLite)] --> MCP[read-only MCP server]
 ```
 
-Design decisions are in `docs/adr/` (0001-0022); terms are in `GLOSSARY.md`.
+Built with [LangGraph](https://github.com/langchain-ai/langgraph). The words above (Watch, Seed, Claim, Evidence, Critic...) are defined in [GLOSSARY.md](GLOSSARY.md); the reasons behind each design choice are in [docs/adr/](docs/adr/).
 
-## Run
+## Try it in two minutes (no setup)
+
+The repo ships a recorded run, so you can see a full Report without Ollama, API keys or network. You only need [uv](https://docs.astral.sh/uv/getting-started/installation/) (it installs the right Python for you).
 
 ```sh
-cp .env.example .env            # TAVILY_API_KEY for web search; GITHUB_TOKEN (optional) raises GitHub's rate limit
-uv run --env-file .env research-agent run watches/agent-frameworks.toml [--end-date YYYY-MM-DD]
+git clone https://github.com/ch40xx/research_agent.git
+cd research_agent
+uv sync
+uv run research-agent run tests/fixtures/watch.toml --end-date 2026-12-06 --replay tests/fixtures/replay/thin
+cat reports/thin/2026-12-06.md
 ```
 
-Writes `reports/<watch name>/<end date>.md`. Each run is also stored in SQLite (`RESEARCH_AGENT_DB`, default `data/research_agent.sqlite`). Re-running the same Watch and end date replaces that run. A run that writes no Report keeps the old Report and rows and exits non-zero. The end date defaults to yesterday (UTC). Watch file format: `.scratch/watch-v1/spec.md` > Interfaces > Watch file.
+`--replay` serves the recorded model and web answers back instead of calling anything, so it gives the same Report every time.
 
-Weekly from cron (paths are relative to the repo, so `cd` first):
+## Run it for real
+
+**You need:**
+
+| What | Why | How |
+|---|---|---|
+| [uv](https://docs.astral.sh/uv/getting-started/installation/) | runs the project (Python 3.12+) | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
+| [Ollama](https://ollama.com/download) | the local model | install, then `ollama pull qwen3.5:9b` |
+| A GPU | the 9B model; developed on a 16 GB card | a CPU works, slowly |
+| [Tavily](https://tavily.com) API key (optional) | web search for the Researcher and Discovery | free tier; without it, searches fail and the run continues without them |
+| GitHub token (optional) | raises GitHub's rate limit for unauthenticated requests | any token with no scopes |
+
+**1. Start Ollama with a big enough context window.** Release notes and fetched pages are long. Use the same number here and in `.env` (step 2):
+
+```sh
+OLLAMA_CONTEXT_LENGTH=8192 ollama serve
+```
+
+**2. Configure.**
+
+```sh
+uv sync
+cp .env.example .env
+# edit .env: paste TAVILY_API_KEY and GITHUB_TOKEN if you have them
+```
+
+The defaults in `.env.example` already point both models at local Ollama. `.env` is git-ignored; never commit it.
+
+**3. Run the example Watch** (six agent-framework repos, last 7 days):
+
+```sh
+uv run --env-file .env research-agent run watches/agent-frameworks.toml
+```
+
+The Report is written to `reports/agent-frameworks/<end date>.md`. Progress and one line per model call (tokens, time, cost) go to the terminal. A full run of six repos on a local 9B model takes a while; that's normal.
+
+**Pick a week:** `--end-date 2026-11-30` reports the 7 days ending that date (default: yesterday, UTC). Re-running the same Watch and date replaces the earlier result.
+
+## Track your own projects
+
+Make a file like `watches/my-stack.toml`:
+
+```toml
+name = "my-stack"                 # lowercase letters, digits, hyphens; used for folder names
+topic = "Python web frameworks"   # what Discovery searches the web for
+seeds = [                         # GitHub repos as owner/repo; they must publish GitHub Releases
+  "pallets/flask",
+  "encode/starlette",
+]
+window_days = 7                   # optional: days per Report (default 7)
+
+[budget]                          # optional: limits per run (defaults shown)
+searches = 10                     # web searches, all branches together
+fetches = 30                      # page fetches, all branches together
+discovery_searches = 3            # the part of the above reserved for Discovery
+discovery_fetches = 8
+researcher_tokens = 200000        # Researcher token budget, split across branches
+revisions = 2                     # how many times a rejected Claim can be rewritten
+```
+
+Then run it:
+
+```sh
+uv run --env-file .env research-agent run watches/my-stack.toml
+```
+
+A typo in the file stops the run with a message naming the bad field. Repos that only tag versions without publishing GitHub Releases have nothing to report.
+
+## Reading a Report
+
+| Section | What it is |
+|---|---|
+| **Highlights** | three supported Claims picked as the most important, with a short summary written only from them (left out when fewer than three Claims are supported) |
+| **One heading per repo, then per release** | the supported Claims for that release, each with a link to its source |
+| **Found this week** | supported Claims from Discovery (outside the tracked repos) |
+| **Dropped** | Claims that failed a check, with the reason and who rejected them (`guard` = code, `critic` = the model, `withdrawn` = the Researcher gave up) |
+| **Failed** | repos whose releases couldn't be fetched or whose model calls failed; the rest still report |
+| **Budget hit** | branches that ran out of searches or fetches |
+| **Uncovered Releases** | releases that ended up with no supported Claim |
+| **Cost** | tokens per model (and dollars for hosted models with a known price) |
+
+If every repo failed, no Report is written and the command exits with code 1; an earlier Report for that week is kept.
+
+## Run it every week
+
+With cron (Mondays at 06:00; `cd` first, paths are relative to the repo):
 
 ```sh
 0 6 * * 1  cd /path/to/research_agent && uv run --env-file .env research-agent run watches/agent-frameworks.toml
 ```
 
-For each Seed with Releases in the window, a Researcher drafts Claims from the Release notes, code checks each Claim's Evidence against those notes, that its Release is in the window (by tag, or by its GitHub title, stored under the tag), and that every number written in digits in the Claim appears in its Evidence (ADR-0022), and a Critic rules on the Claims that pass. A Claim that fails a check goes back to the Researcher with the reason, for at most 2 revision rounds. The Report lists only the Claims the Critic ruled supported, under their Release tags. The run logs one `guard_rejected=<k> of <n>` line per Seed to stderr.
+Ollama has to be running when the job fires.
 
-A Seed whose Releases can't be fetched gets no branch, and a branch whose Researcher's model call fails keeps the Claims it already had supported. Both are named under `### Failed` in the footer, and the other Seeds still report. If every Seed failed, no Report is written and the exit code is 1. The footer also lists each Release that no supported Claim names (`### Uncovered Releases`).
+## Use a hosted model instead of Ollama
 
-The Watch's `[budget]` is split across branches before they start (ADR-0013). A branch that asks for a fetch or search past its share gets "budget reached: submit your Claims now" and stops gathering. Its drafted Claims still get Critic checks and revisions, and the footer names the branch and the limit under `### Budget hit`. A Claim dropped after its last revision is not a budget hit.
+Any OpenAI-compatible endpoint works. Set the model, URL and key per role in `.env`; the Researcher and the Critic can use different models:
 
-A Discovery branch runs beside the Seed branches: it searches the Topic at large, is told which Seeds to skip, and code filters out any Claim whose Source URL is inside a Seed's repo (`filtered=<k>` in the log, not listed under Dropped). Its supported Claims go under "Found this week". It doesn't check when a page was published. If it fails, the footer says `discovery: <error kind>`; if every Seed and Discovery failed, no Report is written.
+```sh
+RESEARCHER_MODEL=<model name>
+RESEARCHER_BASE_URL=https://openrouter.ai/api/v1
+RESEARCHER_API_KEY=<your key>
+CRITIC_MODEL=<model name>
+CRITIC_BASE_URL=https://openrouter.ai/api/v1
+CRITIC_API_KEY=<your key>
+```
 
-Branches run in parallel in the graph, but model calls queue in the client behind one semaphore (`LLM_MAX_CONCURRENCY`, default 1). Ollama itself defaults `OLLAMA_NUM_PARALLEL` to 1 (Ollama docs, checked 2026-12-09), so raising the client limit only helps once the server's is raised too.
+On the labelled test set, a hosted Critic rejected far more bad Claims than the local one (see [How well does it work?](#how-well-does-it-work)).
 
-### Record and replay
+## Ask questions about past Reports (MCP)
 
-`run --record DIR` saves every model and web response to `DIR/llm.json` and `DIR/web.json` (responses only, never requests or keys). `run --replay DIR` serves them back, so the run needs no Ollama, network or keys and gives the same Report every time. A call with no recording stops the whole run with `error: ...` and exit 1, so a stale recording can't pass as a smaller Report. Replay serves the old model output after a prompt edit, so prompt quality is judged by evals and live runs, not replay (ADR-0014).
+Every run is stored in `data/research_agent.sqlite`. `research-agent mcp` serves it **read-only** to any MCP client (Claude Desktop, Claude Code, and others) with three tools: `list_watches`, `get_report` (latest, or for a given week) and `search_claims` (supported Claims with their Evidence and source). It can't start runs or change anything.
 
-`make record-fixture` re-records `tests/fixtures/replay/thin/`, which the offline end-to-end test replays.
-
-### Reading results over MCP
-
-`research-agent mcp` serves the store read-only over stdio, with three tools: `list_watches`, `get_report` (latest or by end date) and `search_claims` (supported Claims that reached a Report, with Evidence and Source URL). There is no tool to start a run or write. Example client entry:
+Add this to your MCP client's server config:
 
 ```json
 {"command": "uv", "args": ["run", "--directory", "/path/to/research_agent", "research-agent", "mcp"]}
 ```
 
-### Labelled set
+## Settings
 
-`research-agent export --watch NAME --out FILE`, then `research-agent labels split FILE`, `labels audit FILE --out AUDIT [--split dev|holdout]` and `labels agree FILE AUDIT` build and check the Critic eval's labelled set. The steps, including the two outside-the-CLI subagent steps, are in `evals/README.md`.
+All in `.env` (see `.env.example` for every option, with comments):
 
-### Evals
+| Variable | Default | What it does |
+|---|---|---|
+| `RESEARCHER_MODEL`, `CRITIC_MODEL` | `qwen3.5:9b` | model per role |
+| `RESEARCHER_BASE_URL`, `CRITIC_BASE_URL` | `http://localhost:11434/v1` | OpenAI-compatible endpoint per role |
+| `RESEARCHER_API_KEY`, `CRITIC_API_KEY` | `ollama` | key per role (Ollama ignores it) |
+| `RESEARCHER_CONTEXT_LENGTH`, `CRITIC_CONTEXT_LENGTH` | `8192` in `.env.example` (`4096` if unset) | must equal Ollama's `OLLAMA_CONTEXT_LENGTH`; you get a warning when a prompt fills it |
+| `TAVILY_API_KEY` | empty | web search |
+| `GITHUB_TOKEN` | empty | higher GitHub rate limit; sent only to api.github.com |
+| `FETCH_MAX_CHARS` | `12000` | how much of a fetched page the Researcher sees |
+| `LLM_MAX_CONCURRENCY` | `1` | model calls in flight at once; raise only if your server runs calls in parallel (Ollama: `OLLAMA_NUM_PARALLEL`) |
+| `RESEARCH_AGENT_DB` | `data/research_agent.sqlite` | where runs are stored |
 
-- `research-agent eval critic --set FILE --split dev|holdout --models M1,M2` measures, per Critic model, the false-accept rate (Claims labelled not supported that the Critic passed) first and the false-reject rate second, each with its counts. A reply the Critic can't parse counts as wrong in both. A model written `provider:name` reads `<PROVIDER>_BASE_URL` and `<PROVIDER>_API_KEY`. A stopped live run resumes where it left off.
-- `research-agent eval recall --watch NAME` collects Release coverage from every stored run of that Watch.
-- `make eval` runs the Critic eval on the holdout split of `evals/labelled.jsonl` with `EVAL_MODELS` (`qwen3.5:9b`, `gemma4:12b`, `openrouter:meta/muse-ember-1.1:free`).
-- Every eval writes a results file to `evals/results/`. Without a passed audit (`audit_result.json`) the file has `headline: null` and says why.
+## Troubleshooting
 
-#### Results (baseline, 2026-12-12)
+| You see | Do this |
+|---|---|
+| `llm_context_full` warnings, or Claims that stop mid-sentence | raise `OLLAMA_CONTEXT_LENGTH` and both `*_CONTEXT_LENGTH` values together, to the same number |
+| Connection refused on `localhost:11434` | start Ollama (`ollama serve`) and check `ollama list` shows `qwen3.5:9b` |
+| Search errors in the log, few "Found this week" items | set `TAVILY_API_KEY` in `.env` and pass `--env-file .env` |
+| A repo listed under **Failed** with a GitHub error | set `GITHUB_TOKEN` (rate limit), or check the repo name and that it publishes Releases |
+| Ollama is killed or very slow | the model doesn't fit your GPU; close other GPU apps or use a hosted model |
+| A short Report with many **Dropped** lines | expected for now: see the first item in [Known limits](#known-limits) |
 
-From `evals/results/critic-holdout-20261212T100139Z.json`: the 190-row holdout (147 not supported, 43 supported) of a 352-row labelled set. The holdout is 194 real Researcher first Drafts from 9 backfilled weeks (2026-09-16 to 2026-11-11), Discovery excluded, minus the 4 rows moved to dev after the failed third audit. Nobody designing the Critic has read them. The 162 dev rows are the earlier 158-row set (including its 50 broken copies) plus those 4. Every row is labelled blind under one written rubric (`evals/LABELLING.md`); 56 holdout labels are mine from the audits, the rest are the labelling model's.
+## How well does it work?
 
-| Critic model | False accept | False reject | Parse failures |
-|---|---|---|---|
-| `qwen3.5:9b` (local, the run default) | 129 / 147 (88%) | 0 / 43 (0%) | 0 |
-| `gemma4:12b` (local) | 124 / 147 (84%) | 0 / 43 (0%) | 0 |
-| `meta/muse-ember-1.1:free` (OpenRouter) | 16 / 147 (11%) | 1 / 43 (2%) | 7 |
+The Critic is measured on a labelled set of 190 Claims the agent really wrote, labelled blind under a written rubric ([evals/LABELLING.md](evals/LABELLING.md)) and spot-checked by hand. The key number is the **false accept rate**: Claims the source doesn't fully support that still got through.
 
-- The labels count "partly supported" as not supported. Under the rubric a Detail the Evidence doesn't state (a version, a reason, a scope word) makes a Claim partly supported, and the local Critics pass most of those.
-- The hosted model reasons before answering; 7 replies hit the 2048-token cap with no verdict and count as wrong in both rates.
-- The results file marks the tree dirty: the run was resumed after Ollama was OOM-killed, and the only dirty files are the eval's own checkpoints. The set is pinned by the recorded commit.
-- Earlier baseline, on the old holdout (now dev) under the old one-line labelling rule: `evals/results/critic-holdout-20261210T143358Z.json`. Its rates aren't comparable with these.
+From [`evals/results/critic-holdout-20261212T123618Z.json`](evals/results/critic-holdout-20261212T123618Z.json), with the code's number check in front of the Critic:
 
-#### Number pre-check (2026-12-12)
+| Critic model | Bad Claims let through | Good Claims wrongly rejected |
+|---|---|---|
+| `qwen3.5:9b` (local, the default) | 26 / 147 (18%) | 0 / 43 (0%) |
+| `gemma4:12b` (local) | 22 / 147 (15%) | 0 / 43 (0%) |
+| `meta/muse-ember-1.1:free` (hosted, OpenRouter) | 12 / 147 (8%) | 1 / 43 (2%) |
 
-From `evals/results/critic-holdout-20261212T123618Z.json`: the same 190-row holdout, with the guard's number check run before the Critic (a row that fails it is scored unsupported with no model call). The check rejected 113 rows, none of them labelled supported. The ship bar, set before the run, was false accept ≤ 64 / 147 and false reject ≤ 3 / 43 for `qwen3.5:9b`; it passed, so the check is merged (ADR-0022).
-
-| Critic model | False accept | False reject | Parse failures |
-|---|---|---|---|
-| `qwen3.5:9b` (local, the run default) | 26 / 147 (18%) | 0 / 43 (0%) | 0 |
-| `gemma4:12b` (local) | 22 / 147 (15%) | 0 / 43 (0%) | 0 |
-| `meta/muse-ember-1.1:free` (OpenRouter) | 12 / 147 (8%) | 1 / 43 (2%) | 5 |
-
-**What it costs in a live run.** From `evals/results/live-week-agent-frameworks-2026-12-09.json` (one rerun of one week, against that week's stored run without the check): Seed Claims supported went from 19 to 7, with 11 withdrawn; the guard's number check rejected 15 Drafts; Uncovered Releases went from 9 to 14; Researcher calls from 14 to 15. The Researcher keeps naming the Release's version in its revisions, so most rejected Claims never pass. The rerun also had no Highlights (its selection call returned an invalid pick, with 12 supported Claims available).
-
-**Own Release version allowance (rejected).** All 15 number rejections in that live rerun were the Claim naming its own Release's version, which the guard already verifies against GitHub. Letting that version count as stated (ADR-0023), with the rubric amended and the 107 affected holdout rows relabelled blind (85 by labelling subagents, 22 by me), missed its bar: `qwen3.5:9b` false accept 62 / 80 (78%, bar 43.5%), false reject 4 / 110 (`evals/results/critic-holdout-20261212T134615Z.json`). Many Claims that name their version also add a reason or scope word the Evidence doesn't state; the version check was catching those by accident, and the local Critic passes them. The change was reverted (tag `own-release-version-miss`).
-
-**Label check.** Passed on the second try. The first two audits (on the old set) agreed with the model labels on 22 of 30 each (`evals/audit-1_result.json`, `evals/audit-2_result.json`), against a bar of 27, so I wrote a shared rubric with worked examples and calibrated it on 20 dev rows first (15 of 20, `evals/calibration.jsonl`). The third audit, on the fresh holdout, agreed on 26 of 30 (`evals/audit-3_result.json`). Its 4 disagreements were opened, those rows moved to dev, and the rubric gained them as examples with no rule change. The re-audit, on 30 fresh holdout rows, agreed on 29 of 30 (`evals/audit_result.json`; the results file's `headline` is set only because it passed), and its disagreement was left unopened (ADR-0005, ADR-0020). All audits are in `evals/`.
-
-**Release coverage.** From `evals/results/recall-agent-frameworks-20261210T143412Z.json`: 32 of 77 Releases (42%) got at least one supported Claim across the 4 weeks (44%, 26%, 71%, 50%). `langchain-ai/langchain` ships many package Releases a week, and most of its Releases go uncovered in the Reports.
-
-**Detail Critic (rejected).** A Critic that marks each Detail of a Claim, with code deriving the Verdict (ADR-0019), cut false accepts on the old holdout (now dev) to 10 / 78 but raised false rejects to 6 / 29, missing its 3 / 29 bar (`evals/results/critic-holdout-20261211T120834Z.json`), so it was not merged. That holdout was read for design afterwards, which is why the set above has a fresh one.
+Without the number check, the local default let 129 of 147 through ([baseline](evals/results/critic-holdout-20261212T100139Z.json)). Full write-up, including two changes that were tried and rejected: [docs/results.md](docs/results.md).
 
 ### Known limits
 
-- The Researcher sometimes invents or shortens a release tag (`v1.8.2` for `v0.25.0`). The guard rejects those Claims, and the revision message then lists every valid tag and title for the branch. Whether this stops branches from dropping hasn't been measured yet: the recall numbers above predate it.
-- The Researcher names the Release's version in most Claims, though the release notes rarely state it. The number check now rejects those, and the Researcher mostly fails to rewrite them, so live Reports are much shorter (see "What it costs in a live run"). Simply allowing the Claim's own version was tried and rejected (above): it lets through Claims whose other Details are unstated. A fix needs both a Researcher that doesn't add the version and a stricter Critic for reasons and scope words.
-- The number check only sees digits. A number written in words passes unchecked, and a small number (`3`) is often "stated" by a date, PR number or prerelease suffix in the Evidence.
-- The Critic still passes Claims that add a reason or a scope word the Evidence doesn't state; the number check can't see those.
-- The hosted eval model is the strictest Critic measured (above), but the project runs locally by default (ADR-0011) and that model is free and rate-limited; a hosted Critic as the default is an open decision.
-- Highlights selection is one model call; an invalid pick leaves a Report with no Highlights.
-- `labels audit` lists sampled rows in sampling order (model-supported first); shuffle the file before labelling.
-- Backfilled runs search today's web, so Discovery returns the same Claims for every past week.
-- Discovery can write about a Seed project when the source is a third-party blog; only Seed-repo URLs are filtered.
+- **Reports are short right now.** The Researcher names the release's version in most Claims, but release notes rarely repeat it, so the number check rejects those and the Researcher mostly can't rewrite them. In one live week, supported repo Claims fell from 19 to 7 ([`evals/results/live-week-agent-frameworks-2026-12-09.json`](evals/results/live-week-agent-frameworks-2026-12-09.json)). Simply allowing the version back was tried and made accuracy worse ([docs/results.md](docs/results.md)).
+- The local Critic still passes Claims that add a reason or scope ("to improve performance", "for all users") that the source doesn't state.
+- The number check only sees digits; a number written as a word isn't checked.
+- Discovery searches today's web, so running an old week shows today's news, and it can include third-party posts about the tracked repos.
+- Highlights are picked by one model call; if it returns an invalid pick, the Report has no Highlights.
 
-### Local Ollama
+More in [docs/results.md](docs/results.md#known-limits-detail).
 
-Both roles default to `qwen3.5:9b` on `http://localhost:11434/v1` (see `.env.example`).
-
-**Required:** set `OLLAMA_CONTEXT_LENGTH` on the Ollama server and `RESEARCHER_CONTEXT_LENGTH` and `CRITIC_CONTEXT_LENGTH` in `.env` to the same value, large enough for several fetched pages. The client warns (`llm_context_full`) when a prompt reaches `<ROLE>_CONTEXT_LENGTH`, so that value must match the server's.
+## For developers
 
 ```sh
-OLLAMA_CONTEXT_LENGTH=16384 ollama serve
-make smoke   # runs one real Seed through the CLI; needs Ollama and network
+make test     # all tests, offline (model and web calls are recorded or faked)
+make lint     # ruff check + format check
+make smoke    # one real run through Ollama and the network
+make eval     # Critic eval on the labelled holdout (needs Ollama models and an OpenRouter key)
 ```
+
+- **Record and replay.** `run --record DIR` saves every model and web response (responses only, never requests or keys); `run --replay DIR` plays them back offline. A call with no recording stops the run, so a stale recording can't pass quietly. Replay keys are stable across prompt edits ([ADR-0014](docs/adr/0014-replay-stable-keys.md)), so prompt quality is judged by evals, not replay.
+- **Evals and labels.** `research-agent export`, `labels split|audit|agree` and `eval critic|recall` build and score the labelled set; the full procedure is in [evals/README.md](evals/README.md).
+- **Code map.** `src/research_agent/`: `graph.py` (the LangGraph graph: fan-out, guard, Critic, revisions), `agents.py` (prompts and model calls), `guard.py` (code checks), `highlights.py`, `report.py`, `store.py` (SQLite), `mcp_server.py`, `evals.py`, `labels.py`, `llm/client.py` (the one model client; logs tokens, latency and cost for every call).
+- **How it was built.** Each feature has a spec, a review and tickets in [`.scratch/`](.scratch/), was built slice by slice with black-box tests (`tests/blackbox/`), and records its design decisions in [docs/adr/](docs/adr/) and what went wrong in [docs/learnings/](docs/learnings/). Progress log: [docs/PROGRESS.md](docs/PROGRESS.md).
+
+## License
+
+[MIT](LICENSE)
