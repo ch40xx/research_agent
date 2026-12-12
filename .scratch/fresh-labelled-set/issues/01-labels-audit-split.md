@@ -20,6 +20,10 @@
 - [ ] The README's "Labelled set" line for `labels audit` shows `[--split dev|holdout]`.
 - [ ] `labels agree`, `labels split`, `export`, the row format and the eval code are unchanged.
 
+## Contract
+- CLI: `uv run research-agent labels audit FILE --out OUT [--split {dev,holdout}]`; FILE is labelled-set JSONL, OUT the audit JSONL; exit 0 on success, nonzero with the refusal message on stderr.
+- Function: `research_agent.labels.audit_sample(rows, split=None)`.
+
 ## Black-box cases (CLI seam, for the tester)
 - With `--split holdout` on a file where dev alone could fill the audit, every sampled id is a holdout row, 15 per class.
 - Without `--split`, the audit file is identical to the current behaviour on the same file.

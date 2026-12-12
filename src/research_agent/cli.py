@@ -40,6 +40,7 @@ def main(argv: list[str] | None = None) -> int:
     aud = lab.add_parser("audit", help="write the 30-row blind audit file")
     aud.add_argument("file", type=Path)
     aud.add_argument("--out", type=Path, required=True)
+    aud.add_argument("--split", choices=["dev", "holdout"])
     agr = lab.add_parser("agree", help="copy human labels in and write audit_result.json")
     agr.add_argument("file", type=Path)
     agr.add_argument("audit", type=Path)
@@ -107,7 +108,9 @@ def run_labels(args: argparse.Namespace, db_path: Path) -> int:
             labels.write_rows(args.file, rows)
             print(f"split {len(rows)} rows: {sum(r.split == 'dev' for r in rows)} dev")
         elif args.labels_command == "audit":
-            labels.write_audit(args.out, labels.audit_sample(labels.read_rows(args.file)))
+            labels.write_audit(
+                args.out, labels.audit_sample(labels.read_rows(args.file), args.split)
+            )
             print(f"wrote {2 * labels.AUDIT_PER_CLASS} rows to {args.out}")
         else:
             result = labels.agree(args.file, args.audit)
